@@ -1496,3 +1496,8 @@ body {
 
 #chatBtn{position:relative}
 .chat-unread-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e0463a;color:#fff;font-size:10px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px rgba(20,20,24,.9)}
+
+.chat-mod-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chat-mod-btn{padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#ddd;font-size:10px;font-weight:700;cursor:pointer}
+.chat-mod-btn:hover{background:rgba(255,255,255,.09)}
+.chat-mod-btn.warn{border-color:rgba(255,170,90,.28);color:#ffd7a8}

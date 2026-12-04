@@ -2099,17 +2099,45 @@ function renderChatMessages(items){
       : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
     const cls = `chat-msg${(mine && !isJonas) ? ' mine' : ''}${isJonas ? ' jonas' : ''}`;
     const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
+    const canMod = isHeadAdmin() && !!m.id;
+    const modBtns = canMod ? `<div class="chat-mod-actions">
+        <button class="chat-mod-btn" data-chat-del="${esc(String(m.id))}" title="Nachricht löschen">Löschen</button>
+        ${(!isJonas && m.user_id && !(getHeadAdminId() && m.user_id === getHeadAdminId())) ? `<button class="chat-mod-btn warn" data-chat-timeout="${esc(String(m.user_id))}" data-chat-timeout-name="${name}" title="User timeouten">Timeout</button>` : ''}
+      </div>` : '';
     return `<div class="${cls}">
       ${avatar}
       <div class="chat-bubble">
         <div class="chat-meta"><span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${(mine && !isJonas) ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
         <div class="chat-text">${msg}</div>
+        ${modBtns}
       </div>
     </div>`;
   }).join('');
-  box.scrollTop = box.scrollHeight;
   const last = renderItems[renderItems.length-1];
   if (last && last.id) chatLastRenderedId = Math.max(chatLastRenderedId, Number(last.id)||0);
+  box.scrollTop = box.scrollHeight;
+  box.querySelectorAll('[data-chat-del]').forEach(btn => {
+    btn.onclick = async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const id = btn.getAttribute('data-chat-del');
+      if (!id) return;
+      if (!confirm('Nachricht wirklich löschen?')) return;
+      await adminDeleteChatMessage(id);
+    };
+  });
+  box.querySelectorAll('[data-chat-timeout]').forEach(btn => {
+    btn.onclick = async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const uid = btn.getAttribute('data-chat-timeout');
+      const nm = btn.getAttribute('data-chat-timeout-name') || 'User';
+      if (!uid) return;
+      const minsRaw = prompt(`Timeout für ${nm} in Minuten (z.B. 10):`, '10');
+      if (minsRaw === null) return;
+      const mins = Math.max(1, Math.min(10080, Math.round(Number(minsRaw)||0)));
+      if (!mins) return;
+      await adminTimeoutUser(uid, nm, mins);
+    };
+  });
 }
 
 async function loadChatMessages(opts = {}){
@@ -2196,6 +2224,55 @@ function handleIncomingChatMessages(items, opts = {}){
 }
 
 let chatSending = false;
+async function getMyChatTimeout(){
+  if (!cloud.enabled || !cloud.user || !cloud.client) return null;
+  try {
+    const { data, error } = await cloud.client
+      .from('chat_timeouts')
+      .select('until_at,reason')
+      .eq('user_id', cloud.user.id)
+      .maybeSingle();
+    if (error) return null;
+    if (data && data.until_at && new Date(data.until_at).getTime() > Date.now()) return data;
+    return null;
+  } catch (_) { return null; }
+}
+
+async function adminDeleteChatMessage(id){
+  if (!isHeadAdmin() || !cloud.client) return;
+  try {
+    const { data, error } = await cloud.client.from('chat_messages').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('Keine Nachricht gelöscht (RLS/Policy fehlt).');
+    toast('Nachricht gelöscht.');
+    await loadChatMessages({silent:true});
+  } catch (e) {
+    console.warn('Delete chat msg failed', e);
+    toast('Löschen fehlgeschlagen: ' + ((e && (e.message||e.details)) || 'Fehler'));
+  }
+}
+
+async function adminTimeoutUser(userId, name, minutes){
+  if (!isHeadAdmin() || !cloud.client || !cloud.user) return;
+  try {
+    const until = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+    const payload = {
+      user_id: userId,
+      player_name: (name||'User').slice(0,24),
+      until_at: until,
+      reason: `Timeout ${minutes} min`,
+      created_by: cloud.user.id,
+      created_at: new Date().toISOString()
+    };
+    const { error } = await cloud.client.from('chat_timeouts').upsert(payload, { onConflict: 'user_id' });
+    if (error) throw error;
+    toast(`${name} für ${minutes} Min getimeoutet.`);
+  } catch (e) {
+    console.warn('Timeout failed', e);
+    toast('Timeout fehlgeschlagen: ' + ((e && (e.message||e.details)) || 'SQL/Policy fehlt'));
+  }
+}
+
 async function sendChatMessage(){
   if (chatSending) return;
   if (!cloud.enabled || !cloud.user || !cloud.client) { toast('Cloud nicht verbunden.'); return; }
@@ -2203,6 +2280,15 @@ async function sendChatMessage(){
   if (!inp) return;
   const msg = (inp.value || '').trim().slice(0, 500);
   if (!msg) return;
+  // local timeout check
+  try {
+    const to = await getMyChatTimeout();
+    if (to) {
+      const mins = Math.max(1, Math.ceil((new Date(to.until_at).getTime() - Date.now())/60000));
+      toast(`Du bist noch ${mins} Min im Timeout.`);
+      return;
+    }
+  } catch (_) {}
   chatSending = true;
   inp.value = '';
   try {
@@ -2218,7 +2304,12 @@ async function sendChatMessage(){
     await loadChatMessages();
   } catch (e) {
     console.warn('Chat send failed', e);
-    toast('Nachricht konnte nicht gesendet werden.');
+    const msgText = String((e && (e.message||e.details)) || '');
+    if (msgText.toLowerCase().includes('row-level security') || msgText.toLowerCase().includes('policy')) {
+      toast('Senden blockiert (Timeout oder Policy).');
+    } else {
+      toast('Nachricht konnte nicht gesendet werden.');
+    }
     if (inp && !inp.value) inp.value = msg;
   } finally {
     chatSending = false;

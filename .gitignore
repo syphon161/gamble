@@ -9,3 +9,6 @@ node_modules/
 
 supabase_setup_v3_head_admin_delete.sql
 
+
+supabase_setup_v4_chat_moderation.sql
+
