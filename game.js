@@ -1424,7 +1424,7 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
         const ease = 1 - Math.pow(1 - t, 5);
         const y = stopStartOffset + (stopTargetOffset - stopStartOffset) * ease;
         // Reduce blur as reel slows
-        const blur = (1 - ease) * (state.turbo ? 0.7 : 0.9);
+        const blur = (1 - ease) * (state.turbo ? 0.9 : 1.1);
         track.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
         setTrackOffset(y);
         if (t >= 1) {
@@ -1447,7 +1447,7 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
             track.appendChild(first);
           }
         }
-        track.style.filter = state.turbo ? 'blur(0.8px)' : 'blur(0.65px)';
+        track.style.filter = state.turbo ? 'blur(1.0px)' : 'blur(0.85px)';
         setTrackOffset(offset);
       }
 
@@ -2263,9 +2263,9 @@ function startSpin(){
   else outcome=randomGrid();
   state.grid=outcome;
   const rollDuration=state.turbo?520:980;
-  const stagger=state.turbo?40:110;
+  const stagger=state.turbo?55:140; // staggered reel stops for realistic casino feel
   const totalDuration=renderRollingGrid(outcome,rollDuration,stagger);
-  clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcome,bet,isFree),totalDuration+80);
+  clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcome,bet,isFree),totalDuration+90);
 }
 function finishSpin(grid,bet,isFree){
   const mult=isFree?FREE_MULT:1;const result=evaluate(grid,bet,mult);
