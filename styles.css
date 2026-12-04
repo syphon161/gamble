@@ -1475,3 +1475,7 @@ body {
 .admin-account-del{border:1px solid rgba(255,120,120,.35);background:rgba(120,20,20,.25);color:#ffd7d2;border-radius:8px;padding:7px 10px;cursor:pointer}
 .admin-account-del:hover{background:rgba(160,30,30,.35)}
 .admin-badge{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.4px;color:#1a1408;background:linear-gradient(180deg,#ffe08a,#d6a83a);vertical-align:middle}
+
+.luck-panel{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.luck-panel input[type=range]{width:100%;margin-top:8px}
+.luck-panel-note{margin-top:6px;font-size:11px;color:#b8b1aa}

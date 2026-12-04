@@ -217,6 +217,7 @@ const DEFAULT_STATE = () => ({
   god: false,
   admin: false,
   isHeadAdmin: false,
+  luckMult: 1,
   player: '',
   avatarUrl: '',
   muted: false,
@@ -300,6 +301,7 @@ const cloud = {
       god: !!state.god,
       admin: !!state.admin,
       isHeadAdmin: !!state.isHeadAdmin,
+      luckMult: Number.isFinite(Number(state.luckMult)) ? Number(state.luckMult) : 1,
       muted: !!state.muted,
       music_enabled: state.musicEnabled !== false,
       turbo: !!state.turbo,
@@ -461,6 +463,7 @@ function initSave() {
         state.god = !!d.god;
         state.admin = !!d.admin;
         state.isHeadAdmin = !!d.isHeadAdmin;
+        if (Number.isFinite(Number(d.luckMult))) state.luckMult = Math.max(0.1, Math.min(25, Number(d.luckMult)));
         if (typeof d.player === 'string') state.player = d.player.slice(0, 24);
         if (typeof d.avatarUrl === 'string') state.avatarUrl = d.avatarUrl;
         state.muted = !!d.muted;
@@ -1023,6 +1026,9 @@ function renderUI() {
   if(musicLabel)musicLabel.textContent=state.musicEnabled?'MUSIK AN':'MUSIK AUS';
   $('spinBtn').disabled=state.spinning||state.gameOver;
   $('adminBalance').textContent=fmt(state.balance);$('adminPlayer').textContent=state.player||'GAST';$('adminSpins').textContent=state.spins;$('adminMode').textContent=state.communist?'KOMMUNISMUS':state.god?'GOD':'STANDARD';
+  const luckVal = (Number.isFinite(Number(state.luckMult)) ? Number(state.luckMult) : 1);
+  const luckSlider = $('luckMultSlider'); if (luckSlider && document.activeElement !== luckSlider) luckSlider.value = String(luckVal);
+  const luckLabel = $('luckMultValue'); if (luckLabel) luckLabel.textContent = luckVal.toFixed(1) + 'x';
   $('messageText').textContent=state.lastResult||'Bereit für den nächsten Spin.';
 }
 function setMessage(msg){state.lastResult=msg;$('messageText').textContent=msg;}
@@ -1729,6 +1735,8 @@ function startSpin(){
 }
 function finishSpin(grid,bet,isFree){
   const mult=isFree?FREE_MULT:1;const result=evaluate(grid,bet,mult);
+  const luck = (state.admin && Number.isFinite(Number(state.luckMult))) ? Math.max(0.1, Math.min(25, Number(state.luckMult))) : 1;
+  result.total = Math.round(result.total * luck);
   state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` · +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn – die nächste Runde wartet.';
   if(result.scatter){state.freeSpins+=result.scatter.fs;audio('scatter',.82);setTimeout(()=>audio('fs',.72),300);}else if(result.total>=bet*20)audio('win2',.82);else if(result.total>0)audio('win1',.72);else audio('stop',.48);
   state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS`:'Diesmal kein Treffer.';
@@ -2217,6 +2225,7 @@ function setupEvents(){
   $('adminToggle').addEventListener('click',openAdminDrawer);
   $('closeAdmin').addEventListener('click',closeAdmin);$('drawerBackdrop').addEventListener('click',closeAdmin);
   $('runCommand').addEventListener('click',()=>runCommand($('adminCommand').value));$('adminCommand').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand($('adminCommand').value);});
+  const luckSliderEl = $('luckMultSlider'); if (luckSliderEl) luckSliderEl.addEventListener('input', ()=>{ state.luckMult = Math.max(0.1, Math.min(25, Number(luckSliderEl.value)||1)); const luckLabel=$('luckMultValue'); if(luckLabel) luckLabel.textContent = Number(state.luckMult).toFixed(1)+'x'; save(); });
   document.querySelectorAll('[data-admin]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.admin)));
   document.addEventListener('keydown',handleKey);document.addEventListener('pointerdown',unlockAudio,{once:true});
 }
