@@ -6370,3 +6370,35 @@ html[data-theme="oled-black"] .admin-drawer{
 /* Luck slider fix */
 .luck-panel{ overflow:visible !important; }
 .luck-panel .luck-scale span{ display:block; }
+
+
+/* Admin hierarchy */
+.admin-stat-card small, .admin-stats > div small{
+  font-size:11px !important;
+  line-height:1.2 !important;
+}
+.admin-stat-card b, .admin-stats > div b{
+  font-size:22px !important;
+  font-weight:600 !important;
+  line-height:1.15 !important;
+}
+#adminDrawer .command-log{
+  height:120px !important;
+  min-height:120px !important;
+  max-height:120px !important;
+  overflow-y:auto !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size:12px !important;
+  line-height:1.6 !important;
+  white-space:pre-wrap;
+}
+.command-log .console-prompt{
+  color:#d8b86a;
+  font-weight:700;
+  margin-right:6px;
+}
+.admin-quick-btn.active{
+  border-color:rgba(216,184,106,.35) !important;
+  background:rgba(216,184,106,.10) !important;
+  color:#f5f5f7 !important;
+}

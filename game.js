@@ -2334,7 +2334,7 @@ function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop')
   if(isHeadAdmin()) { loadAdminAccounts(); loadAdminAuditLog(); loadGlobalJonasSettings().then(renderAdminJonasControls); }
 }
 function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); setActiveNav(null); }
-function commandLog(message){$('commandLog').textContent=message;renderUI();}
+function commandLog(message){const el=$('commandLog'); if(el){ el.innerHTML = '<span class="console-prompt">&gt;</span> ' + escapeHtml(String(message)); el.scrollTop = el.scrollHeight; } renderUI();}
 
 function toggleCommunism(){
   if(state.communist){state.communist=false;state.communistSpinsLeft=0;state.communistSpins=0;startMusic('capitalist_theme');setMessage('Kommunismus Edit beendet.');toast('Modus beendet.');}
@@ -4683,6 +4683,7 @@ function setupEvents(){
   document.querySelectorAll('[data-admin-jump]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const target = btn.getAttribute('data-admin-jump');
+      document.querySelectorAll('[data-admin-jump]').forEach(b=>b.classList.toggle('active', b===btn));
       if (target === 'chat') { showGlobalChat(); return; }
       if (target === 'leaderboard') { showLeaderboard(); return; }
       const map = { accounts:'#adminAccountsSection', config:'#adminConfigSection', jackpot:'#adminConfigSection', stats:'#adminStatsSection', system:'#adminStatsSection' };
