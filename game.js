@@ -1355,16 +1355,32 @@ async function loadAdminAccounts(){
       const name = escapeHtml(r.player_name || 'GAST');
       const isMe = cloud.user && r.id === cloud.user.id;
       const av = r.avatar_url ? `<img class="admin-account-avatar" src="${escapeHtml(r.avatar_url)}" alt="">` : `<div class="admin-account-avatar">${escapeHtml((r.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
-      return `<div class="admin-account-row">
+      return `<div class="admin-account-row" data-admin-profile="${escapeHtml(r.id)}" data-admin-name="${name}" data-admin-balance="${Math.max(0, Math.round(Number(r.balance)||0))}" data-admin-spins="${Math.max(0, Math.round(Number(r.spins)||0))}" data-admin-avatar="${escapeHtml(r.avatar_url||'')}" style="cursor:pointer">
         ${av}
-        <div style="min-width:0"><div class="admin-account-name">${name}${isMe?' <span class="admin-badge">ADMIN</span>':''}</div><div class="admin-account-meta">ID: ${escapeHtml(String(r.id).slice(0,8))}…</div></div>
+        <div style="min-width:0"><div class="admin-account-name">${name}${isMe?' <span class="admin-badge">ADMIN</span>':''}</div><div class="admin-account-meta" style="user-select:all">UUID: ${escapeHtml(String(r.id))}</div></div>
         <div class="admin-account-meta">${fmt(Math.max(0, Math.round(Number(r.balance)||0)))} Coins</div>
         <div class="admin-account-meta">${Math.max(0, Math.round(Number(r.spins)||0))} Spins</div>
         ${isMe ? '<div class="admin-account-meta">Du</div>' : `<button class="admin-account-del" data-del-account="${escapeHtml(r.id)}" data-del-name="${name}">LÖSCHEN</button>`}
       </div>`;
     }).join('');
+    list.querySelectorAll('[data-admin-profile]').forEach(row => {
+      row.onclick = (e) => {
+        if (e.target.closest('[data-del-account]')) return;
+        const id = row.getAttribute('data-admin-profile') || '';
+        const name = row.getAttribute('data-admin-name') || 'Spieler';
+        showProfile('user:' + id, {
+          name,
+          balance: Number(row.getAttribute('data-admin-balance')) || 0,
+          spins: Number(row.getAttribute('data-admin-spins')) || 0,
+          avatarUrl: row.getAttribute('data-admin-avatar') || '',
+          userId: id,
+          back: () => { openAdminDrawer(); }
+        });
+      };
+    });
     list.querySelectorAll('[data-del-account]').forEach(btn => {
-      btn.onclick = async () => {
+      btn.onclick = async (e) => {
+        e.stopPropagation();
         const id = btn.getAttribute('data-del-account');
         const nm = btn.getAttribute('data-del-name') || 'Account';
         if (!confirm(`Account "${nm}" wirklich löschen?`)) return;
