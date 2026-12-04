@@ -2834,6 +2834,129 @@ async function awardXpServerSide(ctx){
   }
 }
 
+const DAILY_REWARDS = [500,750,1000,1500,2000,3000,5000];
+
+function getDailyRewardForDay(day){
+  const d = Math.max(1, Math.min(7, Math.round(Number(day)||1)));
+  return DAILY_REWARDS[d-1] || 500;
+}
+
+async function fetchDailyRewardState(){
+  if(!supabaseClient) return { ok:false, reason:'no_supabase' };
+  const { data, error } = await supabaseClient.rpc('get_daily_reward_state');
+  if(error) throw error;
+  return data || { ok:false };
+}
+
+function renderDailyRewardModal(stateData){
+  const streak = Math.max(0, Math.round(Number(stateData?.streak)||0));
+  const canClaim = !!stateData?.can_claim;
+  const nextStreak = Math.max(1, Math.min(7, Math.round(Number(stateData?.next_streak)|| (streak>=7?1:streak+1))));
+  const todayLabel = stateData?.today ? String(stateData.today) : '';
+  const cards = Array.from({length:7}, (_,i)=>{
+    const day = i+1;
+    const reward = getDailyRewardForDay(day);
+    const claimed = canClaim ? (day <= streak) : (day <= streak);
+    const isToday = day === nextStreak;
+    const cls = ['daily-day', claimed ? 'claimed':'', isToday ? 'today':'', (isToday && canClaim) ? 'can-claim':''].filter(Boolean).join(' ');
+    return `<div class="${cls}">
+      <span class="day-num">TAG ${day}</span>
+      <span class="day-reward">${fmt(reward)}</span>
+      <span class="day-sub">Coins</span>
+    </div>`;
+  }).join('');
+
+  openModal(`<div class="eyebrow">TÄGLICHE BELOHNUNG</div>
+    <div class="daily-head">
+      <div>
+        <h2 style="margin:0 0 6px">Daily Reward</h2>
+        <p style="margin:0;color:#d6d0e5">Hole deine virtuelle Belohnung einmal pro Tag ab. 7 Tage in Folge = voller Streak.</p>
+      </div>
+      <div class="daily-streak"><small>AKTUELLE STREAK</small><b id="dailyStreakValue">${streak} / 7</b></div>
+    </div>
+    <div class="daily-calendar" id="dailyCalendar">${cards}</div>
+    <div class="daily-claim-wrap">
+      <div class="daily-claim-note" id="dailyClaimNote">${canClaim ? `Heute verfügbar (Tag ${nextStreak}) · +${fmt(getDailyRewardForDay(nextStreak))} Coins` : `Heute bereits abgeholt. Komm morgen wieder.`}${todayLabel?`<br><small style="color:#a9a2ba">Server-Tag (UTC): ${escapeHtml(todayLabel)}</small>`:''}</div>
+      <button class="daily-claim-btn" id="dailyClaimBtn" ${canClaim?'':'disabled'}>${canClaim ? 'BELOHNUNG ABHOLEN' : 'BEREITS ABGEHOLT'}</button>
+    </div>`, 'daily-modal');
+
+  const btn = $('dailyClaimBtn');
+  if(btn) btn.onclick = claimDailyReward;
+}
+
+async function openDailyReward(){
+  audio('click', .25);
+  if(!supabaseClient){
+    toast('Daily Reward braucht eine Cloud-Verbindung (Supabase).');
+    return;
+  }
+  try{
+    const stateData = await fetchDailyRewardState();
+    renderDailyRewardModal(stateData);
+  }catch(e){
+    console.warn('Daily reward state failed', e);
+    toast('Daily Reward konnte nicht geladen werden (SQL v9 eingerichtet?).');
+  }
+}
+
+function animateDailyClaim(day){
+  const cal = document.getElementById('dailyCalendar');
+  if(!cal) return;
+  const card = cal.querySelectorAll('.daily-day')[Math.max(0, Math.min(6, day-1))];
+  if(!card) return;
+  const burst = document.createElement('div');
+  burst.className = 'daily-claim-burst';
+  for(let i=0;i<10;i++){
+    const s=document.createElement('span');
+    const a=(Math.PI*2*i)/10;
+    const d=28 + Math.random()*22;
+    s.style.setProperty('--bx', `${Math.cos(a)*d}px`);
+    s.style.setProperty('--by', `${Math.sin(a)*d}px`);
+    s.style.background = i%2 ? '#ffe8a8' : '#7cf7d4';
+    burst.appendChild(s);
+  }
+  card.appendChild(burst);
+  card.classList.add('claimed');
+  setTimeout(()=>burst.remove(), 800);
+}
+
+async function claimDailyReward(){
+  const btn = $('dailyClaimBtn');
+  if(btn) btn.disabled = true;
+  try{
+    const { data, error } = await supabaseClient.rpc('claim_daily_reward');
+    if(error) throw error;
+    if(!data || !data.ok){
+      const reason = data?.reason || 'unknown';
+      if(reason === 'already_claimed'){
+        toast('Heute schon abgeholt (Serverprüfung).');
+      } else {
+        toast('Daily Reward fehlgeschlagen.');
+      }
+      const s = await fetchDailyRewardState().catch(()=>null);
+      if(s) renderDailyRewardModal(s);
+      return;
+    }
+    // Server hat Belohnung vergeben
+    if(Number.isFinite(Number(data.balance))) state.balance = Number(data.balance);
+    renderUI(); save();
+    audio('win1', .8);
+    setTimeout(()=>audio('coin', .6), 120);
+    animateDailyClaim(Number(data.streak)||1);
+    const note = $('dailyClaimNote');
+    if(note) note.innerHTML = `Belohnung abgeholt: <b style="color:#ffe8a8">+${fmt(Number(data.reward)||0)} Coins</b> (Tag ${Number(data.streak)||1})`;
+    toast(`Daily Reward: +${fmt(Number(data.reward)||0)} Coins`);
+    // Refresh modal state after animation
+    setTimeout(async ()=>{
+      try{ const s = await fetchDailyRewardState(); renderDailyRewardModal(s); }catch(_){}
+    }, 900);
+  }catch(e){
+    console.warn('Claim daily reward failed', e);
+    toast('Daily Reward konnte nicht abgeholt werden (Server/SQL v9 prüfen).');
+    try{ const s = await fetchDailyRewardState(); renderDailyRewardModal(s); }catch(_){}
+  }
+}
+
 async function logSpinResult(result, bet, isFree){
   if(!supabaseClient) return;
   try{
@@ -3723,6 +3846,7 @@ function setupEvents(){
   window.addEventListener('keydown', unlockOnce);
   $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
   const levelsBtn=$('levelsBtn'); if(levelsBtn) levelsBtn.addEventListener('click', ()=>{ audio('click',.25); showLevelsOverview(); });
+  const dailyBtn=$('dailyRewardBtn'); if(dailyBtn) dailyBtn.addEventListener('click', openDailyReward);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
   const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
   const chatBtn=$('chatBtn'); if(chatBtn) chatBtn.addEventListener('click', showGlobalChat);
