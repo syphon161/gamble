@@ -4579,3 +4579,39 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
     flex-direction:row !important;
   }
 }
+
+
+/* Chat delete button inline */
+.chat-bubble{ position:relative !important; }
+.chat-bubble:has(.chat-mod-actions){ padding-right:40px !important; }
+.chat-msg .chat-mod-actions{
+  position:absolute !important;
+  top:8px !important;
+  right:8px !important;
+  margin:0 !important;
+  display:flex !important;
+  gap:4px !important;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .15s ease;
+}
+.chat-bubble:hover .chat-mod-actions,
+.chat-bubble:focus-within .chat-mod-actions,
+.chat-mod-actions:focus-within{
+  opacity:1;
+  pointer-events:auto;
+}
+@media (hover: none), (pointer: coarse){
+  .chat-msg .chat-mod-actions{ opacity:1; pointer-events:auto; }
+}
+.chat-mod-btn.chat-mod-btn-icon{
+  width:28px !important;
+  height:28px !important;
+  min-width:28px !important;
+  padding:0 !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border-radius:8px !important;
+}
+.chat-mod-btn.chat-mod-btn-icon svg{ width:14px !important; height:14px !important; }
