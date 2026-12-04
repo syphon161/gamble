@@ -235,6 +235,13 @@ const DEFAULT_STATE = () => ({
   jonasNoticeTimer: 0,
   jonasIntroSeen: false,
   jonasChatHistory: [],
+  totalWon: 0,
+  totalLost: 0,
+  biggestWin: 0,
+  bonusHits: 0,
+  jackpotHits: 0,
+  xp: 0,
+  level: 1,
   lastResult: 'Willkommen bei GambleSpaß. Viel Glück!',
   forceJackpot: false,
   musicStarted: false,
@@ -291,8 +298,8 @@ const cloud = {
       return null;
     }
   },
-  profileFromState() {
-    return {
+  profileFromState(includeStats = true) {
+    const base = {
       id: this.user.id,
       player_name: (state.player || 'GAST').slice(0, 24),
       balance: Math.max(0, Math.round(Number(state.balance) || 0)),
@@ -318,6 +325,17 @@ const cloud = {
       last_result: String(state.lastResult || '').slice(0, 300),
       grid: Array.isArray(state.grid) ? state.grid : null
     };
+    if (includeStats) {
+      base.total_won = Math.max(0, Math.round(Number(state.totalWon)||0));
+      base.total_lost = Math.max(0, Math.round(Number(state.totalLost)||0));
+      base.biggest_win = Math.max(0, Math.round(Number(state.biggestWin)||0));
+      base.bonus_hits = Math.max(0, Math.round(Number(state.bonusHits)||0));
+      base.jackpot_hits = Math.max(0, Math.round(Number(state.jackpotHits)||0));
+      base.xp = Math.max(0, Math.round(Number(state.xp)||0));
+      base.level = Math.max(1, Math.round(Number(state.level)||1));
+      base.avatar_url = state.avatarUrl || null;
+    }
+    return base;
   },
   applyProfile(row) {
     if (!row || typeof row !== 'object') return;
@@ -341,6 +359,13 @@ const cloud = {
     state.jonasEnabled = !!row.jonas_enabled;
     state.jonasIntroSeen = !!row.jonas_intro_seen;
     if (Array.isArray(row.jonas_chat_history)) state.jonasChatHistory = row.jonas_chat_history.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
+    if (Number.isFinite(Number(row.total_won))) state.totalWon = Math.max(0, Math.round(Number(row.total_won)));
+    if (Number.isFinite(Number(row.total_lost))) state.totalLost = Math.max(0, Math.round(Number(row.total_lost)));
+    if (Number.isFinite(Number(row.biggest_win))) state.biggestWin = Math.max(0, Math.round(Number(row.biggest_win)));
+    if (Number.isFinite(Number(row.bonus_hits))) state.bonusHits = Math.max(0, Math.round(Number(row.bonus_hits)));
+    if (Number.isFinite(Number(row.jackpot_hits))) state.jackpotHits = Math.max(0, Math.round(Number(row.jackpot_hits)));
+    if (Number.isFinite(Number(row.xp))) state.xp = Math.max(0, Math.round(Number(row.xp)));
+    if (Number.isFinite(Number(row.level))) state.level = Math.max(1, Math.round(Number(row.level)));
     if (typeof row.last_result === 'string' && row.last_result) state.lastResult = row.last_result;
     if (Array.isArray(row.grid) && row.grid.length === COLS && row.grid.every(col => Array.isArray(col) && col.length === ROWS)) {
       state.grid = row.grid.map(col => col.map(s => (SYMBOL_NAMES[s] ? s : 'cherry')));
@@ -375,9 +400,14 @@ const cloud = {
   async pushSave() {
     if (!this.enabled || !this.user) return;
     try {
-      const payload = this.profileFromState();
-      const { error } = await this.client.from('profiles').upsert(payload, { onConflict: 'id' });
-      if (error) throw error;
+      let payload = this.profileFromState(true);
+      let { error } = await this.client.from('profiles').upsert(payload, { onConflict: 'id' });
+      if (error) {
+        // Fallback for deployments where profile-stat columns were not migrated yet
+        payload = this.profileFromState(false);
+        const res2 = await this.client.from('profiles').upsert(payload, { onConflict: 'id' });
+        if (res2.error) throw res2.error;
+      }
       this._lastPush = Date.now();
     } catch (e) {
       console.warn('Supabase save failed', e);
@@ -442,6 +472,13 @@ function save() {
       jonasEnabled: state.jonasEnabled,
       jonasIntroSeen: state.jonasIntroSeen,
       jonasChatHistory: Array.isArray(state.jonasChatHistory) ? state.jonasChatHistory.slice(-40) : [],
+      totalWon: Math.max(0, Math.round(Number(state.totalWon)||0)),
+      totalLost: Math.max(0, Math.round(Number(state.totalLost)||0)),
+      biggestWin: Math.max(0, Math.round(Number(state.biggestWin)||0)),
+      bonusHits: Math.max(0, Math.round(Number(state.bonusHits)||0)),
+      jackpotHits: Math.max(0, Math.round(Number(state.jackpotHits)||0)),
+      xp: Math.max(0, Math.round(Number(state.xp)||0)),
+      level: Math.max(1, Math.round(Number(state.level)||1)),
       lastResult: state.lastResult,
       grid: state.grid
     };
@@ -484,6 +521,13 @@ function initSave() {
         state.jonasChatEnabled = d.jonasChatEnabled !== false;
         state.jonasIntroSeen = !!d.jonasIntroSeen;
         if (Array.isArray(d.jonasChatHistory)) state.jonasChatHistory = d.jonasChatHistory.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
+        if (Number.isFinite(Number(d.totalWon))) state.totalWon = Math.max(0, Math.round(Number(d.totalWon)));
+        if (Number.isFinite(Number(d.totalLost))) state.totalLost = Math.max(0, Math.round(Number(d.totalLost)));
+        if (Number.isFinite(Number(d.biggestWin))) state.biggestWin = Math.max(0, Math.round(Number(d.biggestWin)));
+        if (Number.isFinite(Number(d.bonusHits))) state.bonusHits = Math.max(0, Math.round(Number(d.bonusHits)));
+        if (Number.isFinite(Number(d.jackpotHits))) state.jackpotHits = Math.max(0, Math.round(Number(d.jackpotHits)));
+        if (Number.isFinite(Number(d.xp))) state.xp = Math.max(0, Math.round(Number(d.xp)));
+        if (Number.isFinite(Number(d.level))) state.level = Math.max(1, Math.round(Number(d.level)));
         if (typeof d.lastResult === 'string' && d.lastResult) state.lastResult = d.lastResult;
         if (Array.isArray(d.grid) && d.grid.length === COLS && d.grid.every(col => Array.isArray(col) && col.length === ROWS)) {
           state.grid = d.grid.map(col => col.map(s => (SYMBOL_NAMES[s] ? s : 'cherry')));
@@ -2575,6 +2619,11 @@ async function rollJackpotServerSide(){
         state.balance += amount;
       }
       state.lastWin = (Number(state.lastWin)||0) + amount;
+      state.totalWon = Math.max(0, Math.round(Number(state.totalWon)||0) + Math.max(0, Math.round(amount)));
+      if(amount > (Number(state.biggestWin)||0)) state.biggestWin = Math.max(0, Math.round(amount));
+      state.jackpotHits = Math.max(0, Math.round(Number(state.jackpotHits)||0) + 1);
+      state.xp = Math.max(0, Math.round(Number(state.xp)||0) + 250);
+      state.level = Math.max(1, Math.floor(state.xp / 1000) + 1);
       state.lastResult = `JACKPOT! ${tier.toUpperCase()} +${formatCoinsShort(amount)} COINS`;
       pulseJackpotCard(tier);
       showJackpotWin(tier, amount);
@@ -2729,6 +2778,15 @@ function finishSpin(grid,bet,isFree){
   result.luckMult = luck;
   const winTier = getWinTier(result.total, bet);
   state.lastWin=result.total;state.balance+=result.total;
+  // Spielerstatistiken (Account-gebunden)
+  const spent = (!isFree && !state.god) ? bet : 0;
+  state.totalWon = Math.max(0, Math.round(Number(state.totalWon)||0) + Math.max(0, Math.round(result.total||0)));
+  state.totalLost = Math.max(0, Math.round(Number(state.totalLost)||0) + Math.max(0, Math.round(spent)));
+  if(result.total > (Number(state.biggestWin)||0)) state.biggestWin = Math.max(0, Math.round(result.total));
+  if(state.bonusEvent) state.bonusHits = Math.max(0, Math.round(Number(state.bonusHits)||0) + 1);
+  const xpGain = 10 + (result.total>0 ? Math.min(120, Math.floor(result.total/250)) : 0) + (state.bonusEvent ? 15 : 0) + (result.scatter ? 20 : 0);
+  state.xp = Math.max(0, Math.round(Number(state.xp)||0) + xpGain);
+  state.level = Math.max(1, Math.floor(state.xp / 1000) + 1);
   const multNote = (bonusMult>1 ? ` · BONUS x${bonusMult}` : '');
   state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${multNote}${result.scatter?` +${result.scatter.fs} FREISPIELE`:''}`:(state.bonusEvent?`Kein Gewinn · ${state.bonusEvent.label} aktiv`:'Kein Gewinn - die nächste Runde wartet.');
   if(result.scatter){state.freeSpins+=result.scatter.fs;}
@@ -2905,30 +2963,49 @@ function showProfile(key, opts = {}){
   const isYou = key === '__player' || String(key).toLowerCase() === pl;
   const name = key === '__player' ? p : (String(key).startsWith('user:') ? (opts.name || 'Spieler') : String(key));
   const avatarUrl = isYou ? (state.avatarUrl || '') : (opts.avatarUrl || '');
+  const level = isYou ? Math.max(1, Math.round(Number(state.level)||1)) : Math.max(1, Math.round(Number(opts.level)||1));
+  const xp = isYou ? Math.max(0, Math.round(Number(state.xp)||0)) : Math.max(0, Math.round(Number(opts.xp)||0));
+  const xpInLevel = xp % 1000;
+  const xpPct = Math.max(0, Math.min(100, (xpInLevel/1000)*100));
+  const totalWon = isYou ? Math.max(0, Math.round(Number(state.totalWon)||0)) : Math.max(0, Math.round(Number(opts.totalWon)||0));
+  const totalLost = isYou ? Math.max(0, Math.round(Number(state.totalLost)||0)) : Math.max(0, Math.round(Number(opts.totalLost)||0));
+  const biggestWin = isYou ? Math.max(0, Math.round(Number(state.biggestWin)||0)) : Math.max(0, Math.round(Number(opts.biggestWin)||0));
+  const spins = isYou ? Math.max(0, Math.round(Number(state.spins)||0)) : Math.max(0, Math.round(Number(opts.spins)||0));
+  const bonusHits = isYou ? Math.max(0, Math.round(Number(state.bonusHits)||0)) : Math.max(0, Math.round(Number(opts.bonusHits)||0));
+  const jackpotHits = isYou ? Math.max(0, Math.round(Number(state.jackpotHits)||0)) : Math.max(0, Math.round(Number(opts.jackpotHits)||0));
+  const net = totalWon - totalLost;
   const profile = {
     name,
-    subtitle: isYou ? 'Das bist du — echte Stats' : 'Spielerprofil',
+    subtitle: isYou ? 'Dein Account · Live-Statistiken' : 'Spielerprofil (Cloud)',
     color:'#e0b85c',
     stats: isYou ? [
+      ['LEVEL', `Level ${level}`],
+      ['XP', `${fmt(xp)} XP`],
       ['KONTOSTAND', `${fmt(Math.max(0, Math.round(state.balance)))} Coins`],
-      ['LETZTER GEWINN', `${fmt(Math.max(0, Math.round(state.lastWin||0)))} Coins`],
-      ['SPINS', String(state.spins||0)],
-      ['FREISPIELE', String(state.freeSpins||0)],
-      ['MODUS', state.communist ? 'Kommunismus' : (state.god ? 'God Mode' : 'Standard')],
-      ['STATUS', state.gameOver ? 'Game Over' : 'Im Spiel']
+      ['SPINS', String(spins)],
+      ['GESAMT GEWONNEN', `${fmt(totalWon)} Coins`],
+      ['GESAMT EINGESETZT', `${fmt(totalLost)} Coins`],
+      ['NETTO', `${net>=0?'+':''}${fmt(net)} Coins`],
+      ['GRÖSSTER GEWINN', `${fmt(biggestWin)} Coins`],
+      ['BONUS-EVENTS', String(bonusHits)],
+      ['JACKPOTS', String(jackpotHits)],
+      ['FREISPIELE', String(Math.max(0, Math.round(Number(state.freeSpins)||0)))],
+      ['STATUS', state.gameOver ? 'Game Over' : 'Aktiv']
     ] : [
+      ['LEVEL', `Level ${level}`],
       ['KONTOSTAND', `${fmt(Math.max(0, Math.round(Number(opts.balance)||0)))} Coins`],
-      ['SPINS', String(Math.max(0, Math.round(Number(opts.spins)||0)))],
-      ['STATUS', 'Cloud-Profil'],
-      ['ACCOUNT', 'Gespeichert']
+      ['SPINS', String(spins)],
+      ['GESAMT GEWONNEN', `${fmt(totalWon)} Coins`],
+      ['GRÖSSTER GEWINN', `${fmt(biggestWin)} Coins`],
+      ['JACKPOTS', String(jackpotHits)]
     ],
-    note: isYou ? 'Status: Deine echten Live-Stats aus dieser Session.' : (opts.tag || 'Status: Spielerprofil.')
+    note: isYou ? 'Deine Statistiken werden lokal und (wenn verbunden) deinem Cloud-Account zugeordnet gespeichert.' : (opts.tag || 'Öffentliche Profildaten aus der Cloud.')
   };
   const initial = esc((profile.name||'?').trim().charAt(0).toUpperCase() || '?');
   const avatarHtml = avatarUrl
     ? `<img class="profile-avatar-img" src="${esc(avatarUrl)}" alt="Profilbild">`
     : `<div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>`;
-  const statsHtml = profile.stats.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+  const statsHtml = profile.stats.map(([k,v])=>`<div class="profile-stat-card"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
   const canDelete = !isYou && isHeadAdmin() && !!opts.userId;
   const avatarAction = isYou
     ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>`
@@ -2936,16 +3013,18 @@ function showProfile(key, opts = {}){
   const backFn = typeof opts.back === 'function' ? opts.back : state.modalBack;
   const backLabel = backFn ? 'ZURÜCK' : 'SCHLIESSEN';
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
-    <div class="jonas-profile-head">
+    <div class="jonas-profile-head profile-hero">
       ${avatarHtml}
-      <div>
+      <div style="min-width:0;flex:1">
         <h2 style="margin:0 0 4px">${esc(profile.name)}</h2>
         <p style="margin:0;color:#cfc8be;font-weight:700">${esc(profile.subtitle)}</p>
+        <div class="profile-level-row"><span class="profile-level-badge">LEVEL ${level}</span><span class="profile-xp-text">${xpInLevel} / 1000 XP</span></div>
+        <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${xpPct}%"></div></div>
       </div>
     </div>
     ${avatarAction}
-    <div class="admin-stats jonas-stats-grid">${statsHtml}</div>
-    <p style="font-size:12px;color:#b8b1aa">${esc(profile.note)}</p>
+    <div class="profile-stats-grid">${statsHtml}</div>
+    <p style="font-size:12px;color:#b8b1aa;margin-top:10px">${esc(profile.note)}</p>
     <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">${backLabel}</button></div>`, isYou ? 'profile-modal profile-modal-self' : 'profile-modal', {back: backFn});
   $('closeProfileModal').onclick = () => { if (backFn) { audio('click',.2); backFn(); } else closeModal(); };
   const cab = $('changeAvatarBtn');
