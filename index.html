@@ -223,7 +223,7 @@
       <div class="admin-audit-list" id="adminAuditList"><div class="chat-empty">Noch nicht geladen.</div></div>
     </div>
 
-    <div class="admin-version" id="adminVersion">Aktuelle Version: v43 (Einstellungsmenü Redesign)</div>
+    <div class="admin-version" id="adminVersion">Aktuelle Version: v45 (Performance-Audit)</div>
   </section>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
@@ -231,11 +231,11 @@
     <section class="modal" id="modalContent" role="dialog" aria-modal="true"></section>
   </div>
   <div id="toast" class="toast" aria-live="polite"></div>
-  <div id="jonasNotice" class="jonas-notice" role="button" tabindex="0" aria-label="Jonas Chat öffnen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild"><div><small>JONAS · CHAT</small><p id="jonasMessage"></p></div><span class="notice-time">JETZT</span></div>
+  <div id="jonasNotice" class="jonas-notice" role="button" tabindex="0" aria-label="Jonas Chat öffnen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild" loading="lazy" decoding="async"><div><small>JONAS · CHAT</small><p id="jonasMessage"></p></div><span class="notice-time">JETZT</span></div>
 
   <div class="site-copyright" aria-label="Copyright Syphon161">© Syphon161</div>
-  <audio id="musicAudio" loop preload="auto"></audio>
-  <audio id="sfxAudio" preload="auto"></audio>
+  <audio id="musicAudio" loop preload="none"></audio>
+  <audio id="sfxAudio" preload="none"></audio>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabase-config.js"></script>
   <script src="game.js"></script>

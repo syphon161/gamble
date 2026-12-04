@@ -756,7 +756,7 @@ function audio(name, volume = 0.7) {
     let base = audioCache.get(src);
     if (!base) {
       base = new Audio(src);
-      base.preload = 'auto';
+      base.preload = 'none';
       audioCache.set(src, base);
     }
     const node = base.cloneNode(true);
@@ -3457,16 +3457,24 @@ function openAvatarPicker(){
   inp.click();
 }
 
+let _chatRenderSig = '';
 function renderChatMessages(items){
   const box = $('globalChatMessages');
   if (!box) return;
   let list = Array.isArray(items) ? items : [];
   if (!state.jonasChatEnabled) list = list.filter(m => !(m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas'));
   if (!list.length) {
+    const sigEmpty = 'empty:' + String(state.jonasChatEnabled);
+    if (_chatRenderSig === sigEmpty) return;
+    _chatRenderSig = sigEmpty;
     box.innerHTML = '<div class="chat-empty">Noch keine Nachrichten. Schreib was!</div>';
     return;
   }
   const renderItems = list;
+  const last = renderItems[renderItems.length-1];
+  const sig = renderItems.length + ':' + String(last?.id||'') + ':' + String(last?.created_at||'') + ':' + String(state.jonasChatEnabled) + ':' + String(isHeadAdmin());
+  if (_chatRenderSig === sig) return;
+  _chatRenderSig = sig;
   box.innerHTML = renderItems.map(m => {
     const mine = cloud.user && m.user_id === cloud.user.id;
     const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
@@ -3477,7 +3485,7 @@ function renderChatMessages(items){
     const msg = esc(m.message || '');
     const level = Math.max(1, Math.round(Number(m.level)||1));
     const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
-      ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="">`
+      ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="" loading="lazy" decoding="async">`
       : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
     const cls = `chat-msg${(mine && !isJonas && !isSystem) ? ' mine' : ''}${isJonas ? ' jonas' : ''}${isSystem ? ' system' : ''}`;
     const dt = m.created_at ? new Date(m.created_at) : null;
@@ -3504,7 +3512,6 @@ function renderChatMessages(items){
       </div>
     </div>`;
   }).join('');
-  const last = renderItems[renderItems.length-1];
   if (last && last.id) chatLastRenderedId = Math.max(chatLastRenderedId, Number(last.id)||0);
   box.scrollTop = box.scrollHeight;
   box.querySelectorAll('[data-chat-del]').forEach(btn => {
@@ -3865,6 +3872,7 @@ function markChatSeen(){
 function showGlobalChat(){
   setActiveNav('chat');
   audio('click', .25);
+  _chatRenderSig = '';
   const jonasChatOn = state.jonasChatEnabled !== false;
   openModal(`<div class="eyebrow">GLOBALER CHAT</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
@@ -4149,7 +4157,14 @@ async function doLogout(){
 }
 
 
-function applySettings(){
+let _saveSoonTimer = null;
+function saveSoon(delay=250){
+  clearTimeout(_saveSoonTimer);
+  _saveSoonTimer = setTimeout(()=>{ _saveSoonTimer = null; save(); }, delay);
+}
+
+function applySettings(opts = {}){
+  const { persist = true, rerender = true } = opts;
   const root = document.documentElement;
   const body = document.body;
   body.classList.toggle('animations-off', state.animationsEnabled === false);
@@ -4196,8 +4211,8 @@ function applySettings(){
     root.style.removeProperty('--neon');
   }
 
-  save();
-  renderUI();
+  if (persist) save();
+  if (rerender) renderUI();
 }
 
 function showSettings(){
@@ -4261,9 +4276,10 @@ function showSettings(){
 
   const sfxRange = $('sfxVolumeRange');
   const musicRange = $('musicVolumeRange');
-  if(sfxRange) sfxRange.addEventListener('input', (e)=>{ state.sfxVolume = clamp(Number(e.target.value)/100,0,1); const v=$('sfxVolumeValue'); if(v) v.textContent=`${Math.round(state.sfxVolume*100)}%`; applySettings(); });
-  if(sfxRange) sfxRange.addEventListener('change', ()=>{ unlockAudio(); audio('click', .35); });
-  if(musicRange) musicRange.addEventListener('input', (e)=>{ state.musicVolume = clamp(Number(e.target.value)/100,0,1); const v=$('musicVolumeValue'); if(v) v.textContent=`${Math.round(state.musicVolume*100)}%`; applySettings(); });
+  if(sfxRange) sfxRange.addEventListener('input', (e)=>{ state.sfxVolume = clamp(Number(e.target.value)/100,0,1); const v=$('sfxVolumeValue'); if(v) v.textContent=`${Math.round(state.sfxVolume*100)}%`; applySettings({persist:false, rerender:false}); saveSoon(300); });
+  if(sfxRange) sfxRange.addEventListener('change', ()=>{ applySettings({persist:true, rerender:false}); unlockAudio(); audio('click', .35); });
+  if(musicRange) musicRange.addEventListener('input', (e)=>{ state.musicVolume = clamp(Number(e.target.value)/100,0,1); const v=$('musicVolumeValue'); if(v) v.textContent=`${Math.round(state.musicVolume*100)}%`; applySettings({persist:false, rerender:false}); saveSoon(300); });
+  if(musicRange) musicRange.addEventListener('change', ()=>{ applySettings({persist:true, rerender:false}); });
 
   $('settingsAnimations').onclick = ()=>{ state.animationsEnabled = !(state.animationsEnabled !== false); applySettings(); showSettings(); };
   $('settingsParticles').onclick = ()=>{ state.particlesEnabled = !(state.particlesEnabled !== false); applySettings(); showSettings(); };
@@ -4334,7 +4350,10 @@ function initBackgroundFx(){
   if (!ctx) return;
 
   let w=0,h=0,dpr=1,particles=[],raf=0,last=0,running=false;
-  const MAX = Math.min(28, Math.max(16, Math.floor((window.innerWidth||1200)/70)));
+  const isMobile = (window.innerWidth || 1200) < 700;
+  const MAX = reduce ? 0 : (isMobile ? 10 : Math.min(22, Math.max(12, Math.floor((window.innerWidth||1200)/90))));
+  const targetFps = isMobile ? 24 : 30;
+  const frameMs = 1000 / targetFps;
   const colors = ['rgba(243,217,141,', 'rgba(167,139,250,', 'rgba(124,247,212,', 'rgba(255,255,255,'];
 
   function resize(){
@@ -4358,7 +4377,8 @@ function initBackgroundFx(){
     if (!running) return;
     if (document.hidden) { raf = requestAnimationFrame(draw); last = ts; return; }
     if (!last) last = ts;
-    const dt = Math.min(40, ts - last);
+    const dt = Math.min(48, ts - last);
+    if (dt < frameMs) { raf = requestAnimationFrame(draw); return; }
     last = ts;
     ctx.clearRect(0,0,w,h);
     for (const p of particles){
@@ -4393,7 +4413,7 @@ function initBackgroundFx(){
   _bgFx = {
     start, stop, resize, resetParticles,
     setEnabled(enabled){
-      const on = !!enabled && !reduce && !state.reducedMotion && state.animationsEnabled !== false && state.particlesEnabled !== false;
+      const on = !!enabled && !reduce && MAX > 0 && !state.reducedMotion && state.animationsEnabled !== false && state.particlesEnabled !== false;
       canvas.style.display = on ? '' : 'none';
       if(on) start(); else stop();
     }
@@ -4406,7 +4426,7 @@ function initBackgroundFx(){
 function boot(){
   renderPaytable();renderLineCards();initSave();renderGrid();renderUI();setupEvents();
   initBackgroundFx();
-  applySettings();
+  applySettings({persist:false, rerender:false});
   if(!state.player){showLogin();}else{if(state.player.toLowerCase()==='jonas'&&!state.jonasIntroSeen)showJonasIntro();}
   // Safety: every page load always starts with manual spins only.
   state.auto=false;
@@ -4420,7 +4440,7 @@ function boot(){
     save();
   }
   // Cloud-Account im Hintergrund (kein Pflicht-Login)
-  cloudBoot().then(()=>{ loadJackpots(); loadGlobalJonasSettings(); applySettings(); }).catch((e)=>console.warn('Cloud boot failed', e));
+  cloudBoot().then(()=>{ loadJackpots(); loadGlobalJonasSettings(); applySettings({persist:false, rerender:true}); }).catch((e)=>console.warn('Cloud boot failed', e));
   loadJackpots();
   setInterval(loadJackpots, 30000);
   setInterval(loadGlobalJonasSettings, 60000);
