@@ -1370,23 +1370,23 @@ function symbolSvg(key) {
       <path d="M64 10l8 12 14-4-2 14 14 4-10 10 10 10-14 4 2 14-14-4-8 12-8-12-14 4 2-14-14-4 10-10-10-10 14-4-2-14 14 4 8-12Z" fill="none" stroke="rgba(255,240,180,.35)" stroke-width="1.2"/>
 
       <!-- golden plaque -->
-      <rect x="10" y="34" width="108" height="60" rx="20" fill="url(#${uid}-gold)"/>
-      <rect x="10" y="34" width="108" height="60" rx="20" fill="url(#${uid}-gloss)" opacity=".22"/>
-      <rect x="15" y="39" width="98" height="50" rx="16" fill="none" stroke="rgba(90,45,0,.28)" stroke-width="2.2"/>
-      <rect x="18" y="42" width="92" height="44" rx="13" fill="url(#${uid}-inner)"/>
-      <rect x="18" y="42" width="92" height="44" rx="13" fill="none" stroke="rgba(255,246,210,.55)" stroke-width="1.6"/>
+      <rect x="10" y="38" width="108" height="56" rx="20" fill="url(#${uid}-gold)"/>
+      <rect x="10" y="38" width="108" height="56" rx="20" fill="url(#${uid}-gloss)" opacity=".22"/>
+      <rect x="15" y="43" width="98" height="46" rx="16" fill="none" stroke="rgba(90,45,0,.28)" stroke-width="2.2"/>
+      <rect x="18" y="46" width="92" height="40" rx="13" fill="url(#${uid}-inner)"/>
+      <rect x="18" y="46" width="92" height="40" rx="13" fill="none" stroke="rgba(255,246,210,.55)" stroke-width="1.6"/>
 
       <!-- corner accents -->
-      <path d="M24 49h10M24 49v10M104 49H94M104 49v10M24 79h10M24 79V69M104 79H94M104 79V69" stroke="rgba(255,236,170,.55)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M24 52h10M24 52v10M104 52H94M104 52v10M24 80h10M24 80V70M104 80H94M104 80V70" stroke="rgba(255,236,170,.55)" stroke-width="1.8" stroke-linecap="round"/>
 
       <!-- WILD text -->
-      <text x="64" y="75" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="2.5">WILD</text>
-      <text x="64" y="75" text-anchor="middle" fill="none" stroke="rgba(70,35,0,.35)" stroke-width="1.2" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="2.5">WILD</text>
-      <text x="64" y="75" text-anchor="middle" fill="none" stroke="rgba(255,250,220,.25)" stroke-width="0.7" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="2.5">WILD</text>
+      <text x="64" y="74" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="1.5">WILD</text>
+      <text x="64" y="74" text-anchor="middle" fill="none" stroke="rgba(70,35,0,.35)" stroke-width="1.1" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="1.5">WILD</text>
+      <text x="64" y="74" text-anchor="middle" fill="none" stroke="rgba(255,250,220,.25)" stroke-width="0.6" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="1.5">WILD</text>
 
       <!-- elegant highlights -->
-      <ellipse cx="44" cy="48" rx="22" ry="7" fill="rgba(255,255,255,.34)"/>
-      <path d="M26 84c20 4 56 4 76 0" fill="none" stroke="rgba(100,55,0,.14)" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="44" cy="51" rx="22" ry="6" fill="rgba(255,255,255,.34)"/>
+      <path d="M26 86c20 4 56 4 76 0" fill="none" stroke="rgba(100,55,0,.14)" stroke-width="2.4" stroke-linecap="round"/>
     </g>`,
     `<linearGradient id="${uid}-burst" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#fff0a8"/><stop offset="100%" stop-color="#d08a1a"/>
