@@ -4416,3 +4416,24 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .side-panel.paytable-panel .pay-footnote-row{
   padding:5px 0 !important;
 }
+
+
+/* Payout list rows: compact, whole rows */
+.side-panel.paytable-panel .paytable-rows{
+  gap:0 !important;
+  scroll-snap-type:y proximity;
+}
+.pay-row{
+  min-height:26px !important;
+  padding:2px 4px !important;
+  scroll-snap-align:start;
+}
+.pay-symbol{ gap:7px !important; }
+.pay-symbol-icon, .pay-symbol-icon svg, .pay-symbol-icon img{
+  width:22px !important;
+  height:22px !important;
+  min-width:22px !important;
+}
+.pay-symbol-name{ font-size:11px !important; }
+.pay-val-num{ font-size:11px !important; }
+.pay-head{ padding:0 4px 4px !important; margin-bottom:2px !important; font-size:9px !important; }
