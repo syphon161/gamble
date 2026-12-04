@@ -3630,7 +3630,7 @@ html, body { overflow-x: hidden; }
   isolation:isolate !important;
   border:1px solid rgba(255,236,188,.72) !important;
   background:
-    radial-gradient(120% 120% at 28% 22%, #f7e7a8 0%, #e7bf63 28%, #b97adf 72%, #6d3fa8 100%) !important;
+    radial-gradient(120% 120% at 30% 24%, #f6e3a0 0%, #e7c96a 38%, #c99a42 72%, #a8742a 100%) !important;
   box-shadow:
     0 10px 24px rgba(0,0,0,.34),
     0 0 0 1px rgba(255,236,188,.18),
