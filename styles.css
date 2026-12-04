@@ -6179,3 +6179,72 @@ body.animations-off .reel.spinning .reel-track {
   z-index:5;
 }
 .chat-del-confirm:hover{ background:rgba(60,30,30,.96); }
+
+
+/* Grouped settings lists */
+.settings-layout{
+  display:flex !important;
+  flex-direction:column !important;
+  gap:18px !important;
+}
+.settings-section-title{
+  font-size:12px !important;
+  line-height:1.2 !important;
+  font-weight:600 !important;
+  letter-spacing:.01em !important;
+  color:#a7a7ad !important;
+  margin:0 0 8px 6px !important;
+  text-transform:none !important;
+}
+.settings-group{
+  background:var(--surface-1) !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  border-radius:14px !important;
+  overflow:hidden !important;
+  box-shadow:none !important;
+}
+.settings-group .settings-row{
+  width:100% !important;
+  min-height:52px !important;
+  margin:0 !important;
+  padding:10px 16px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto !important;
+  align-items:center !important;
+  gap:12px !important;
+}
+.settings-group .settings-row + .settings-row{
+  border-top:1px solid rgba(255,255,255,.08) !important;
+}
+.settings-group .settings-row:hover{
+  background:rgba(255,255,255,.03) !important;
+  transform:none !important;
+}
+.settings-row-label{ min-width:0; display:block; }
+.settings-row-label b{ display:block; font-size:15px !important; font-weight:500 !important; color:var(--text) !important; }
+.settings-row-label small{ display:block; font-size:12px !important; color:var(--text-2) !important; margin-top:2px !important; }
+.settings-group .settings-row-static{
+  align-items:center !important;
+}
+.settings-group .settings-row-static .settings-volume,
+.settings-group .settings-row-static .settings-select{
+  grid-column:1 / -1 !important;
+}
+.settings-group .settings-row-static:has(.settings-volume),
+.settings-group .settings-row-static:has(.settings-select){
+  min-height:52px;
+  padding-top:12px !important;
+  padding-bottom:12px !important;
+}
+.settings-volume{ margin-top:4px; }
+.settings-select{
+  margin-top:6px;
+  min-height:40px !important;
+  background:rgba(255,255,255,.04) !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  color:var(--text) !important;
+}

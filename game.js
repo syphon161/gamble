@@ -4592,40 +4592,46 @@ function showSettings(){
   openModal(`<div class="eyebrow">EINSTELLUNGEN</div>
     <h2>Einstellungen</h2>
     <div class="settings-layout">
-      <div class="settings-card">
-        <div class="settings-card-title">AUDIO</div>
-        <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="ui-switch ${sfxOn ? 'is-on' : ''}" id="settingsSfxState" role="switch" aria-checked="${sfxOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <div class="settings-row settings-row-static">
-          <span><b>SFX Lautstärke</b><small>Spin, Gewinne, Buttons, Jackpot</small></span>
-          <div class="settings-volume"><input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}"><span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span></div>
-        </div>
-        <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="ui-switch ${musicOn ? 'is-on' : ''}" id="settingsMusicState" role="switch" aria-checked="${musicOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <div class="settings-row settings-row-static">
-          <span><b>Musik Lautstärke</b><small>Lautstärke der Hintergrundmusik</small></span>
-          <div class="settings-volume"><input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}"><span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span></div>
-        </div>
-      </div>
-
-      <div class="settings-card">
-        <div class="settings-card-title">VISUELL</div>
-        <button class="settings-row" id="settingsAnimations"><span><b>Animationen</b><small>UI- und Gewinnanimationen</small></span><span class="ui-switch ${state.animationsEnabled!==false ? 'is-on' : ''}" id="settingsAnimationsState" role="switch" aria-checked="${state.animationsEnabled!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <button class="settings-row" id="settingsParticles"><span><b>Partikeleffekte</b><small>Hintergrund-Partikel</small></span><span class="ui-switch ${state.particlesEnabled!==false ? 'is-on' : ''}" id="settingsParticlesState" role="switch" aria-checked="${state.particlesEnabled!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <button class="settings-row" id="settingsReducedMotion"><span><b>Reduzierte Bewegung</b><small>Weniger Bewegung/Animation</small></span><span class="ui-switch ${state.reducedMotion ? 'is-on' : ''}" id="settingsReducedMotionState" role="switch" aria-checked="${state.reducedMotion ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <div class="settings-row settings-row-static">
-          <span><b>Theme</b><small>Visueller Stil</small></span>
-          <select id="settingsTheme" class="settings-select">
-            <option value="premium-dark" ${(state.theme||'premium-dark')==='premium-dark'?'selected':''}>Premium Dark</option>
-            <option value="violet-neon" ${state.theme==='violet-neon'?'selected':''}>Violet Neon</option>
-            <option value="classic-gold" ${state.theme==='classic-gold'?'selected':''}>Classic Gold</option>
-          </select>
+      <div class="settings-section">
+        <div class="settings-section-title">Audio</div>
+        <div class="settings-group">
+          <button class="settings-row" id="settingsSfx"><span class="settings-row-label"><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="ui-switch ${sfxOn ? 'is-on' : ''}" id="settingsSfxState" role="switch" aria-checked="${sfxOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <div class="settings-row settings-row-static">
+            <span class="settings-row-label"><b>SFX Lautstärke</b><small>Spin, Gewinne, Buttons, Jackpot</small></span>
+            <div class="settings-volume"><input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}"><span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span></div>
+          </div>
+          <button class="settings-row" id="settingsMusic"><span class="settings-row-label"><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="ui-switch ${musicOn ? 'is-on' : ''}" id="settingsMusicState" role="switch" aria-checked="${musicOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <div class="settings-row settings-row-static">
+            <span class="settings-row-label"><b>Musik Lautstärke</b><small>Lautstärke der Hintergrundmusik</small></span>
+            <div class="settings-volume"><input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}"><span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span></div>
+          </div>
         </div>
       </div>
 
-      <div class="settings-card">
-        <div class="settings-card-title">INTERFACE</div>
-        <button class="settings-row" id="settingsCompactUi"><span><b>Kompaktes UI</b><small>Etwas dichtere Darstellung</small></span><span class="ui-switch ${state.compactUi ? 'is-on' : ''}" id="settingsCompactUiState" role="switch" aria-checked="${state.compactUi ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <button class="settings-row" id="settingsXpRail"><span><b>XP-Leiste anzeigen</b><small>Level/XP Leiste im Spiel</small></span><span class="ui-switch ${state.showXpRail!==false ? 'is-on' : ''}" id="settingsXpRailState" role="switch" aria-checked="${state.showXpRail!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-        <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="ui-switch ${jonasOn ? 'is-on' : ''}" id="settingsJonasState" role="switch" aria-checked="${jonasOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+      <div class="settings-section">
+        <div class="settings-section-title">Visuell</div>
+        <div class="settings-group">
+          <button class="settings-row" id="settingsAnimations"><span class="settings-row-label"><b>Animationen</b><small>UI- und Gewinnanimationen</small></span><span class="ui-switch ${state.animationsEnabled!==false ? 'is-on' : ''}" id="settingsAnimationsState" role="switch" aria-checked="${state.animationsEnabled!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <button class="settings-row" id="settingsParticles"><span class="settings-row-label"><b>Partikeleffekte</b><small>Hintergrund-Partikel</small></span><span class="ui-switch ${state.particlesEnabled!==false ? 'is-on' : ''}" id="settingsParticlesState" role="switch" aria-checked="${state.particlesEnabled!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <button class="settings-row" id="settingsReducedMotion"><span class="settings-row-label"><b>Reduzierte Bewegung</b><small>Weniger Bewegung/Animation</small></span><span class="ui-switch ${state.reducedMotion ? 'is-on' : ''}" id="settingsReducedMotionState" role="switch" aria-checked="${state.reducedMotion ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <div class="settings-row settings-row-static">
+            <span class="settings-row-label"><b>Theme</b><small>Visueller Stil</small></span>
+            <select id="settingsTheme" class="settings-select">
+              <option value="premium-dark" ${(state.theme||'premium-dark')==='premium-dark'?'selected':''}>Premium Dark</option>
+              <option value="violet-neon" ${state.theme==='violet-neon'?'selected':''}>Violet Neon</option>
+              <option value="classic-gold" ${state.theme==='classic-gold'?'selected':''}>Classic Gold</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Interface</div>
+        <div class="settings-group">
+          <button class="settings-row" id="settingsCompactUi"><span class="settings-row-label"><b>Kompaktes UI</b><small>Etwas dichtere Darstellung</small></span><span class="ui-switch ${state.compactUi ? 'is-on' : ''}" id="settingsCompactUiState" role="switch" aria-checked="${state.compactUi ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <button class="settings-row" id="settingsXpRail"><span class="settings-row-label"><b>XP-Leiste anzeigen</b><small>Level/XP Leiste im Spiel</small></span><span class="ui-switch ${state.showXpRail!==false ? 'is-on' : ''}" id="settingsXpRailState" role="switch" aria-checked="${state.showXpRail!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+          <button class="settings-row" id="settingsJonas"><span class="settings-row-label"><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="ui-switch ${jonasOn ? 'is-on' : ''}" id="settingsJonasState" role="switch" aria-checked="${jonasOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+        </div>
       </div>
     </div>
 
