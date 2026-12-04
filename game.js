@@ -226,6 +226,7 @@ const DEFAULT_STATE = () => ({
   auto: false,
   spinning: false,
   currentModal: null,
+  modalBack: null,
   jonasEnabled: false,
   jonasTimer: 180,
   jonasNoticeTimer: 0,
@@ -1065,9 +1066,18 @@ function imageWithFallback(key) {
   // unavailable, show a clear photo-loading note instead of an illustrated stand-in.
   return `<span class="portrait-frame"><img class="portrait-photo" src="${a.local}" data-remote="${a.remote}" alt="Echtes Foto: ${label}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('portrait-unavailable');}"><span class="portrait-missing-label">Foto nicht geladen · Internetverbindung prüfen</span></span>`;
 }
-function openModal(html,klass=''){$('modalContent').className=`modal ${klass}`;$('modalContent').innerHTML=html;$('modalBackdrop').classList.add('open');state.currentModal=klass;}
+function openModal(html,klass='',opts={}){
+  $('modalContent').className=`modal ${klass}`;
+  const x = `<button class="modal-x" id="modalXClose" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  $('modalContent').innerHTML = x + html;
+  $('modalBackdrop').classList.add('open');
+  state.currentModal=klass;
+  state.modalBack = typeof opts.back === 'function' ? opts.back : null;
+  const mx=$('modalXClose'); if(mx) mx.onclick = () => { audio('click',.2); state.modalBack=null; closeModal(); };
+}
 function closeModal(){
   const previous=state.currentModal;
+  state.modalBack = null;
   if (previous === 'chat-modal') stopChatPolling();
   jonasSceneTimers.forEach(clearTimeout); jonasSceneTimers=[];
   const player=$('communistTikTokPlayer');
@@ -1286,7 +1296,7 @@ function showJonasIntro(){
   }else launch();
   if(!state.muted) audio('jonas',.7);
 }
-function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funktioniert's</h2><p>Fünf Walzen mit drei Symbolen und zehn Gewinnlinien. Gewinne werden von links nach rechts gezählt. WILD ersetzt normale Symbole. Drei oder mehr Scatter geben Freispiele mit 2× Multiplikator.</p><div class="admin-stats" style="grid-template-columns:repeat(2,1fr)"><div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div><div><small>VOLLBILD</small><b>F11</b></div></div><p style="font-size:10px">Nur virtuelle Coins. Keine Echtgeldfunktion, keine Ein- oder Auszahlungen.</p><div class="modal-actions"><button class="primary-btn" id="infoClose">SCHLIESSEN</button></div>`, 'info-modal');$('infoClose').onclick=closeModal;}
+function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funktioniert's</h2><p>Fünf Walzen mit drei Symbolen und zehn Gewinnlinien. Gewinne werden von links nach rechts gezählt. WILD ersetzt normale Symbole. Drei oder mehr Scatter geben Freispiele mit 2× Multiplikator.</p><div class="admin-stats" style="grid-template-columns:repeat(2,1fr)"><div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div><div><small>VOLLBILD</small><b>F11</b></div></div><p style="font-size:10px">Nur virtuelle Coins. Keine Echtgeldfunktion, keine Ein- oder Auszahlungen.</p><div class="modal-actions"><button class="primary-btn" id="infoClose">ZURÜCK</button></div>`, 'info-modal');$('infoClose').onclick=closeModal;}
 
 function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird vom Browser nicht unterstützt.'));}else document.exitFullscreen?.();}
 function openAdminDrawer(){
@@ -1774,7 +1784,7 @@ function showJonasProfileBig(){
   $('closeJonasBig').onclick = () => showJonasProfile();
 }
 
-function showJonasProfile(){
+function showJonasProfile(opts={}){
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
     <div class="jonas-profile-head">
       <button class="jonas-profile-avatar-btn" id="jonasAvatarBig" aria-label="Profilbild groß anzeigen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild" class="jonas-profile-avatar"></button>
@@ -1793,9 +1803,10 @@ function showJonasProfile(){
       <div><small>LIEBLINGSPOLITIKER</small><b>Christian Lindner<br><span style="font-weight:500;color:#cfc8be">"FDP und Kapitalismus maxxing"</span></b></div>
     </div>
     <p style="font-size:12px;color:#b8b1aa">Status: Hat gerade wieder "nur noch einen Spin" gemacht. Das Casino schickt ihm schon Weihnachtskarten.</p>
-    <div class="modal-actions"><button class="primary-btn" id="closeJonasProfile">SCHLIESSEN</button></div>`, 'jonas-profile-modal');
+    <div class="modal-actions"><button class="primary-btn" id="closeJonasProfile">ZURÜCK</button></div>`, 'jonas-profile-modal');
   $('jonasAvatarBig').onclick = showJonasProfileBig;
-  $('closeJonasProfile').onclick = closeModal;
+  const backFn = typeof opts.back === 'function' ? opts.back : null;
+  $('closeJonasProfile').onclick = () => { if (backFn) { audio('click',.2); backFn(); } else closeModal(); };
 }
 
 function showJonasChat(){
@@ -1812,10 +1823,10 @@ function showJonasChat(){
       <div><h2 style="margin:0 0 2px">Jonas</h2><p style="margin:0;color:#9d97a3;font-size:12px">Letzte Nachrichten</p></div>
     </div>
     <div class="jonas-chat-list" id="jonasChatList">${msgs}</div>
-    <div class="modal-actions"><button class="ghost-btn" id="openJonasProfileFromChat">PROFIL</button><button class="primary-btn" id="closeJonasChat">SCHLIESSEN</button></div>`, 'jonas-chat-modal');
+    <div class="modal-actions"><button class="ghost-btn" id="openJonasProfileFromChat">PROFIL</button><button class="primary-btn" id="closeJonasChat">ZURÜCK</button></div>`, 'jonas-chat-modal');
   const list=$('jonasChatList'); if(list) list.scrollTop = list.scrollHeight;
   $('closeJonasChat').onclick = closeModal;
-  $('openJonasProfileFromChat').onclick = () => { audio('click',.25); showJonasProfile(); };
+  $('openJonasProfileFromChat').onclick = () => { audio('click',.25); showJonasProfile({back: showJonasChat}); };
 }
 
 function openNameChange(){
@@ -1856,7 +1867,7 @@ function openNameChange(){
 }
 
 function showProfile(key, opts = {}){
-  if (key === 'jonas') { showJonasProfile(); return; }
+  if (key === 'jonas') { showJonasProfile({back: typeof opts.back==='function'?opts.back:null}); return; }
   const p = (state.player || 'GAST').trim();
   const pl = p.toLowerCase();
   const esc = (str)=>String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1891,6 +1902,8 @@ function showProfile(key, opts = {}){
   const avatarAction = isYou
     ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>`
     : (canDelete ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="deleteAccountBtn" style="border-color:rgba(255,120,120,.35);color:#ffd7d2">ACCOUNT LÖSCHEN</button></div>` : '');
+  const backFn = typeof opts.back === 'function' ? opts.back : state.modalBack;
+  const backLabel = backFn ? 'ZURÜCK' : 'SCHLIESSEN';
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
     <div class="jonas-profile-head">
       ${avatarHtml}
@@ -1902,8 +1915,8 @@ function showProfile(key, opts = {}){
     ${avatarAction}
     <div class="admin-stats jonas-stats-grid">${statsHtml}</div>
     <p style="font-size:12px;color:#b8b1aa">${esc(profile.note)}</p>
-    <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">SCHLIESSEN</button></div>`, isYou ? 'profile-modal profile-modal-self' : 'profile-modal');
-  $('closeProfileModal').onclick = closeModal;
+    <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">${backLabel}</button></div>`, isYou ? 'profile-modal profile-modal-self' : 'profile-modal', {back: backFn});
+  $('closeProfileModal').onclick = () => { if (backFn) { audio('click',.2); backFn(); } else closeModal(); };
   const cab = $('changeAvatarBtn');
   if (cab) cab.onclick = openAvatarPicker;
   const cnb = $('changeNameBtn');
@@ -2081,7 +2094,7 @@ function showGlobalChat(){
         <button class="primary-btn chat-send" id="globalChatSend">SENDEN</button>
       </div>
     </div>
-    <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">SCHLIESSEN</button></div>`, 'chat-modal');
+    <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">ZURÜCK</button></div>`, 'chat-modal');
   $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
   $('globalChatSend').onclick = sendChatMessage;
   const inp = $('globalChatInput');
@@ -2153,7 +2166,7 @@ async function showLeaderboard(){
       ${rows.join('')}
     </div>
     <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Echte Accounts werden live aus der Cloud geladen.' : 'Cloud noch nicht verbunden – lokale Anzeige.'}</p>
-    <div class="modal-actions"><button class="primary-btn" id="closeLeaderboard">SCHLIESSEN</button></div>`, 'leaderboard-modal');
+    <div class="modal-actions"><button class="primary-btn" id="closeLeaderboard">ZURÜCK</button></div>`, 'leaderboard-modal');
   $('closeLeaderboard').onclick = closeModal;
   document.querySelectorAll('#modalBackdrop [data-profile]').forEach(row=>{
     const open = ()=>{ 
@@ -2166,11 +2179,12 @@ async function showLeaderboard(){
           tag: row.getAttribute('data-tag')||'',
           spins: Number(row.getAttribute('data-spins'))||0,
           avatarUrl: row.getAttribute('data-avatar')||'',
-          userId: row.getAttribute('data-user-id')||''
+          userId: row.getAttribute('data-user-id')||'',
+          back: showLeaderboard
         });
         return;
       }
-      showProfile(key); 
+      showProfile(key, {back: showLeaderboard}); 
     };
     row.onclick = open;
     row.onkeydown = (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
