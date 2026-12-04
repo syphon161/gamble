@@ -4703,11 +4703,11 @@ function setupEvents(){
     const max = Number(slider.max || 10);
     const val = Math.max(min, Math.min(max, Number(slider.value)||1));
     const pct = ((val - min) / (max - min)) * 100;
+    slider.style.setProperty('--range-pct', pct + '%');
     if (bubble) {
       bubble.textContent = Number(val).toFixed(1) + 'x';
-      bubble.style.left = `calc(${pct}% + ${(8 - pct * 0.16)}px)`;
+      bubble.style.left = `calc(${pct}% + ${(12 - pct * 0.24)}px)`;
     }
-    slider.style.background = `linear-gradient(90deg, rgba(216,184,106,.85) 0%, rgba(216,184,106,.85) ${pct}%, rgba(255,255,255,.10) ${pct}%, rgba(255,255,255,.10) 100%)`;
   }
   window.syncLuckUI = syncLuckUI;
   const luckSliderEl = $('luckMultSlider'); if (luckSliderEl) luckSliderEl.addEventListener('input', ()=>{ state.luckMult = Math.max(0.1, Math.min(25, Number(luckSliderEl.value)||1)); syncLuckUI(); save(); });
