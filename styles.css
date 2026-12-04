@@ -1192,9 +1192,9 @@ body {
   border-color: rgba(240,207,135,0.48) !important;
   color: #f3dcae !important;
 }
-.max-button { color: #f0d08e !important; border-color: rgba(240,207,135,0.34) !important; min-height: 32px !important; padding: 0 10px !important; width: 100%; box-sizing: border-box; }
-.action-deck { gap: 6px !important; align-self: center; }
-.secondary-actions { gap: 6px !important; }
+.max-button { color: #f0d08e !important; border-color: rgba(240,207,135,0.34) !important; min-height: 40px !important; padding: 0 14px !important; width: 100%; box-sizing: border-box; border-radius:10px !important; }
+.action-deck { gap: 8px !important; align-self: center; }
+.secondary-actions { gap: 8px !important; }
 .soft-button { min-height: 34px !important; }
 .spin-button {
   width: 82px !important;
