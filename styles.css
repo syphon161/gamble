@@ -4461,3 +4461,11 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .side-panel.paytable-panel .paytable-rows{
   padding-right:0 !important;
 }
+
+
+/* Paytable BAR icon readability */
+.pay-symbol-icon{ overflow:visible !important; }
+.pay-symbol-icon svg[aria-label="BAR"]{
+  width:30px !important;
+  height:30px !important;
+}
