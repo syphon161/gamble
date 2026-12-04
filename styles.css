@@ -4385,3 +4385,13 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 
 /* Status bar single indicator */
 .cabinet-footer #spinStatus{ display:inline !important; gap:0 !important; align-items:normal !important; }
+
+
+/* Status bar spacing */
+.cabinet-footer{
+  margin-top:8px !important;
+  padding:10px 12px !important;
+  min-height:36px !important;
+  border-radius:10px !important;
+  border-top:1px solid rgba(216,184,106,.26) !important;
+}
