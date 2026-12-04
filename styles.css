@@ -5315,3 +5315,63 @@ body.animations-off .reel.spinning .reel-track {
 }
 .line-card:hover .line-guides{ stroke-opacity:.18 !important; }
 .line-card.active:hover{ color:var(--gold-bright) !important; }
+
+
+/* Controls bar alignment (task 25) */
+.control-deck{
+  gap:12px !important;
+  align-items:stretch !important;
+}
+.control-deck .meter,
+.control-deck .bet-meter{
+  min-height:88px !important;
+  height:88px !important;
+  border-radius:12px !important;
+  border:0 !important;
+  border-right:0 !important;
+  box-shadow:none !important;
+  background:transparent !important;
+  padding:12px 14px !important;
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  align-items:flex-start !important;
+  gap:6px !important;
+}
+.control-deck .meter-label{
+  font-size:11px !important;
+  line-height:1.2 !important;
+  color:var(--text-2) !important;
+  margin:0 !important;
+  letter-spacing:.04em !important;
+}
+.control-deck .meter strong,
+.control-deck .bet-meter strong,
+.control-deck #betValue{
+  font-size:28px !important;
+  font-weight:600 !important;
+  line-height:1.1 !important;
+  font-variant-numeric:tabular-nums !important;
+  letter-spacing:-.02em !important;
+}
+.control-deck .meter small,
+.control-deck .bet-meter small{
+  margin:0 !important;
+  font-size:11px !important;
+  color:var(--text-2) !important;
+}
+.control-deck .bet-control{ margin:0 !important; gap:10px !important; }
+@media (max-width: 700px){
+  .control-deck{ grid-auto-rows: minmax(88px, auto) !important; align-items:stretch !important; }
+  .control-deck .meter,
+  .control-deck .bet-meter{
+    height:100% !important;
+    min-height:88px !important;
+    align-items:center !important;
+    padding:10px 8px !important;
+    gap:4px !important;
+  }
+  .control-deck .meter strong,
+  .control-deck .bet-meter strong,
+  .control-deck #betValue{ font-size:24px !important; }
+}
