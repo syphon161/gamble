@@ -1625,8 +1625,7 @@ function showProfile(key){
 async function showLeaderboard(){
   const p = (state.player || 'GAST').trim();
   const pl = p.toLowerCase();
-  const fixedKeys = ['jonas','silas','julian'];
-  const isFixed = fixedKeys.includes(pl);
+  const isFixed = (pl === 'jonas');
 
   let entries = [];
   if (cloud.enabled && cloud.user) {
@@ -1638,7 +1637,7 @@ async function showLeaderboard(){
         .limit(50);
       if (!error && Array.isArray(data)) {
         entries = data
-          .filter(r => r && r.player_name && !fixedKeys.includes(String(r.player_name).toLowerCase()) && String(r.player_name).toLowerCase() !== 'admin')
+          .filter(r => r && r.player_name && String(r.player_name).toLowerCase() !== 'jonas' && String(r.player_name).toLowerCase() !== 'admin')
           .map(r => ({
             key: r.id === cloud.user.id ? '__player' : `user:${r.id}`,
             name: String(r.player_name).slice(0,24),
@@ -1650,18 +1649,15 @@ async function showLeaderboard(){
     } catch (_) {}
   }
 
+  // Kein Cloud oder noch keine Daten: nur echten lokalen Spieler zeigen (keine Fake-Accounts)
   if (!entries.length) {
-    entries = [
-      { key:'silas', name:'Silas', tag:'Solider Grinder', balance:24780 },
-      { key:'julian', name:'Julian', tag:'Vorsichtig reich', balance:18420 },
-    ];
-    if (!isFixed) {
+    if (!isFixed && pl !== 'admin' && p) {
       entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
     }
   } else {
-    if (!entries.some(e => String(e.name).toLowerCase() === 'silas')) entries.push({ key:'silas', name:'Silas', tag:'Solider Grinder', balance:24780 });
-    if (!entries.some(e => String(e.name).toLowerCase() === 'julian')) entries.push({ key:'julian', name:'Julian', tag:'Vorsichtig reich', balance:18420 });
-    if (!isFixed && !entries.some(e => e.you)) entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+    if (!isFixed && !entries.some(e => e.you) && pl !== 'admin' && p) {
+      entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+    }
   }
 
   entries.sort((a,b)=>b.balance - a.balance);
