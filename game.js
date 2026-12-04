@@ -687,154 +687,400 @@ function setMusicEnabled(enabled) {
 function symbolSvg(key) {
   const name = SYMBOL_NAMES[key] || key;
   const uid = `sym-${key}-${Math.random().toString(36).slice(2,8)}`;
-  const base = (content, def='') => `<svg viewBox="0 0 128 128" role="img" aria-label="${name}" xmlns="http://www.w3.org/2000/svg"><defs>${def}<filter id="${uid}-sh" x="-18%" y="-18%" width="136%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="4.2" flood-color="#000" flood-opacity=".34"/></filter></defs><g filter="url(#${uid}-sh)">${content}</g></svg>`;
+  const base = (content, def='') => `<svg viewBox="0 0 128 128" role="img" aria-label="${name}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    ${def}
+    <filter id="${uid}-sh" x="-20%" y="-20%" width="145%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4.2" flood-color="#000" flood-opacity=".38"/>
+    </filter>
+    <linearGradient id="${uid}-gloss" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".75"/>
+      <stop offset="45%" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset="46%" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+    <radialGradient id="${uid}-hl" cx="30%" cy="25%" r="35%">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g filter="url(#${uid}-sh)">${content}</g>
+</svg>`;
 
   if (key === 'cherry') return base(`
-    <path d="M56 73C58 52 74 36 93 24" stroke="#4aa24f" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-    <path d="M82 76C84 54 88 38 96 24" stroke="#3f8f45" stroke-width="6" stroke-linecap="round" fill="none"/>
-    <path d="M95 24c10-3 20 3 20 13-11 4-22 0-20-13Z" fill="url(#${uid}-leaf)"/>
-    <path d="M98 26c4 2 8 5 10 9" stroke="rgba(255,255,255,.35)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-    <ellipse cx="48" cy="86" rx="24" ry="25" fill="url(#${uid}-c)"/>
-    <ellipse cx="82" cy="90" rx="24" ry="25" fill="url(#${uid}-c2)"/>
-    <ellipse cx="40" cy="77" rx="8" ry="5.5" fill="rgba(255,255,255,.72)" transform="rotate(-24 40 77)"/>
-    <ellipse cx="74" cy="81" rx="8" ry="5.5" fill="rgba(255,255,255,.72)" transform="rotate(-24 74 81)"/>
-    <path d="M34 96c6 8 16 11 24 8" fill="none" stroke="rgba(70,0,10,.18)" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M68 100c6 8 16 11 24 8" fill="none" stroke="rgba(70,0,10,.18)" stroke-width="3.5" stroke-linecap="round"/>`,
-    `<radialGradient id="${uid}-c" cx="34%" cy="28%" r="78%"><stop offset="0%" stop-color="#ffd0d6"/><stop offset="28%" stop-color="#ff6678"/><stop offset="62%" stop-color="#e31634"/><stop offset="100%" stop-color="#7a091d"/></radialGradient>
-     <radialGradient id="${uid}-c2" cx="34%" cy="28%" r="78%"><stop offset="0%" stop-color="#ffc7cf"/><stop offset="28%" stop-color="#ff5d72"/><stop offset="62%" stop-color="#d81230"/><stop offset="100%" stop-color="#740818"/></radialGradient>
-     <linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8fe08a"/><stop offset="100%" stop-color="#2f8d3f"/></linearGradient>`);
+    <g>
+      <!-- stems -->
+      <path d="M56 72C58 50 74 34 94 24" stroke="url(#${uid}-stem)" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+      <path d="M84 76C85 54 90 38 100 24" stroke="url(#${uid}-stem2)" stroke-width="6.2" stroke-linecap="round" fill="none"/>
+      <!-- leaf -->
+      <path d="M96 22c12-5 26 2 27 15-14 6-28 1-27-15Z" fill="url(#${uid}-leaf)"/>
+      <path d="M99 25c6 2 11 6 14 11" stroke="rgba(255,255,255,.52)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M96 22c12-5 26 2 27 15-14 6-28 1-27-15Z" fill="none" stroke="#d9ffd0" stroke-opacity=".45" stroke-width="1.2"/>
+
+      <!-- left cherry -->
+      <g>
+        <ellipse cx="46" cy="87" rx="28" ry="29" fill="url(#${uid}-c)"/>
+        <ellipse cx="46" cy="87" rx="28" ry="29" fill="url(#${uid}-gloss)" opacity=".30"/>
+        <ellipse cx="46" cy="87" rx="26.5" ry="27.5" fill="none" stroke="#ffd7de" stroke-opacity=".42" stroke-width="1.6"/>
+        <ellipse cx="36" cy="76" rx="10.5" ry="7.2" fill="url(#${uid}-hl)" transform="rotate(-12 36 76)"/>
+        <ellipse cx="54" cy="73" rx="4.5" ry="2.8" fill="rgba(255,255,255,.55)" transform="rotate(-18 54 73)"/>
+        <path d="M31 99c8 9 20 12 31 7" fill="none" stroke="rgba(55,0,10,.24)" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M57 62c-2 2-4 5-5 8" fill="none" stroke="rgba(90,20,20,.18)" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- right cherry -->
+      <g>
+        <ellipse cx="86" cy="91" rx="28" ry="29" fill="url(#${uid}-c2)"/>
+        <ellipse cx="86" cy="91" rx="28" ry="29" fill="url(#${uid}-gloss)" opacity=".30"/>
+        <ellipse cx="86" cy="91" rx="26.5" ry="27.5" fill="none" stroke="#ffd7de" stroke-opacity=".40" stroke-width="1.6"/>
+        <ellipse cx="76" cy="80" rx="10.5" ry="7.2" fill="url(#${uid}-hl)" transform="rotate(-12 76 80)"/>
+        <ellipse cx="94" cy="77" rx="4.5" ry="2.8" fill="rgba(255,255,255,.52)" transform="rotate(-18 94 77)"/>
+        <path d="M71 103c8 9 20 12 31 7" fill="none" stroke="rgba(55,0,10,.24)" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M96 66c-2 2-4 5-5 8" fill="none" stroke="rgba(90,20,20,.18)" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+    </g>`,
+    `<radialGradient id="${uid}-c" cx="32%" cy="26%" r="80%">
+      <stop offset="0%" stop-color="#fff1f3"/>
+      <stop offset="18%" stop-color="#ff8a98"/>
+      <stop offset="42%" stop-color="#f0183d"/>
+      <stop offset="72%" stop-color="#b80b2a"/>
+      <stop offset="100%" stop-color="#5f0414"/>
+    </radialGradient>
+     <radialGradient id="${uid}-c2" cx="32%" cy="26%" r="80%">
+      <stop offset="0%" stop-color="#fff0f2"/>
+      <stop offset="18%" stop-color="#ff7f90"/>
+      <stop offset="42%" stop-color="#e81438"/>
+      <stop offset="72%" stop-color="#ad0a27"/>
+      <stop offset="100%" stop-color="#590313"/>
+    </radialGradient>
+     <linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c8ff98"/>
+      <stop offset="45%" stop-color="#67cb5e"/>
+      <stop offset="100%" stop-color="#1f7a35"/>
+     </linearGradient>
+     <linearGradient id="${uid}-stem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9be77f"/>
+      <stop offset="100%" stop-color="#3d7a35"/>
+     </linearGradient>
+     <linearGradient id="${uid}-stem2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8bdc73"/>
+      <stop offset="100%" stop-color="#356f2f"/>
+     </linearGradient>`);
 
   if (key === 'lemon') return base(`
-    <path d="M66 28c2-8 8-12 14-12" stroke="#6a8a3a" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <path d="M74 18c10-8 24-6 28 4-10 8-21 8-31 2Z" fill="url(#${uid}-leaf)"/>
-    <path d="M79 20c6 1 11 4 15 8" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-    <path d="M18 72c0-20 20-34 46-34s46 14 46 34-20 34-46 34S18 92 18 72Z" fill="url(#${uid}-l)"/>
-    <path d="M18 72c4-3 8-5 12-5s8 2 12 5" fill="none" stroke="#d79a00" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M98 72c4-3 8-5 12-5s8 2 12 5" fill="none" stroke="#d79a00" stroke-width="2.5" stroke-linecap="round"/>
-    <ellipse cx="64" cy="72" rx="36" ry="24" fill="url(#${uid}-l2)" opacity=".35"/>
-    <ellipse cx="48" cy="60" rx="14" ry="7" fill="rgba(255,255,255,.58)" transform="rotate(-16 48 60)"/>
-    <path d="M32 78c8 10 20 16 34 16 10 0 20-3 28-9" fill="none" stroke="rgba(190,120,0,.18)" stroke-width="4" stroke-linecap="round"/>`,
-    `<linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#95df7d"/><stop offset="100%" stop-color="#3f9a45"/></linearGradient>
-     <radialGradient id="${uid}-l" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#fffde8"/><stop offset="28%" stop-color="#fff36a"/><stop offset="62%" stop-color="#ffd334"/><stop offset="100%" stop-color="#d89000"/></radialGradient>
-     <linearGradient id="${uid}-l2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8b0"/><stop offset="100%" stop-color="#ffcf2e"/></linearGradient>`);
+    <g>
+      <!-- stem + leaf -->
+      <path d="M67 27c2-8 9-13 16-14" stroke="url(#${uid}-stem)" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+      <path d="M76 16c11-8 27-6 32 6-12 8-24 8-35 0Z" fill="url(#${uid}-leaf)"/>
+      <path d="M80 19c6 1 12 4 17 9" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M76 16c11-8 27-6 32 6-12 8-24 8-35 0Z" fill="none" stroke="#e6ffd0" stroke-opacity=".4" stroke-width="1.1"/>
+
+      <!-- lemon body -->
+      <g transform="translate(0 3)">
+        <path d="M16 68c0-23 21-38 48-38s48 15 48 38-21 38-48 38S16 91 16 68Z" fill="url(#${uid}-l)"/>
+        <path d="M16 68c0-23 21-38 48-38s48 15 48 38-21 38-48 38S16 91 16 68Z" fill="url(#${uid}-gloss)" opacity=".30"/>
+        <path d="M16 68c0-23 21-38 48-38s48 15 48 38-21 38-48 38S16 91 16 68Z" fill="none" stroke="#fff7a8" stroke-opacity=".65" stroke-width="1.8"/>
+
+        <!-- subtle peel texture -->
+        <g stroke="rgba(210,150,10,.16)" stroke-width="1.1" stroke-linecap="round" fill="none">
+          <path d="M30 52c6-6 14-10 22-12"/><path d="M38 83c8 6 18 9 28 9"/><path d="M86 48c4 4 7 9 9 15"/><path d="M86 88c-4 4-9 7-15 9"/>
+        </g>
+        <g fill="rgba(255,245,170,.22)">
+          <circle cx="40" cy="60" r="1.2"/><circle cx="52" cy="52" r="1.1"/><circle cx="66" cy="49" r="1.1"/><circle cx="80" cy="54" r="1.1"/><circle cx="88" cy="66" r="1.1"/><circle cx="82" cy="80" r="1.1"/><circle cx="68" cy="88" r="1.1"/><circle cx="52" cy="88" r="1.1"/><circle cx="40" cy="78" r="1.1"/>
+        </g>
+
+        <!-- ends / depth -->
+        <path d="M20 68c5-4 10-6 15-6" fill="none" stroke="#d89a12" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M93 68c5-4 10-6 15-6" fill="none" stroke="#d89a12" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="64" cy="69" rx="37" ry="25" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2"/>
+
+        <!-- highlight -->
+        <ellipse cx="47" cy="56" rx="16" ry="8.5" fill="rgba(255,255,255,.68)" transform="rotate(-16 47 56)"/>
+        <ellipse cx="84" cy="84" rx="14" ry="6.5" fill="rgba(180,110,0,.10)" transform="rotate(-10 84 84)"/>
+        <path d="M35 83c8 9 20 14 32 14 10 0 19-2 28-8" fill="none" stroke="rgba(175,110,0,.18)" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </g>`,
+    `<linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b4f08a"/><stop offset="100%" stop-color="#3f9d46"/></linearGradient>
+     <linearGradient id="${uid}-stem" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a6d77a"/><stop offset="100%" stop-color="#6f9340"/></linearGradient>
+     <radialGradient id="${uid}-l" cx="35%" cy="28%" r="82%">
+      <stop offset="0%" stop-color="#fffff3"/>
+      <stop offset="18%" stop-color="#fff86f"/>
+      <stop offset="45%" stop-color="#ffe23a"/>
+      <stop offset="75%" stop-color="#f2b90f"/>
+      <stop offset="100%" stop-color="#c97800"/>
+     </radialGradient>`);
 
   if (key === 'grape') return base(`
-    <path d="M66 18v16" stroke="#7a4f2a" stroke-width="6" stroke-linecap="round"/>
-    <path d="M67 20c10-10 28-8 31 4-11 8-22 6-31-2Z" fill="url(#${uid}-leaf)"/>
-    <path d="M71 21c7 1 13 4 18 8" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-    <g fill="url(#${uid}-g)">
-      <circle cx="64" cy="42" r="12.5"/><circle cx="46" cy="54" r="12.5"/><circle cx="64" cy="56" r="12.5"/><circle cx="82" cy="54" r="12.5"/>
-      <circle cx="40" cy="70" r="12.5"/><circle cx="58" cy="72" r="12.5"/><circle cx="76" cy="72" r="12.5"/><circle cx="94" cy="70" r="12.5"/>
-      <circle cx="50" cy="88" r="11.5"/><circle cx="68" cy="90" r="11.5"/><circle cx="86" cy="88" r="11.5"/>
-    </g>
-    <g fill="rgba(255,255,255,.34)">
-      <ellipse cx="59" cy="37" rx="4.5" ry="3.2" transform="rotate(-20 59 37)"/>
-      <ellipse cx="41" cy="49" rx="4.5" ry="3.2" transform="rotate(-20 41 49)"/>
-      <ellipse cx="53" cy="67" rx="4.2" ry="3" transform="rotate(-20 53 67)"/>
-      <ellipse cx="45" cy="83" rx="4" ry="2.8" transform="rotate(-20 45 83)"/>
+    <g>
+      <!-- stem / leaf -->
+      <path d="M68 18v18" stroke="url(#${uid}-stem)" stroke-width="6.8" stroke-linecap="round"/>
+      <path d="M69 20c12-10 30-8 34 6-13 9-25 7-34-2Z" fill="url(#${uid}-leaf)"/>
+      <path d="M74 22c8 1 14 4 19 9" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M69 20c12-10 30-8 34 6-13 9-25 7-34-2Z" fill="none" stroke="#dfffcc" stroke-opacity=".35" stroke-width="1.1"/>
+
+      <!-- berries -->
+      <g fill="url(#${uid}-g)" stroke="#ecd8ff" stroke-opacity=".30" stroke-width="1">
+        <circle cx="64" cy="42" r="13.2"/>
+        <circle cx="45" cy="54" r="13.2"/>
+        <circle cx="64" cy="57" r="13.2"/>
+        <circle cx="83" cy="54" r="13.2"/>
+        <circle cx="39" cy="71" r="13.2"/>
+        <circle cx="58" cy="73" r="13.2"/>
+        <circle cx="77" cy="73" r="13.2"/>
+        <circle cx="96" cy="71" r="13.2"/>
+        <circle cx="50" cy="90" r="12.2"/>
+        <circle cx="69" cy="92" r="12.2"/>
+        <circle cx="88" cy="90" r="12.2"/>
+      </g>
+
+      <!-- berry gloss / depth -->
+      <g fill="url(#${uid}-gloss)" opacity=".22">
+        <circle cx="64" cy="42" r="13.2"/><circle cx="45" cy="54" r="13.2"/><circle cx="64" cy="57" r="13.2"/><circle cx="83" cy="54" r="13.2"/>
+        <circle cx="39" cy="71" r="13.2"/><circle cx="58" cy="73" r="13.2"/><circle cx="77" cy="73" r="13.2"/><circle cx="96" cy="71" r="13.2"/>
+        <circle cx="50" cy="90" r="12.2"/><circle cx="69" cy="92" r="12.2"/><circle cx="88" cy="90" r="12.2"/>
+      </g>
+      <g fill="url(#${uid}-hl)">
+        <ellipse cx="59" cy="36" rx="5.2" ry="3.8" transform="rotate(-20 59 36)"/>
+        <ellipse cx="40" cy="48" rx="5.2" ry="3.8" transform="rotate(-20 40 48)"/>
+        <ellipse cx="59" cy="51" rx="5.0" ry="3.6" transform="rotate(-20 59 51)"/>
+        <ellipse cx="78" cy="48" rx="5.0" ry="3.6" transform="rotate(-20 78 48)"/>
+        <ellipse cx="34" cy="65" rx="4.8" ry="3.4" transform="rotate(-20 34 65)"/>
+        <ellipse cx="53" cy="67" rx="4.8" ry="3.4" transform="rotate(-20 53 67)"/>
+        <ellipse cx="72" cy="67" rx="4.8" ry="3.4" transform="rotate(-20 72 67)"/>
+        <ellipse cx="45" cy="84" rx="4.4" ry="3.1" transform="rotate(-20 45 84)"/>
+        <ellipse cx="64" cy="86" rx="4.4" ry="3.1" transform="rotate(-20 64 86)"/>
+      </g>
+      <path d="M98 63c2 9-2 23-11 31" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3" stroke-linecap="round"/>
     </g>`,
-    `<radialGradient id="${uid}-g" cx="34%" cy="24%" r="78%"><stop offset="0%" stop-color="#f0d8ff"/><stop offset="32%" stop-color="#c77bf5"/><stop offset="72%" stop-color="#7d35c0"/><stop offset="100%" stop-color="#45146f"/></radialGradient>
-     <linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#93e086"/><stop offset="100%" stop-color="#3a9842"/></linearGradient>`);
+    `<radialGradient id="${uid}-g" cx="32%" cy="24%" r="80%">
+      <stop offset="0%" stop-color="#f7ebff"/>
+      <stop offset="22%" stop-color="#d58cff"/>
+      <stop offset="55%" stop-color="#8a3fd0"/>
+      <stop offset="100%" stop-color="#43106f"/>
+     </radialGradient>
+     <linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b6f28f"/>
+      <stop offset="50%" stop-color="#63c45a"/>
+      <stop offset="100%" stop-color="#2c8b3f"/>
+     </linearGradient>
+     <linearGradient id="${uid}-stem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a06d3d"/>
+      <stop offset="100%" stop-color="#5f3518"/>
+     </linearGradient>`);
 
   if (key === 'melon') return base(`
-    <path d="M18 52c18 40 74 40 92 0l8 10c-20 48-88 48-108 0l8-10Z" fill="url(#${uid}-rind)"/>
-    <path d="M24 54c16 34 64 34 80 0" fill="url(#${uid}-m)"/>
-    <path d="M28 56c14 28 58 28 72 0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/>
-    <g fill="#1f1a1d" opacity=".88">
-      <ellipse cx="40" cy="62" rx="3.2" ry="5" transform="rotate(-18 40 62)"/><ellipse cx="56" cy="58" rx="3.2" ry="5" transform="rotate(10 56 58)"/>
-      <ellipse cx="72" cy="58" rx="3.2" ry="5" transform="rotate(-10 72 58)"/><ellipse cx="88" cy="62" rx="3.2" ry="5" transform="rotate(18 88 62)"/>
-      <ellipse cx="48" cy="74" rx="3.1" ry="4.8" transform="rotate(14 48 74)"/><ellipse cx="64" cy="72" rx="3.1" ry="4.8" transform="rotate(-4 64 72)"/>
-      <ellipse cx="80" cy="74" rx="3.1" ry="4.8" transform="rotate(-14 80 74)"/><ellipse cx="56" cy="84" rx="2.9" ry="4.4" transform="rotate(16 56 84)"/>
-      <ellipse cx="72" cy="84" rx="2.9" ry="4.4" transform="rotate(-16 72 84)"/>
-    </g>
-    <ellipse cx="48" cy="58" rx="12" ry="5.5" fill="rgba(255,255,255,.22)" transform="rotate(-10 48 58)"/>`,
-    `<linearGradient id="${uid}-rind" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#68c86a"/><stop offset="100%" stop-color="#1f7a35"/></linearGradient>
-     <linearGradient id="${uid}-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9aa8"/><stop offset="55%" stop-color="#ff556b"/><stop offset="100%" stop-color="#d92542"/></linearGradient>`);
+    <g>
+      <!-- rind -->
+      <path d="M14 50c20 44 80 44 100 0l9 11c-22 52-96 52-118 0l9-11Z" fill="url(#${uid}-rind)"/>
+      <path d="M14 50c20 44 80 44 100 0l9 11c-22 52-96 52-118 0l9-11Z" fill="url(#${uid}-gloss)" opacity=".16"/>
+      <path d="M18 54c18 38 74 38 92 0" fill="none" stroke="rgba(220,255,210,.22)" stroke-width="2.5"/>
+
+      <!-- flesh -->
+      <path d="M22 53c17 37 67 37 84 0" fill="url(#${uid}-m)"/>
+      <path d="M22 53c17 37 67 37 84 0" fill="none" stroke="#ffe0e5" stroke-opacity=".45" stroke-width="1.6"/>
+      <path d="M28 56c14 30 58 30 72 0" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="3"/>
+
+      <!-- juicy depth -->
+      <path d="M30 84c16 14 52 14 68 0" fill="none" stroke="rgba(90,0,20,.16)" stroke-width="4.2" stroke-linecap="round"/>
+      <ellipse cx="48" cy="59" rx="14" ry="6.2" fill="rgba(255,255,255,.30)" transform="rotate(-10 48 59)"/>
+
+      <!-- seeds -->
+      <g fill="#1a1418">
+        <ellipse cx="39" cy="64" rx="3.5" ry="5.6" transform="rotate(-18 39 64)"/>
+        <ellipse cx="55" cy="60" rx="3.5" ry="5.6" transform="rotate(10 55 60)"/>
+        <ellipse cx="73" cy="60" rx="3.5" ry="5.6" transform="rotate(-10 73 60)"/>
+        <ellipse cx="89" cy="64" rx="3.5" ry="5.6" transform="rotate(18 89 64)"/>
+        <ellipse cx="48" cy="77" rx="3.3" ry="5.2" transform="rotate(14 48 77)"/>
+        <ellipse cx="64" cy="74" rx="3.3" ry="5.2" transform="rotate(-3 64 74)"/>
+        <ellipse cx="80" cy="77" rx="3.3" ry="5.2" transform="rotate(-14 80 77)"/>
+        <ellipse cx="56" cy="88" rx="3.0" ry="4.8" transform="rotate(16 56 88)"/>
+        <ellipse cx="72" cy="88" rx="3.0" ry="4.8" transform="rotate(-16 72 88)"/>
+      </g>
+      <!-- tiny seed highlights -->
+      <g fill="rgba(255,255,255,.18)">
+        <ellipse cx="38" cy="62" rx="0.9" ry="1.8" transform="rotate(-18 38 62)"/>
+        <ellipse cx="54" cy="58" rx="0.9" ry="1.8" transform="rotate(10 54 58)"/>
+        <ellipse cx="72" cy="58" rx="0.9" ry="1.8" transform="rotate(-10 72 58)"/>
+      </g>
+    </g>`,
+    `<linearGradient id="${uid}-rind" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a6f07f"/>
+      <stop offset="35%" stop-color="#4ec45f"/>
+      <stop offset="70%" stop-color="#2a8e45"/>
+      <stop offset="100%" stop-color="#155f2d"/>
+     </linearGradient>
+     <linearGradient id="${uid}-m" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffb9c5"/>
+      <stop offset="35%" stop-color="#ff5f78"/>
+      <stop offset="70%" stop-color="#ea2748"/>
+      <stop offset="100%" stop-color="#b91332"/>
+     </linearGradient>`);
 
   if (key === 'clover') return base(`
-    <path d="M64 74v28" stroke="#3b8f45" stroke-width="8" stroke-linecap="round"/>
-    <path d="M64 86c-10 6-18 14-24 22" stroke="#3b8f45" stroke-width="6" stroke-linecap="round" fill="none"/>
-    <g fill="url(#${uid}-cl)">
-      <circle cx="64" cy="36" r="18"/><circle cx="44" cy="56" r="18"/><circle cx="84" cy="56" r="18"/><circle cx="64" cy="74" r="18"/>
-    </g>
-    <path d="M64 28v46M42 56h44" stroke="rgba(20,70,20,.18)" stroke-width="2.2" stroke-linecap="round"/>
-    <ellipse cx="56" cy="34" rx="6" ry="8" fill="rgba(255,255,255,.28)" transform="rotate(-18 56 34)"/>
-    <ellipse cx="38" cy="54" rx="5.5" ry="7.5" fill="rgba(255,255,255,.2)" transform="rotate(-18 38 54)"/>`,
-    `<radialGradient id="${uid}-cl" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="#c7f7c4"/><stop offset="35%" stop-color="#74da70"/><stop offset="100%" stop-color="#2d8e39"/></radialGradient>`);
+    <g>
+      <!-- stem -->
+      <path d="M64 74v29" stroke="url(#${uid}-stem)" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M64 87c-10 6-18 14-25 23" stroke="url(#${uid}-stem)" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+
+      <!-- leaves -->
+      <g fill="url(#${uid}-cl)" stroke="#e6ffd8" stroke-opacity=".40" stroke-width="1.2">
+        <circle cx="64" cy="35" r="19.5"/>
+        <circle cx="43" cy="56" r="19.5"/>
+        <circle cx="85" cy="56" r="19.5"/>
+        <circle cx="64" cy="75" r="19.5"/>
+      </g>
+      <!-- glossy/plastic top layer -->
+      <g fill="url(#${uid}-gloss)" opacity=".28">
+        <circle cx="64" cy="35" r="19.5"/><circle cx="43" cy="56" r="19.5"/><circle cx="85" cy="56" r="19.5"/><circle cx="64" cy="75" r="19.5"/>
+      </g>
+
+      <!-- center folds -->
+      <path d="M64 25v50M40 56h48" stroke="rgba(10,55,20,.18)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M64 56l-13-13M64 56l13-13M64 56l-13 13M64 56l13 13" stroke="rgba(255,255,255,.10)" stroke-width="1.6" stroke-linecap="round"/>
+
+      <!-- lucky golden highlights -->
+      <ellipse cx="56" cy="31" rx="7" ry="9" fill="rgba(255,255,255,.38)" transform="rotate(-18 56 31)"/>
+      <ellipse cx="37" cy="52" rx="6.2" ry="8.2" fill="rgba(255,255,255,.26)" transform="rotate(-18 37 52)"/>
+      <ellipse cx="78" cy="52" rx="5.5" ry="7.2" fill="rgba(255,245,190,.18)" transform="rotate(-18 78 52)"/>
+      <path d="M49 41c4-5 10-8 16-8" fill="none" stroke="rgba(255,230,140,.42)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M75 70c4-2 7-6 9-11" fill="none" stroke="rgba(255,220,120,.18)" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- subtle outer rim for value -->
+      <path d="M64 15.5c10.8 0 19.5 8.7 19.5 19.5 0 .3 0 .6-.1 1A19.5 19.5 0 0 1 104.5 56 19.5 19.5 0 0 1 83.4 76.1c.1.5.1 1 .1 1.4A19.5 19.5 0 1 1 44.5 77.5 19.5 19.5 0 0 1 23.5 56 19.5 19.5 0 0 1 44.6 36c0-.3-.1-.7-.1-1A19.5 19.5 0 0 1 64 15.5Z" fill="none" stroke="rgba(255,235,170,.12)" stroke-width="1.4"/>
+    </g>`,
+    `<radialGradient id="${uid}-cl" cx="35%" cy="28%" r="82%">
+      <stop offset="0%" stop-color="#e8ffe0"/>
+      <stop offset="25%" stop-color="#93ef7f"/>
+      <stop offset="58%" stop-color="#39ad4d"/>
+      <stop offset="100%" stop-color="#17662b"/>
+     </radialGradient>
+     <linearGradient id="${uid}-stem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#86da70"/>
+      <stop offset="100%" stop-color="#2d7c3e"/>
+     </linearGradient>`);
 
   if (key === 'bell') return base(`
-    <ellipse cx="64" cy="22" rx="8" ry="6.5" fill="#e3b22a"/>
-    <path d="M64 28c-24 2-34 20-38 48l-10 18h96l-10-18c-4-28-14-46-38-48Z" fill="url(#${uid}-b)"/>
-    <path d="M30 94h68" stroke="rgba(0,0,0,.10)" stroke-width="3"/>
-    <ellipse cx="64" cy="102" rx="11" ry="8" fill="url(#${uid}-clapper)"/>
-    <ellipse cx="48" cy="50" rx="11" ry="18" fill="rgba(255,255,255,.32)" transform="rotate(-10 48 50)"/>
-    <path d="M42 88c10 4 34 4 44 0" fill="none" stroke="rgba(120,70,0,.18)" stroke-width="3" stroke-linecap="round"/>`,
-    `<linearGradient id="${uid}-b" x1="30" y1="20" x2="92" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff8d0"/><stop offset="28%" stop-color="#ffe36a"/><stop offset="65%" stop-color="#f0b83a"/><stop offset="100%" stop-color="#b77712"/></linearGradient>
-     <radialGradient id="${uid}-clapper" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffe59a"/><stop offset="100%" stop-color="#b97a10"/></radialGradient>`);
+    <g>
+      <ellipse cx="64" cy="20" rx="8.5" ry="7" fill="url(#${uid}-cap)"/>
+      <path d="M64 26c-24 2-35 21-39 50l-10 18h98l-10-18c-4-29-15-48-39-50Z" fill="url(#${uid}-b)"/>
+      <path d="M64 26c-24 2-35 21-39 50l-10 18h98l-10-18c-4-29-15-48-39-50Z" fill="url(#${uid}-gloss)" opacity=".25"/>
+      <path d="M64 26c-24 2-35 21-39 50l-10 18h98l-10-18c-4-29-15-48-39-50Z" fill="none" stroke="#fff2b8" stroke-opacity=".45" stroke-width="1.5"/>
+      <path d="M30 94h68" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+      <ellipse cx="64" cy="102" rx="11.5" ry="8.5" fill="url(#${uid}-clapper)"/>
+      <ellipse cx="47" cy="50" rx="11" ry="19" fill="rgba(255,255,255,.38)" transform="rotate(-10 47 50)"/>
+      <path d="M41 88c11 4 35 4 46 0" fill="none" stroke="rgba(120,70,0,.2)" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M24 78c2-18 8-34 22-42" fill="none" stroke="rgba(255,245,200,.18)" stroke-width="2.5" stroke-linecap="round"/>
+    </g>`,
+    `<linearGradient id="${uid}-b" x1="28" y1="20" x2="96" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fffbe0"/><stop offset="25%" stop-color="#ffe77a"/><stop offset="58%" stop-color="#f1bb3a"/><stop offset="100%" stop-color="#a96a10"/></linearGradient>
+     <radialGradient id="${uid}-clapper" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff0a8"/><stop offset="100%" stop-color="#b06f0f"/></radialGradient>
+     <linearGradient id="${uid}-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe88f"/><stop offset="100%" stop-color="#c98a1e"/></linearGradient>`);
 
   if (key === 'bar') return base(`
-    <rect x="12" y="38" width="104" height="52" rx="14" fill="url(#${uid}-barbg)"/>
-    <rect x="18" y="44" width="92" height="40" rx="10" fill="none" stroke="#e0b35a" stroke-width="3"/>
-    <rect x="18" y="44" width="92" height="40" rx="10" fill="url(#${uid}-barshine)" opacity=".18"/>
-    <circle cx="26" cy="50" r="2.8" fill="#fff3c8"/><circle cx="102" cy="50" r="2.8" fill="#fff3c8"/>
-    <circle cx="26" cy="78" r="2.8" fill="#fff3c8"/><circle cx="102" cy="78" r="2.8" fill="#fff3c8"/>
-    <text x="64" y="75" text-anchor="middle" fill="url(#${uid}-bartxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="3">BAR</text>`,
-    `<linearGradient id="${uid}-barbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a4a56"/><stop offset="100%" stop-color="#17171f"/></linearGradient>
-     <linearGradient id="${uid}-bartxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="45%" stop-color="#efc45a"/><stop offset="100%" stop-color="#c98f28"/></linearGradient>
-     <linearGradient id="${uid}-barshine" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>`);
+    <g>
+      <rect x="10" y="36" width="108" height="56" rx="16" fill="url(#${uid}-barbg)"/>
+      <rect x="10" y="36" width="108" height="56" rx="16" fill="url(#${uid}-gloss)" opacity=".16"/>
+      <rect x="16" y="42" width="96" height="44" rx="12" fill="none" stroke="url(#${uid}-frame)" stroke-width="3"/>
+      <rect x="16" y="42" width="96" height="44" rx="12" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+      <g fill="#fff3c8" opacity=".9">
+        <circle cx="25" cy="49" r="2.8"/><circle cx="103" cy="49" r="2.8"/><circle cx="25" cy="79" r="2.8"/><circle cx="103" cy="79" r="2.8"/>
+      </g>
+      <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-bartxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="3">BAR</text>
+      <text x="64" y="76" text-anchor="middle" fill="none" stroke="rgba(255,245,200,.35)" stroke-width="0.8" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="3">BAR</text>
+      <ellipse cx="44" cy="48" rx="18" ry="6" fill="rgba(255,255,255,.12)"/>
+    </g>`,
+    `<linearGradient id="${uid}-barbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a5d6a"/><stop offset="45%" stop-color="#2a2d38"/><stop offset="100%" stop-color="#12131a"/></linearGradient>
+     <linearGradient id="${uid}-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0b8"/><stop offset="50%" stop-color="#e6b85a"/><stop offset="100%" stop-color="#a86b1d"/></linearGradient>
+     <linearGradient id="${uid}-bartxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8d0"/><stop offset="45%" stop-color="#f0c85e"/><stop offset="100%" stop-color="#c78724"/></linearGradient>`);
 
   if (key === 'seven') return base(`
-    <path d="M28 20h72v20L66 110H40l33-68H28V20Z" fill="url(#${uid}-7)"/>
-    <path d="M36 27h54L58 101" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <ellipse cx="56" cy="40" rx="13" ry="6" fill="rgba(255,255,255,.22)" transform="rotate(-14 56 40)"/>`,
-    `<linearGradient id="${uid}-7" x1="22" y1="16" x2="100" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff9aa3"/><stop offset="30%" stop-color="#ff465a"/><stop offset="68%" stop-color="#dd1832"/><stop offset="100%" stop-color="#7f0818"/></linearGradient>`);
+    <g>
+      <path d="M26 18h76v22L68 112H39l35-70H26V18Z" fill="url(#${uid}-7)"/>
+      <path d="M26 18h76v22L68 112H39l35-70H26V18Z" fill="url(#${uid}-gloss)" opacity=".22"/>
+      <path d="M26 18h76v22L68 112H39l35-70H26V18Z" fill="none" stroke="#ffd7da" stroke-opacity=".45" stroke-width="1.6"/>
+      <path d="M34 25h58L60 103" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 25h42" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="56" cy="38" rx="14" ry="6.5" fill="rgba(255,255,255,.24)" transform="rotate(-14 56 38)"/>
+    </g>`,
+    `<linearGradient id="${uid}-7" x1="20" y1="14" x2="104" y2="116" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffb2bb"/><stop offset="25%" stop-color="#ff5165"/><stop offset="62%" stop-color="#df1633"/><stop offset="100%" stop-color="#740712"/></linearGradient>`);
 
   if (key === 'diamond') return base(`
-    <path d="M32 26h64l24 26-56 60L8 52l24-26Z" fill="url(#${uid}-d)"/>
-    <path d="M32 26l12 26H8l24-26Zm64 0 24 26H84l12-26Zm-32 0 10 26H54l10-26Z" fill="rgba(255,255,255,.55)"/>
-    <path d="M8 52h36l20 60L8 52Zm112 0-56 60 20-60h36Zm-72 0h48L64 112 40 52Z" fill="rgba(0,70,140,.18)"/>
-    <path d="M44 52l20 52 20-52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
-    <path d="M24 44l20 4" stroke="rgba(255,255,255,.72)" stroke-width="3" stroke-linecap="round"/>`,
-    `<linearGradient id="${uid}-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ecfcff"/><stop offset="28%" stop-color="#9be8ff"/><stop offset="68%" stop-color="#43bce8"/><stop offset="100%" stop-color="#1873a8"/></linearGradient>`);
-
-  if (key === 'wild') return base(`
-    <rect x="8" y="34" width="112" height="60" rx="22" fill="url(#${uid}-wbg)"/>
-    <rect x="14" y="40" width="100" height="48" rx="16" fill="none" stroke="rgba(255,220,120,.35)" stroke-width="2"/>
-    <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="2">WILD</text>
-    <ellipse cx="42" cy="48" rx="16" ry="8" fill="rgba(255,255,255,.14)"/>`,
-    `<linearGradient id="${uid}-wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a5570"/><stop offset="100%" stop-color="#141a2a"/></linearGradient>
-     <linearGradient id="${uid}-wtxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff9cf"/><stop offset="45%" stop-color="#f2ca5d"/><stop offset="100%" stop-color="#c98f1f"/></linearGradient>`);
-
-  if (key === 'scatter') return base(`
-    <path d="M64 12l16 34 38 4-28 24 8 38-34-20-34 20 8-38-28-24 38-4 16-34Z" fill="url(#${uid}-sc)"/>
-    <path d="M64 30l10 22 24 2-18 16 5 24-21-12-21 12 5-24-18-16 24-2 10-22Z" fill="rgba(255,255,255,.24)"/>
-    <ellipse cx="50" cy="36" rx="10" ry="5" fill="rgba(255,255,255,.52)" transform="rotate(-20 50 36)"/>`,
-    `<radialGradient id="${uid}-sc" cx="40%" cy="30%" r="72%"><stop offset="0%" stop-color="#fffbd8"/><stop offset="38%" stop-color="#ffe36a"/><stop offset="75%" stop-color="#f0b020"/><stop offset="100%" stop-color="#c87400"/></radialGradient>`);
+    <g>
+      <path d="M32 24h64l24 28-56 62L8 52l24-28Z" fill="url(#${uid}-d)"/>
+      <path d="M32 24l12 28H8l24-28Zm64 0 24 28H84l12-28Zm-32 0 10 28H54l10-28Z" fill="rgba(255,255,255,.62)"/>
+      <path d="M8 52h36l20 62L8 52Zm112 0-56 62 20-62h36Zm-72 0h48l-24 62-24-62Z" fill="rgba(0,70,150,.18)"/>
+      <path d="M64 24v90M8 52h112" stroke="rgba(255,255,255,.20)" stroke-width="1.4"/>
+      <path d="M44 52l20 54 20-54" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+      <path d="M24 42l20 5" stroke="rgba(255,255,255,.85)" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M38 66l8 18" stroke="rgba(255,255,255,.35)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M32 24h64l24 28-56 62L8 52l24-28Z" fill="none" stroke="#dff8ff" stroke-opacity=".55" stroke-width="1.4"/>
+    </g>`,
+    `<linearGradient id="${uid}-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f4ffff"/><stop offset="24%" stop-color="#b8efff"/><stop offset="58%" stop-color="#52c8ef"/><stop offset="100%" stop-color="#166b9f"/></linearGradient>`);
 
   if (key === 'crown') return base(`
-    <path d="M18 94l-10-50 28 18 28-40 28 40 28-18-10 50H18Z" fill="url(#${uid}-cr)"/>
-    <rect x="22" y="88" width="84" height="16" rx="6" fill="url(#${uid}-crb)"/>
-    <circle cx="18" cy="44" r="6" fill="#fff6cb"/><circle cx="64" cy="22" r="7" fill="#fff6cb"/><circle cx="110" cy="44" r="6" fill="#fff6cb"/>
-    <circle cx="42" cy="76" r="5.5" fill="#e34a4a"/><circle cx="64" cy="70" r="6.5" fill="#4f96df"/><circle cx="86" cy="76" r="5.5" fill="#47b35a"/>
-    <ellipse cx="40" cy="50" rx="12" ry="6" fill="rgba(255,255,255,.25)"/>`,
-    `<linearGradient id="${uid}-cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff9de"/><stop offset="32%" stop-color="#f9db72"/><stop offset="68%" stop-color="#e8aa34"/><stop offset="100%" stop-color="#b86f18"/></linearGradient>
-     <linearGradient id="${uid}-crb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2cf66"/><stop offset="100%" stop-color="#c98928"/></linearGradient>`);
+    <g>
+      <path d="M18 94l-10-52 28 20 28-42 28 42 28-20-10 52H18Z" fill="url(#${uid}-cr)"/>
+      <path d="M18 94l-10-52 28 20 28-42 28 42 28-20-10 52H18Z" fill="url(#${uid}-gloss)" opacity=".20"/>
+      <path d="M18 94l-10-52 28 20 28-42 28 42 28-20-10 52H18Z" fill="none" stroke="#fff2bf" stroke-opacity=".55" stroke-width="1.5"/>
+      <rect x="22" y="88" width="84" height="18" rx="7" fill="url(#${uid}-crb)"/>
+      <rect x="22" y="88" width="84" height="18" rx="7" fill="none" stroke="rgba(255,240,190,.35)" stroke-width="1"/>
+      <circle cx="18" cy="42" r="6.5" fill="url(#${uid}-gemw)"/><circle cx="64" cy="20" r="7.5" fill="url(#${uid}-gemw)"/><circle cx="110" cy="42" r="6.5" fill="url(#${uid}-gemw)"/>
+      <circle cx="42" cy="76" r="6" fill="url(#${uid}-gemr)"/><circle cx="64" cy="70" r="7" fill="url(#${uid}-gemb)"/><circle cx="86" cy="76" r="6" fill="url(#${uid}-gemg)"/>
+      <ellipse cx="40" cy="50" rx="12" ry="6.5" fill="rgba(255,255,255,.28)"/>
+      <path d="M32 96h64" stroke="rgba(120,60,0,.18)" stroke-width="2.5" stroke-linecap="round"/>
+    </g>`,
+    `<linearGradient id="${uid}-cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffbe8"/><stop offset="28%" stop-color="#ffe07a"/><stop offset="62%" stop-color="#efb13a"/><stop offset="100%" stop-color="#b86a12"/></linearGradient>
+     <linearGradient id="${uid}-crb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7d56f"/><stop offset="100%" stop-color="#c98520"/></linearGradient>
+     <radialGradient id="${uid}-gemr" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffd4d8"/><stop offset="100%" stop-color="#d83a4a"/></radialGradient>
+     <radialGradient id="${uid}-gemb" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#d9f0ff"/><stop offset="100%" stop-color="#3f8fe0"/></radialGradient>
+     <radialGradient id="${uid}-gemg" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#d8ffd8"/><stop offset="100%" stop-color="#45b85a"/></radialGradient>
+     <radialGradient id="${uid}-gemw" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fffdf2"/><stop offset="100%" stop-color="#f0d97a"/></radialGradient>`);
+
+  if (key === 'wild') return base(`
+    <g>
+      <rect x="8" y="32" width="112" height="64" rx="24" fill="url(#${uid}-wbg)"/>
+      <rect x="8" y="32" width="112" height="64" rx="24" fill="url(#${uid}-gloss)" opacity=".18"/>
+      <rect x="14" y="38" width="100" height="52" rx="18" fill="none" stroke="url(#${uid}-frame)" stroke-width="2.6"/>
+      <rect x="18" y="42" width="92" height="44" rx="14" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+      <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="2.5">WILD</text>
+      <text x="64" y="76" text-anchor="middle" fill="none" stroke="rgba(255,245,200,.28)" stroke-width="0.8" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="2.5">WILD</text>
+      <ellipse cx="42" cy="48" rx="18" ry="8" fill="rgba(255,255,255,.16)"/>
+      <path d="M20 84h88" stroke="rgba(255,210,120,.12)" stroke-width="2"/>
+    </g>`,
+    `<linearGradient id="${uid}-wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a6484"/><stop offset="45%" stop-color="#232a42"/><stop offset="100%" stop-color="#101423"/></linearGradient>
+     <linearGradient id="${uid}-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff2b8"/><stop offset="50%" stop-color="#e9bf5f"/><stop offset="100%" stop-color="#b87a24"/></linearGradient>
+     <linearGradient id="${uid}-wtxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffad8"/><stop offset="45%" stop-color="#f3cf62"/><stop offset="100%" stop-color="#c8891f"/></linearGradient>`);
+
+  if (key === 'scatter') return base(`
+    <g>
+      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="url(#${uid}-sc)"/>
+      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="url(#${uid}-gloss)" opacity=".20"/>
+      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="none" stroke="#fff3bf" stroke-opacity=".55" stroke-width="1.5"/>
+      <path d="M64 30l10 22 24 2-18 16 5 24-21-12-21 12 5-24-18-16 24-2 10-22Z" fill="rgba(255,255,255,.20)"/>
+      <ellipse cx="50" cy="36" rx="10" ry="5.2" fill="rgba(255,255,255,.62)" transform="rotate(-20 50 36)"/>
+      <path d="M92 52l10 1-8 7" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/>
+    </g>`,
+    `<radialGradient id="${uid}-sc" cx="38%" cy="28%" r="75%"><stop offset="0%" stop-color="#fffde8"/><stop offset="30%" stop-color="#ffe97a"/><stop offset="68%" stop-color="#f2b31f"/><stop offset="100%" stop-color="#bf6800"/></radialGradient>`);
 
   if (key === 'hammer_sickle') return base(`
-    <circle cx="64" cy="64" r="52" fill="url(#${uid}-bg)"/>
-    <path d="M82 26c15 4 26 18 26 34 0 22-18 40-40 40-10 0-19-4-26-10l5-5c6 5 13 8 21 8 18 0 33-15 33-33 0-13-8-24-20-29l1-5Z" fill="url(#${uid}-hs)"/>
-    <path d="M84 28c12 4 20 15 20 28 0 18-14 32-32 32-7 0-14-2-19-6" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3" stroke-linecap="round"/>
-    <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="url(#${uid}-hs2)"/>
-    <path d="M58 33 L88 33 L88 45 L58 45 Z" transform="rotate(-45 73 39)" fill="url(#${uid}-hs2)"/>
-    <path d="M34 82l6-6 14 14-6 6z" fill="url(#${uid}-hs2)"/>
-    <ellipse cx="64" cy="64" r="44" fill="none" stroke="rgba(255,230,170,.10)"/>`,
-    `<radialGradient id="${uid}-bg" cx="40%" cy="30%" r="72%"><stop offset="0%" stop-color="#c0403a"/><stop offset="60%" stop-color="#8a2020"/><stop offset="100%" stop-color="#4a1010"/></radialGradient>
-     <linearGradient id="${uid}-hs" x1="30" y1="20" x2="95" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff4c4"/><stop offset="55%" stop-color="#f0c840"/><stop offset="100%" stop-color="#cf9020"/></linearGradient>
-     <linearGradient id="${uid}-hs2" x1="20" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff0b8"/><stop offset="55%" stop-color="#eec040"/><stop offset="100%" stop-color="#c88818"/></linearGradient>`);
+    <g>
+      <circle cx="64" cy="64" r="52" fill="url(#${uid}-bg)"/>
+      <circle cx="64" cy="64" r="52" fill="url(#${uid}-gloss)" opacity=".12"/>
+      <circle cx="64" cy="64" r="49" fill="none" stroke="rgba(255,215,140,.18)" stroke-width="2"/>
+      <circle cx="64" cy="64" r="44" fill="none" stroke="rgba(255,230,170,.10)" stroke-width="1.5"/>
+      <path d="M82 26c15 4 26 18 26 34 0 22-18 40-40 40-10 0-19-4-26-10l5-5c6 5 13 8 21 8 18 0 33-15 33-33 0-13-8-24-20-29l1-5Z" fill="url(#${uid}-hs)"/>
+      <path d="M84 28c12 4 20 15 20 28 0 18-14 32-32 32-7 0-14-2-19-6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="url(#${uid}-hs2)"/>
+      <path d="M58 33 L88 33 L88 45 L58 45 Z" transform="rotate(-45 73 39)" fill="url(#${uid}-hs2)"/>
+      <path d="M34 82l6-6 14 14-6 6z" fill="url(#${uid}-hs2)"/>
+      <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="none" stroke="rgba(255,245,200,.28)" stroke-width="1"/>
+      <ellipse cx="50" cy="48" rx="10" ry="6" fill="rgba(255,255,255,.10)" transform="rotate(-20 50 48)"/>
+    </g>`,
+    `<radialGradient id="${uid}-bg" cx="38%" cy="30%" r="75%"><stop offset="0%" stop-color="#d25248"/><stop offset="55%" stop-color="#8d1f20"/><stop offset="100%" stop-color="#4a1010"/></radialGradient>
+     <linearGradient id="${uid}-hs" x1="30" y1="20" x2="95" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7cf"/><stop offset="50%" stop-color="#f3cc45"/><stop offset="100%" stop-color="#c88918"/></linearGradient>
+     <linearGradient id="${uid}-hs2" x1="20" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3bf"/><stop offset="50%" stop-color="#efc243"/><stop offset="100%" stop-color="#c28316"/></linearGradient>`);
 
   return `<span class="special-symbol-fallback" role="img" aria-label="${name}">${name}</span>`;
 }
-
 
 function renderPaytable() {
   const rows=['cherry','lemon','grape','melon','clover','bell','bar','seven','diamond','crown','wild'];
