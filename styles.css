@@ -1478,8 +1478,8 @@ body {
 .chat-input{flex:1;min-width:0;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:#fff;padding:10px 12px}
 .chat-send{min-width:96px;flex:0 0 auto}
 .profile-avatar-img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid rgba(232,190,90,.45);box-shadow:0 6px 18px rgba(0,0,0,.35);flex:0 0 72px}
-.lb-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;border:1px solid rgba(255,255,255,.12);background:#2a2a2f}
-.lb-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#f2d57a}
+.lb-avatar{width:28px;height:28px;min-width:28px;min-height:28px;aspect-ratio:1/1;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.12);background:#2a2a2f;display:block}
+.lb-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#f2d57a;aspect-ratio:1/1;flex:none}
 .leaderboard-row .lb-avatar{margin-right:8px}
 
 .top-profile-link{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
@@ -2814,7 +2814,7 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
 .podium-card.third{ border-color: rgba(206,140,90,.22); }
 .podium-rank{ font-size:11px; font-weight:900; color:#f0ddb0; margin-bottom:8px; }
 .podium-avatar-wrap{ display:flex; justify-content:center; margin-bottom:8px; }
-.lb-avatar.lg{ width:58px; height:58px; font-size:22px; }
+.lb-avatar.lg{ width:58px; height:58px; min-width:58px; min-height:58px; aspect-ratio:1/1; border-radius:50%; flex:none; object-fit:cover; font-size:22px; }
 .podium-name{ font-size:14px; font-weight:800; color:#f7f3ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .podium-level{ margin-top:4px; font-size:10px; font-weight:800; color:#cfeee3; letter-spacing:.5px; }
 .podium-balance{ margin-top:8px; font-size:14px; font-weight:900; color:#ffe8a8; }
