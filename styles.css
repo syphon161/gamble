@@ -1076,13 +1076,29 @@ body {
   filter: drop-shadow(0 3px 2px rgba(0,0,0,0.35)) drop-shadow(0 8px 14px rgba(0,0,0,0.28)) saturate(1.06) contrast(1.04) !important;
 }
 .symbol-cell.winning {
-  background: radial-gradient(circle at 50% 45%, rgba(240,207,135,0.22), rgba(240,207,135,0.05) 72%) !important;
-  border: 1px solid rgba(240,207,135,0.72) !important;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255,236,180,0.28) 0%, rgba(240,207,135,0.12) 42%, rgba(240,207,135,0.03) 78%),
+    linear-gradient(180deg, rgba(255,244,210,0.06), rgba(0,0,0,0)) !important;
+  border: 1px solid rgba(236,200,120,0.62) !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 0 0 1px rgba(255,241,205,0.08) !important;
-  animation: winPop .42s cubic-bezier(.18,1.25,.25,1) both, winPulse 1s ease-in-out .42s infinite alternate;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,244,214,0.14),
+    inset 0 10px 18px rgba(255,236,180,0.08),
+    0 0 14px rgba(224,184,96,0.14) !important;
+  animation: winPop .36s cubic-bezier(.18,1.15,.25,1) both, winPulse 1.4s ease-in-out .36s infinite alternate;
 }
-.symbol-cell.winning svg { filter: drop-shadow(0 6px 14px rgba(240,200,110,0.25)) drop-shadow(0 4px 10px rgba(0,0,0,0.35)) !important; }
+.symbol-cell.winning::after {
+  content: "";
+  position: absolute;
+  inset: 6% 14% auto 14%;
+  height: 26%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,245,0.22), rgba(255,255,245,0));
+  pointer-events: none;
+}
+.symbol-cell.winning svg {
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35)) drop-shadow(0 0 10px rgba(240,208,120,0.28)) saturate(1.08) brightness(1.03) !important;
+}
 @keyframes winPop {
   0% { transform: scale(.72); opacity: 0; filter: brightness(1.8); }
   55% { transform: scale(1.08); opacity: 1; filter: brightness(1.15); }
@@ -1090,8 +1106,19 @@ body {
   100% { transform: scale(1); opacity: 1; filter: brightness(1); }
 }
 @keyframes winPulse {
-  from { box-shadow: inset 0 0 0 1px rgba(255,241,205,0.10), 0 0 10px rgba(240,207,135,0.10); }
-  to { box-shadow: inset 0 0 0 1px rgba(255,241,205,0.18), 0 0 26px rgba(240,207,135,0.28), 0 0 50px rgba(240,207,135,0.10); }
+  from {
+    box-shadow:
+      inset 0 0 0 1px rgba(255,244,214,0.12),
+      inset 0 10px 18px rgba(255,236,180,0.06),
+      0 0 10px rgba(224,184,96,0.10);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 1px rgba(255,244,214,0.20),
+      inset 0 12px 22px rgba(255,236,180,0.12),
+      0 0 20px rgba(224,184,96,0.22),
+      0 0 34px rgba(224,184,96,0.08);
+  }
 }
 
 .spin-status {
