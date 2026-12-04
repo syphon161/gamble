@@ -1050,14 +1050,38 @@ function symbolSvg(key) {
 
   if (key === 'seven') return base(`
     <g>
-      <path d="M26 18h76v22L68 112H39l35-70H26V18Z" fill="url(#${uid}-7)"/>
-      <path d="M26 18h76v22L68 112H39l35-70H26V18Z" fill="url(#${uid}-gloss)" opacity=".22"/>
-      <path d="M26 18h76v22L68 112H39l35-70H26V18Z" fill="none" stroke="#ffd7da" stroke-opacity=".45" stroke-width="1.6"/>
-      <path d="M34 25h58L60 103" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 25h42" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"/>
-      <ellipse cx="56" cy="38" rx="14" ry="6.5" fill="rgba(255,255,255,.24)" transform="rotate(-14 56 38)"/>
+      <!-- outer gold plate for value -->
+      <path d="M24 16h80v24L69 114H37l37-72H24V16Z" fill="url(#${uid}-gold)" transform="translate(2 2)"/>
+      <path d="M24 16h80v24L69 114H37l37-72H24V16Z" fill="rgba(0,0,0,.18)" transform="translate(2 5)"/>
+
+      <!-- main red 7 -->
+      <path d="M24 16h80v24L69 114H37l37-72H24V16Z" fill="url(#${uid}-7)"/>
+      <path d="M24 16h80v24L69 114H37l37-72H24V16Z" fill="url(#${uid}-gloss)" opacity=".24"/>
+      <path d="M24 16h80v24L69 114H37l37-72H24V16Z" fill="none" stroke="url(#${uid}-goldstroke)" stroke-width="3.2" stroke-linejoin="round"/>
+
+      <!-- inner highlight edge -->
+      <path d="M30 22h68L64 106" fill="none" stroke="rgba(255,255,255,.40)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M33 23h48" fill="none" stroke="rgba(255,255,255,.62)" stroke-width="2.4" stroke-linecap="round"/>
+
+      <!-- glossy shine -->
+      <ellipse cx="55" cy="36" rx="16" ry="7" fill="rgba(255,255,255,.30)" transform="rotate(-14 55 36)"/>
+      <path d="M78 34l-18 56" fill="none" stroke="rgba(255,220,220,.16)" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- depth shadow -->
+      <path d="M44 108h18" fill="none" stroke="rgba(60,0,0,.18)" stroke-width="3" stroke-linecap="round"/>
     </g>`,
-    `<linearGradient id="${uid}-7" x1="20" y1="14" x2="104" y2="116" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffb2bb"/><stop offset="25%" stop-color="#ff5165"/><stop offset="62%" stop-color="#df1633"/><stop offset="100%" stop-color="#740712"/></linearGradient>`);
+    `<linearGradient id="${uid}-7" x1="18" y1="12" x2="106" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffb8c0"/>
+      <stop offset="20%" stop-color="#ff4f63"/>
+      <stop offset="52%" stop-color="#e3122f"/>
+      <stop offset="100%" stop-color="#6d0614"/>
+     </linearGradient>
+     <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3bf"/><stop offset="45%" stop-color="#efc45a"/><stop offset="100%" stop-color="#b06f14"/>
+     </linearGradient>
+     <linearGradient id="${uid}-goldstroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff7cf"/><stop offset="45%" stop-color="#f1c95f"/><stop offset="100%" stop-color="#c8871f"/>
+     </linearGradient>`);
 
   if (key === 'diamond') return base(`
     <g>
