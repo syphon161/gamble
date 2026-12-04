@@ -1066,8 +1066,13 @@ body {
   border-bottom: 1px solid rgba(255,255,255,0.035) !important;
 }
 .symbol-cell svg {
-  width: min(88%, 118px) !important;
-  height: min(88%, 118px) !important;
+  width: 84% !important;
+  height: 84% !important;
+  max-width: 84% !important;
+  max-height: 84% !important;
+  display: block !important;
+  margin: auto !important;
+  object-fit: contain;
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.28)) !important;
 }
 .symbol-cell.winning {
