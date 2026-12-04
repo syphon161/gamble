@@ -61,9 +61,10 @@ on public.profiles for update
 using (auth.uid() = id)
 with check (auth.uid() = id);
 
--- Leaderboard: nur die nötigsten Felder für alle lesbar
+-- Leaderboard: nur die noetigsten Felder fuer alle lesbar
 -- (Name, Balance, Spins). Keine sensiblen Daten.
-create or replace view public.leaderboard_public as
+drop view if exists public.leaderboard_public;
+create view public.leaderboard_public as
 select
   id,
   player_name,
