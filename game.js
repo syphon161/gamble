@@ -4146,7 +4146,7 @@ async function showLeaderboard(opts = {}){
     return `<div class="podium-card ${placeClass} ${isYou?'lb-you':''}" data-lb-key="${escapeHtml(e.key)}" role="button" tabindex="0">
       <div class="podium-rank">#${place}</div>
       <div class="podium-avatar-wrap">${avatarHtml(e,'lg')}</div>
-      <div class="podium-name">${escapeHtml(isYou?e.name+' (Du)':e.name)}${badge}</div>
+      <div class="podium-name" title="${escapeHtml(e.name)}${isYou?' (Du)':''}"><span class="podium-name-text">${escapeHtml(e.name)}</span>${isYou?'<span class="lb-you-badge">Du</span>':''}${badge}</div>
       <div class="podium-level">LEVEL ${e.level}</div>
       <div class="podium-balance">${escapeHtml(metricText(e))}</div>
       <div class="podium-sub">${escapeHtml(subText(e))}</div>
@@ -4162,7 +4162,7 @@ async function showLeaderboard(opts = {}){
       <span class="lb-rank">#${rank}</span>
       ${avatarHtml(e,'sm')}
       <span class="lb-name-wrap">
-        <span class="lb-name">${escapeHtml(isYou?e.name+' (Du)':e.name)}${badge}</span>
+        <span class="lb-name" title="${escapeHtml(e.name)}${isYou?' (Du)':''}"><span class="lb-name-text">${escapeHtml(e.name)}</span>${isYou?'<span class="lb-you-badge">Du</span>':''}${badge}</span>
         <span class="lb-tag">${escapeHtml(subText(e))}</span>
       </span>
       <span class="lb-balance">${escapeHtml(metricText(e))}</span>
@@ -4173,7 +4173,7 @@ async function showLeaderboard(opts = {}){
   const jonasRow = `<div class="leaderboard-row lb-last lb-clickable ${jonasIsYou?'lb-you':''}" data-lb-key="jonas" role="button" tabindex="0">
     <span class="lb-rank">#∞</span>
     <span class="lb-avatar lb-avatar-fallback">J</span>
-    <span class="lb-name-wrap"><span class="lb-name">${jonasIsYou?'Jonas (Du)':'Jonas'}</span><span class="lb-tag">Ewiger Verlierer · Level 0</span></span>
+    <span class="lb-name-wrap"><span class="lb-name" title="Jonas${jonasIsYou?' (Du)':''}"><span class="lb-name-text">Jonas</span>${jonasIsYou?'<span class="lb-you-badge">Du</span>':''}</span><span class="lb-tag">Ewiger Verlierer • Level 0</span></span>
     <span class="lb-balance">-∞ Coins</span>
   </div>`;
 
