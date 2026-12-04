@@ -4528,3 +4528,21 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   stroke-width:1.8 !important;
   stroke:currentColor !important;
 }
+
+
+/* Header center pill compact */
+.top-meta{
+  justify-self:center !important;
+  width:fit-content !important;
+  max-width:min(100%, 560px) !important;
+  margin-inline:auto !important;
+  padding:8px 16px !important;
+  font-size:12px !important;
+  gap:10px !important;
+}
+.top-meta .top-profile-label,
+.top-meta #playerLabel,
+.top-meta .top-mode,
+.top-meta .top-profile-link{
+  font-size:12px !important;
+}
