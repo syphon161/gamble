@@ -185,6 +185,171 @@ const DEFAULT_STATE = () => ({
 
 let state = DEFAULT_STATE();
 
+
+// --- Cloud / Supabase (echte Accounts, kein Pflicht-Login) ---
+const cloud = {
+  client: null,
+  user: null,
+  enabled: false,
+  ready: false,
+  _saveTimer: null,
+  _lastPush: 0,
+  init() {
+    try {
+      const cfg = window.GAMBLESPASS_SUPABASE || {};
+      const url = String(cfg.url || '').trim();
+      const key = String(cfg.anonKey || cfg.key || '').trim();
+      if (!url || !key || url.includes('PASTE_') || key.includes('PASTE_')) return false;
+      if (!window.supabase || !window.supabase.createClient) return false;
+      this.client = window.supabase.createClient(url, key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      });
+      this.enabled = true;
+      return true;
+    } catch (e) {
+      console.warn('Supabase init failed', e);
+      this.enabled = false;
+      return false;
+    }
+  },
+  async ensureUser() {
+    if (!this.enabled) return null;
+    try {
+      let { data: { session } } = await this.client.auth.getSession();
+      if (!session) {
+        const { data, error } = await this.client.auth.signInAnonymously();
+        if (error) throw error;
+        session = data?.session || null;
+      }
+      this.user = session?.user || null;
+      return this.user;
+    } catch (e) {
+      console.warn('Supabase anonymous auth failed', e);
+      this.enabled = false;
+      return null;
+    }
+  },
+  profileFromState() {
+    return {
+      id: this.user.id,
+      player_name: (state.player || 'GAST').slice(0, 24),
+      balance: Math.max(0, Math.round(Number(state.balance) || 0)),
+      bet_index: clamp(Number(state.betIndex) || 0, 0, BETS.length - 1),
+      spins: Math.max(0, Math.round(Number(state.spins) || 0)),
+      free_spins: Math.max(0, Math.round(Number(state.freeSpins) || 0)),
+      last_win: Math.max(0, Math.round(Number(state.lastWin) || 0)),
+      game_over: !!state.gameOver,
+      communist: !!state.communist,
+      communist_spins: Math.max(0, Math.round(Number(state.communistSpins) || 0)),
+      communist_spins_left: Math.max(0, Math.round(Number(state.communistSpinsLeft) || 0)),
+      warnings_seen: Array.isArray(state.warningsSeen) ? state.warningsSeen.filter(Number.isFinite) : [],
+      god: !!state.god,
+      admin: !!state.admin,
+      muted: !!state.muted,
+      music_enabled: state.musicEnabled !== false,
+      turbo: !!state.turbo,
+      jonas_enabled: !!state.jonasEnabled,
+      jonas_intro_seen: !!state.jonasIntroSeen,
+      jonas_chat_history: Array.isArray(state.jonasChatHistory) ? state.jonasChatHistory.slice(-40) : [],
+      last_result: String(state.lastResult || '').slice(0, 300),
+      grid: Array.isArray(state.grid) ? state.grid : null
+    };
+  },
+  applyProfile(row) {
+    if (!row || typeof row !== 'object') return;
+    if (typeof row.player_name === 'string' && row.player_name) state.player = row.player_name.slice(0, 24);
+    if (Number.isFinite(Number(row.balance))) state.balance = Math.max(0, Math.round(Number(row.balance)));
+    if (Number.isFinite(Number(row.bet_index))) state.betIndex = clamp(Math.round(Number(row.bet_index)), 0, BETS.length - 1);
+    if (Number.isFinite(Number(row.spins))) state.spins = Math.max(0, Math.round(Number(row.spins)));
+    if (Number.isFinite(Number(row.free_spins))) state.freeSpins = Math.max(0, Math.round(Number(row.free_spins)));
+    if (Number.isFinite(Number(row.last_win))) state.lastWin = Math.max(0, Math.round(Number(row.last_win)));
+    state.gameOver = !!row.game_over;
+    state.communist = !!row.communist;
+    if (Number.isFinite(Number(row.communist_spins))) state.communistSpins = Math.max(0, Math.round(Number(row.communist_spins)));
+    if (Number.isFinite(Number(row.communist_spins_left))) state.communistSpinsLeft = Math.max(0, Math.round(Number(row.communist_spins_left)));
+    if (Array.isArray(row.warnings_seen)) state.warningsSeen = row.warnings_seen.filter(Number.isFinite);
+    state.god = !!row.god;
+    state.admin = !!row.admin;
+    state.muted = !!row.muted;
+    state.musicEnabled = row.music_enabled !== false;
+    state.turbo = !!row.turbo;
+    state.jonasEnabled = !!row.jonas_enabled;
+    state.jonasIntroSeen = !!row.jonas_intro_seen;
+    if (Array.isArray(row.jonas_chat_history)) state.jonasChatHistory = row.jonas_chat_history.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
+    if (typeof row.last_result === 'string' && row.last_result) state.lastResult = row.last_result;
+    if (Array.isArray(row.grid) && row.grid.length === COLS && row.grid.every(col => Array.isArray(col) && col.length === ROWS)) {
+      state.grid = row.grid.map(col => col.map(s => (SYMBOL_NAMES[s] ? s : 'cherry')));
+    }
+  },
+  async loadOrCreateProfile() {
+    if (!this.enabled || !this.user) return null;
+    try {
+      const { data, error } = await this.client.from('profiles').select('*').eq('id', this.user.id).maybeSingle();
+      if (error) throw error;
+      if (data) {
+        this.applyProfile(data);
+        this.ready = true;
+        return data;
+      }
+      // No remote profile yet: migrate current local state up
+      const payload = this.profileFromState();
+      const { error: insErr } = await this.client.from('profiles').insert(payload);
+      if (insErr) throw insErr;
+      this.ready = true;
+      return payload;
+    } catch (e) {
+      console.warn('Supabase profile load/create failed', e);
+      return null;
+    }
+  },
+  scheduleSave() {
+    if (!this.enabled || !this.user) return;
+    clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => { this.pushSave(); }, 1200);
+  },
+  async pushSave() {
+    if (!this.enabled || !this.user) return;
+    try {
+      const payload = this.profileFromState();
+      const { error } = await this.client.from('profiles').upsert(payload, { onConflict: 'id' });
+      if (error) throw error;
+      this._lastPush = Date.now();
+    } catch (e) {
+      console.warn('Supabase save failed', e);
+    }
+  },
+  async flush() {
+    clearTimeout(this._saveTimer);
+    await this.pushSave();
+  }
+};
+
+function escapeHtml(s){
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function showCloudProfile(name, balance, tag, spins){
+  const initial = escapeHtml((name||'?').trim().charAt(0).toUpperCase() || '?');
+  openModal(`<div class="eyebrow">SPIELERPROFIL</div>
+    <div class="jonas-profile-head">
+      <div class="profile-avatar-fallback" style="--avatar-color:#e0b85c">${initial}</div>
+      <div>
+        <h2 style="margin:0 0 4px">${escapeHtml(name)}</h2>
+        <p style="margin:0;color:#cfc8be;font-weight:700">Echter Account (Cloud)</p>
+      </div>
+    </div>
+    <div class="admin-stats jonas-stats-grid">
+      <div><small>KONTOSTAND</small><b>${fmt(Math.max(0, Math.round(balance||0)))} Coins</b></div>
+      <div><small>SPINS</small><b>${String(Math.max(0, Math.round(spins||0)))}</b></div>
+      <div><small>STATUS</small><b>Cloud-Profil</b></div>
+      <div><small>ACCOUNT</small><b>Gespeichert</b></div>
+    </div>
+    <p style="font-size:12px;color:#b8b1aa">${escapeHtml(tag || 'Echtes Spielerprofil aus der Datenbank.')}</p>
+    <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">SCHLIESSEN</button></div>`, 'profile-modal');
+  const btn = document.getElementById('closeProfileModal');
+  if (btn) btn.onclick = closeModal;
+}
+
 function save() {
   try {
     const data = {
@@ -212,6 +377,7 @@ function save() {
     };
     localStorage.setItem('gamblespass_v16', JSON.stringify(data));
   } catch (_) {}
+  try { if (typeof cloud !== 'undefined' && cloud.enabled && cloud.user) cloud.scheduleSave(); } catch (_) {}
 }
 
 function initSave() {
@@ -1456,25 +1622,54 @@ function showProfile(key){
   $('closeProfileModal').onclick = closeModal;
 }
 
-function showLeaderboard(){
+async function showLeaderboard(){
   const p = (state.player || 'GAST').trim();
   const pl = p.toLowerCase();
   const fixedKeys = ['jonas','silas','julian'];
   const isFixed = fixedKeys.includes(pl);
 
-  const base = [
-    { key:'silas', name:'Silas', tag:'Solider Grinder', balance:24780 },
-    { key:'julian', name:'Julian', tag:'Vorsichtig reich', balance:18420 },
-  ];
-  if (!isFixed) {
-    base.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+  let entries = [];
+  if (cloud.enabled && cloud.user) {
+    try {
+      const { data, error } = await cloud.client
+        .from('leaderboard_public')
+        .select('id,player_name,balance,spins,last_win')
+        .order('balance', { ascending: false })
+        .limit(50);
+      if (!error && Array.isArray(data)) {
+        entries = data
+          .filter(r => r && r.player_name && !fixedKeys.includes(String(r.player_name).toLowerCase()) && String(r.player_name).toLowerCase() !== 'admin')
+          .map(r => ({
+            key: r.id === cloud.user.id ? '__player' : `user:${r.id}`,
+            name: String(r.player_name).slice(0,24),
+            tag: `${Math.max(0, Number(r.spins)||0)} Spins gespielt`,
+            balance: Math.max(0, Math.round(Number(r.balance)||0)),
+            you: r.id === cloud.user.id
+          }));
+      }
+    } catch (_) {}
   }
-  base.sort((a,b)=>b.balance - a.balance);
-  const rows = base.map((e,i)=>{
-    const isYou = e.you || pl === e.key;
+
+  if (!entries.length) {
+    entries = [
+      { key:'silas', name:'Silas', tag:'Solider Grinder', balance:24780 },
+      { key:'julian', name:'Julian', tag:'Vorsichtig reich', balance:18420 },
+    ];
+    if (!isFixed) {
+      entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+    }
+  } else {
+    if (!entries.some(e => String(e.name).toLowerCase() === 'silas')) entries.push({ key:'silas', name:'Silas', tag:'Solider Grinder', balance:24780 });
+    if (!entries.some(e => String(e.name).toLowerCase() === 'julian')) entries.push({ key:'julian', name:'Julian', tag:'Vorsichtig reich', balance:18420 });
+    if (!isFixed && !entries.some(e => e.you)) entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+  }
+
+  entries.sort((a,b)=>b.balance - a.balance);
+  const rows = entries.map((e,i)=>{
+    const isYou = !!e.you || pl === String(e.name).toLowerCase();
     const cls = `leaderboard-row lb-clickable${isYou ? ' lb-you' : ''}`;
     const name = isYou ? `${e.name} (Du)` : e.name;
-    return `<div class="${cls}" data-profile="${e.key}" role="button" tabindex="0" aria-label="Profil von ${e.name} öffnen"><span class="lb-rank">#${i+1}</span><span class="lb-name">${name}</span><span class="lb-tag">${e.tag}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
+    return `<div class="${cls}" data-profile="${e.key}" data-name="${escapeHtml(e.name)}" data-balance="${e.balance}" data-spins="${Math.max(0, Number(e.spins)||0)}" data-tag="${escapeHtml(e.tag)}" role="button" tabindex="0" aria-label="Profil von ${escapeHtml(e.name)} öffnen"><span class="lb-rank">#${i+1}</span><span class="lb-name">${escapeHtml(name)}</span><span class="lb-tag">${escapeHtml(e.tag)}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
   });
 
   const jonasIsYou = pl === 'jonas';
@@ -1487,11 +1682,19 @@ function showLeaderboard(){
     <div class="leaderboard-list">
       ${rows.join('')}
     </div>
-    <p style="font-size:11px;color:#9a959d;margin-top:10px">Jonas ist aus Tradition immer ganz unten. Selbst wenn es nur einen Platz gibt.</p>
+    <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Echte Accounts werden live aus der Cloud geladen.' : 'Cloud noch nicht verbunden – lokale Anzeige.'}</p>
     <div class="modal-actions"><button class="primary-btn" id="closeLeaderboard">SCHLIESSEN</button></div>`, 'leaderboard-modal');
   $('closeLeaderboard').onclick = closeModal;
   document.querySelectorAll('#modalBackdrop [data-profile]').forEach(row=>{
-    const open = ()=>{ audio('click',.25); showProfile(row.getAttribute('data-profile')); };
+    const open = ()=>{ 
+      audio('click',.25);
+      const key = row.getAttribute('data-profile');
+      if (key && key.startsWith('user:')) {
+        showCloudProfile(row.getAttribute('data-name')||'Spieler', Number(row.getAttribute('data-balance'))||0, row.getAttribute('data-tag')||'', Number(row.getAttribute('data-spins'))||0);
+        return;
+      }
+      showProfile(key); 
+    };
     row.onclick = open;
     row.onkeydown = (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
   });
@@ -1521,6 +1724,23 @@ function setupEvents(){
   });
 }
 
+async function cloudBoot(){
+  if (!cloud.init()) return;
+  const user = await cloud.ensureUser();
+  if (!user) return;
+  await cloud.loadOrCreateProfile();
+  // Remote profile loaded -> refresh UI/state safely
+  state.auto = false;
+  state.spinning = false;
+  state.currentModal = state.currentModal; // keep
+  renderGrid();
+  renderUI();
+  // If name exists now, close login modal if it's open
+  if (state.player && state.currentModal === 'login') closeModal();
+  if (state.player && state.player.toLowerCase() === 'jonas' && !state.jonasIntroSeen && !state.currentModal) showJonasIntro();
+  save();
+}
+
 function boot(){
   renderPaytable();renderLineCards();initSave();renderGrid();renderUI();setupEvents();
   if(!state.player){showLogin();}else{if(state.player.toLowerCase()==='jonas'&&!state.jonasIntroSeen)showJonasIntro();}
@@ -1530,5 +1750,7 @@ function boot(){
   renderUI();
   requestAnimationFrame(renderLoop);
   setMessage('Willkommen zurück. Die Walzen sind bereit.');
+  // Cloud-Account im Hintergrund (kein Pflicht-Login)
+  cloudBoot().catch((e)=>console.warn('Cloud boot failed', e));
 }
 boot();
