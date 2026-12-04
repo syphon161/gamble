@@ -53,6 +53,7 @@ with check (false);
 
 grant select on public.audit_log to authenticated;
 
+drop function if exists public.is_head_admin();
 create or replace function public.is_head_admin()
 returns boolean
 language sql
@@ -66,6 +67,7 @@ $$;
 revoke all on function public.is_head_admin() from public;
 grant execute on function public.is_head_admin() to authenticated;
 
+drop function if exists public.admin_log_action(text, text, text, jsonb);
 create or replace function public.admin_log_action(
   p_action text,
   p_target_type text default null,
@@ -101,6 +103,7 @@ $$;
 revoke all on function public.admin_log_action(text, text, text, jsonb) from public;
 grant execute on function public.admin_log_action(text, text, text, jsonb) to authenticated;
 
+drop function if exists public.admin_get_audit_log(integer);
 create or replace function public.admin_get_audit_log(p_limit integer default 30)
 returns jsonb
 language plpgsql
@@ -130,6 +133,7 @@ $$;
 revoke all on function public.admin_get_audit_log(integer) from public;
 grant execute on function public.admin_get_audit_log(integer) to authenticated;
 
+drop function if exists public.admin_delete_account(uuid);
 create or replace function public.admin_delete_account(p_target_user_id uuid)
 returns jsonb
 language plpgsql
@@ -169,6 +173,7 @@ $$;
 revoke all on function public.admin_delete_account(uuid) from public;
 grant execute on function public.admin_delete_account(uuid) to authenticated;
 
+drop function if exists public.get_app_settings();
 create or replace function public.get_app_settings()
 returns jsonb
 language plpgsql
@@ -189,6 +194,7 @@ $$;
 revoke all on function public.get_app_settings() from public;
 grant execute on function public.get_app_settings() to authenticated;
 
+drop function if exists public.admin_set_jonas_chat_settings(boolean, integer);
 create or replace function public.admin_set_jonas_chat_settings(
   p_enabled boolean default true,
   p_interval_minutes integer default 30
@@ -227,6 +233,7 @@ $$;
 revoke all on function public.admin_set_jonas_chat_settings(boolean, integer) from public;
 grant execute on function public.admin_set_jonas_chat_settings(boolean, integer) to authenticated;
 
+drop function if exists public.admin_adjust_balance(integer, integer, text);
 create or replace function public.admin_adjust_balance(
   p_delta integer default 0,
   p_set_value integer default null,
