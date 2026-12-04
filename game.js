@@ -4354,7 +4354,7 @@ async function showLeaderboard(opts = {}){
       ${entries.length === 0 ? `<div class="chat-empty">Noch keine Daten für ${periodLabel.toLowerCase()}.</div>` : rows}
       ${jonasRow}
     </div>
-    <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Serverseitig geladen/sanitisiert (SQL v10). Automatische Aktualisierung aktiv.' : 'Cloud noch nicht verbunden - lokale Anzeige.'}</p>`, 'leaderboard-modal');
+    <p style="font-size:11px;color:#9a959d;margin-top:10px;display:flex;align-items:center;gap:8px"><span style="width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;flex:0 0 6px"></span><span>Live</span></p>`, 'leaderboard-modal');
 
   // filter handlers
   document.querySelectorAll('[data-lb-period]').forEach(btn=>{
