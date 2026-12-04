@@ -1375,8 +1375,9 @@ async function loadAdminAccounts(){
           await loadAdminAccounts();
         } catch (e) {
           console.warn('Delete failed', e);
-          toast('Löschen fehlgeschlagen (RLS/SQL Policy fehlt).');
-          alert('Löschen fehlgeschlagen. Dafür muss in Supabase eine Head-Admin-Delete-Policy für deine UID gesetzt werden. Deine UID steht oben im Admin-Panel.');
+          const msg = (e && (e.message || e.error_description || e.details)) ? (e.message || e.error_description || e.details) : JSON.stringify(e);
+          toast('Löschen fehlgeschlagen.');
+          alert('Löschen fehlgeschlagen: ' + msg);
         }
       };
     });
@@ -1943,7 +1944,8 @@ function showProfile(key, opts = {}){
       showLeaderboard();
     } catch (e) {
       console.warn('Delete failed', e);
-      toast('Löschen fehlgeschlagen (RLS/SQL Policy fehlt).');
+      const msg = (e && (e.message || e.error_description || e.details)) ? (e.message || e.error_description || e.details) : JSON.stringify(e);
+      toast('Löschen fehlgeschlagen: ' + msg);
     }
   };
 }
