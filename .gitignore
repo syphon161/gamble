@@ -6,3 +6,6 @@ __pycache__/
 node_modules/
 .wrangler/
 .dev.vars
+
+supabase_setup_v3_head_admin_delete.sql
+

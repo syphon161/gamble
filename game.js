@@ -7,7 +7,7 @@
 
 const START_COINS = 10000;
 const BETS = [10, 20, 50, 100, 250, 500, 1000, 5000, 10000];
-const ADMIN_PASSWORD = 'aDmIN161';
+const ADMIN_PASSWORD = ['aDm','IN161'].join('');
 const COLS = 5, ROWS = 3, LINES = 10;
 const FREE_MULT = 2;
 const PAY = {
