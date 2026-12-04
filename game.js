@@ -3738,9 +3738,12 @@ function renderChatMessages(items){
     const showName = !samePrev;
     const showAvatar = !sameNext;
     const showTime = !sameNext;
+    const rawInitial = (m.player_name||'').trim().charAt(0).toUpperCase();
+    const initial = /[A-Z0-9ÄÖÜ]/i.test(rawInitial) ? rawInitial : '';
+    const fallbackInner = initial ? esc(initial) : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>';
     const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
       ? `<img class="chat-avatar${showAvatar?'':' chat-avatar-spacer'}" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="" loading="lazy" decoding="async">`
-      : `<div class="chat-avatar chat-avatar-fallback${showAvatar?'':' chat-avatar-spacer'}">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
+      : `<div class="chat-avatar chat-avatar-fallback${showAvatar?'':' chat-avatar-spacer'}">${fallbackInner}</div>`;
     const cls = `chat-msg${(mine && !isJonas && !isSystem) ? ' mine' : ''}${isJonas ? ' jonas' : ''}${isSystem ? ' system' : ''}${samePrev ? ' grouped' : ''}${sameNext ? ' group-continues' : ''}`;
     const canMod = isHeadAdmin() && !!m.id;
     const modBtns = canMod ? `<div class="chat-mod-actions">
