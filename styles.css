@@ -1458,3 +1458,6 @@ body {
 .lb-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;border:1px solid rgba(255,255,255,.12);background:#2a2a2f}
 .lb-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#f2d57a}
 .leaderboard-row .lb-avatar{margin-right:8px}
+
+.top-profile-link{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
+.top-profile-link:hover{text-decoration-color:rgba(232,190,90,.8);color:#f3e2b2}

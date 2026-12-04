@@ -1623,6 +1623,42 @@ function showJonasChat(){
   $('openJonasProfileFromChat').onclick = () => { audio('click',.25); showJonasProfile(); };
 }
 
+function openNameChange(){
+  audio('click', .25);
+  const current = escapeHtml(state.player || '');
+  openModal(`<div class="eyebrow">PROFIL</div>
+    <h2>Name ändern</h2>
+    <p>Wähle einen neuen Anzeigenamen.</p>
+    <div class="entry-form" style="margin-top:10px">
+      <label for="nameChangeInput">Neuer Name</label>
+      <input id="nameChangeInput" maxlength="24" autocomplete="off" value="${current}" placeholder="Name eingeben">
+      <div id="nameChangeError" class="login-error" role="alert"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="nameChangeCancel">ABBRECHEN</button>
+      <button class="primary-btn" id="nameChangeSave">SPEICHERN</button>
+    </div>`, 'profile-modal');
+  const input = $('nameChangeInput');
+  const err = $('nameChangeError');
+  if (input) { input.focus(); input.select(); }
+  const saveName = async ()=>{
+    const name = (input?.value || '').trim();
+    if (!name) { if(err) err.textContent='Bitte gib einen Namen ein.'; return; }
+    if (name.toLowerCase() === 'admin') { if(err) err.textContent='Dieser Name ist reserviert.'; return; }
+    state.player = name.slice(0,24);
+    state.jonasEnabled = state.player.toLowerCase() === 'jonas';
+    state.jonasTimer = state.jonasEnabled ? 15 : 180;
+    save();
+    renderUI();
+    try { if (cloud && cloud.enabled && cloud.user) await cloud.pushSave(); } catch(_) {}
+    toast('Name aktualisiert.');
+    showProfile('__player');
+  };
+  $('nameChangeCancel').onclick = () => showProfile('__player');
+  $('nameChangeSave').onclick = saveName;
+  if (input) input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') saveName(); });
+}
+
 function showProfile(key, opts = {}){
   if (key === 'jonas') { showJonasProfile(); return; }
   const p = (state.player || 'GAST').trim();
@@ -1655,7 +1691,7 @@ function showProfile(key, opts = {}){
     ? `<img class="profile-avatar-img" src="${esc(avatarUrl)}" alt="Profilbild">`
     : `<div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>`;
   const statsHtml = profile.stats.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
-  const avatarAction = isYou ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button></div>` : '';
+  const avatarAction = isYou ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>` : '';
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
     <div class="jonas-profile-head">
       ${avatarHtml}
@@ -1671,6 +1707,8 @@ function showProfile(key, opts = {}){
   $('closeProfileModal').onclick = closeModal;
   const cab = $('changeAvatarBtn');
   if (cab) cab.onclick = openAvatarPicker;
+  const cnb = $('changeNameBtn');
+  if (cnb) cnb.onclick = openNameChange;
 }
 
 
@@ -1945,6 +1983,7 @@ function setupEvents(){
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
   const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
   const chatBtn=$('chatBtn'); if(chatBtn) chatBtn.addEventListener('click', showGlobalChat);
+  const playerProfileBtn=$('playerProfileBtn'); if(playerProfileBtn) playerProfileBtn.addEventListener('click', ()=>{ audio('click',.25); showProfile('__player'); });
   const jonasNotice=$('jonasNotice');
   if(jonasNotice){
     jonasNotice.addEventListener('click', ()=>{ audio('click',.25); showJonasChat(); });
