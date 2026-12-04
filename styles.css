@@ -4123,8 +4123,30 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   display:inline-flex !important;
   align-items:center !important;
   gap:10px !important;
-  min-height:48px !important;
+  min-height:52px !important;
+  height:52px !important;
+  padding:0 14px !important;
 }
+#turboBtn .mode-glyph, #autoBtn .mode-glyph{ width:20px; min-width:20px; color:#d8c27a; }
+#turboBtn .mode-copy, #autoBtn .mode-copy{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  gap:3px !important;
+  min-width:0 !important;
+}
+#turboBtn .mode-copy b, #autoBtn .mode-copy b{ font-size:10px; line-height:1; letter-spacing:.5px; color:#f0ecef; }
+#turboBtn .control-state, #autoBtn .control-state{
+  position:static !important;
+  width:auto !important; height:auto !important;
+  margin:0 !important; padding:0 !important;
+  overflow:visible !important; clip:auto !important; white-space:nowrap !important; border:0 !important;
+  display:block !important;
+  font-size:8px !important; line-height:1 !important; letter-spacing:.5px !important; color:#9a958f !important;
+}
+#turboBtn.active .control-state, #autoBtn.active .control-state,
+#turboBtn[aria-pressed="true"] .control-state, #autoBtn[aria-pressed="true"] .control-state{ color:#e7c96a !important; }
 #turboBtn .toggle-switch, #autoBtn .toggle-switch{
   width:46px !important;
   min-width:46px !important;
