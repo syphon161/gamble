@@ -6328,3 +6328,20 @@ html[data-theme="oled-black"] .chat-modal,
 html[data-theme="oled-black"] .admin-drawer{
   box-shadow:none !important;
 }
+
+
+/* Settings footer */
+.text-btn-danger{
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:#ff5f57 !important;
+  font:inherit;
+  font-size:15px !important;
+  font-weight:500 !important;
+  padding:10px 4px !important;
+  min-height:44px;
+  cursor:pointer;
+}
+.text-btn-danger:hover{ opacity:.85; }
+.text-btn-danger:focus-visible{ outline:2px solid rgba(232,194,106,.55); outline-offset:2px; border-radius:8px; }
