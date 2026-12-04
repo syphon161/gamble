@@ -4411,52 +4411,67 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 
 /* Payout header clipping fix */
 .paytable-panel .panel-head{
-  flex-wrap:wrap !important;
-  align-items:flex-start !important;
-  gap:6px 8px !important;
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:8px !important;
 }
 .paytable-panel .panel-head h2{
   font-size:15px !important;
   line-height:1.2 !important;
   font-weight:600 !important;
-  overflow-wrap:anywhere;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
   text-transform:none !important;
 }
 .paytable-panel .panel-kicker{
   margin-left:auto !important;
-  font-size:12px !important;
+  font-size:11px !important;
   padding:4px 8px !important;
   max-width:100%;
   color:var(--text-2) !important;
   letter-spacing:normal !important;
   text-transform:none !important;
+  border:1px solid var(--stroke);
+  border-radius:999px;
+  background:rgba(255,255,255,.03);
+  white-space:nowrap !important;
+  flex:0 0 auto;
 }
 
 
 /* Lines header clipping fix */
 .lines-panel .panel-head{
   display:flex !important;
-  align-items:flex-start !important;
+  align-items:center !important;
   justify-content:space-between !important;
-  gap:6px 8px !important;
-  flex-wrap:wrap !important;
+  gap:8px !important;
+  flex-wrap:nowrap !important;
 }
 .lines-panel .panel-head h2{
   min-width:0 !important;
   font-size:15px !important;
   line-height:1.2 !important;
   font-weight:600 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
   text-transform:none !important;
 }
 .lines-panel .panel-kicker{
   margin-left:auto !important;
   padding:4px 8px !important;
-  font-size:12px !important;
+  font-size:11px !important;
   letter-spacing:normal !important;
   white-space:nowrap !important;
   flex:0 0 auto !important;
   color:var(--text-2) !important;
   text-transform:none !important;
+  border:1px solid var(--stroke);
+  border-radius:999px;
+  background:rgba(255,255,255,.03);
 }
 
 
