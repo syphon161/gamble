@@ -4856,3 +4856,18 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .admin-stat-card {
   box-shadow: none !important;
 }
+
+
+/* Glass header and modals */
+.topbar {
+  background-color: #16161a !important;
+  background: rgba(20,20,22,.72) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+.modal {
+  background-color: #16161a !important;
+  background: rgba(22,22,26,.78) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
