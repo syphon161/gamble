@@ -4395,3 +4395,24 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   border-radius:10px !important;
   border-top:1px solid rgba(216,184,106,.26) !important;
 }
+
+
+/* Scatter bonus box visibility */
+.side-panel.paytable-panel{ overflow:hidden !important; }
+.side-panel.paytable-panel .paytable-rows{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding-right:2px;
+}
+.side-panel.paytable-panel .pay-footnote{
+  flex:0 0 auto !important;
+  margin-top:10px !important;
+  padding:12px 12px 10px !important;
+  box-sizing:border-box !important;
+  overflow:visible !important;
+}
+.side-panel.paytable-panel .pay-footnote-row{
+  padding:5px 0 !important;
+}
