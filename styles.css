@@ -3969,11 +3969,11 @@ html, body { overflow-x: hidden; }
   padding:10px 12px !important;
   margin-bottom:10px !important;
   border-radius:12px !important;
-  border:1px solid rgba(124,247,212,.14) !important;
-  background:rgba(124,247,212,.05) !important;
-  color:#dff8ef !important;
+  border:1px solid var(--hairline) !important;
+  background:rgba(255,255,255,.03) !important;
+  color:var(--text-2) !important;
   font-size:12px !important;
-  font-weight:700 !important;
+  font-weight:600 !important;
 }
 .lines-summary-dot{
   width:8px; height:8px; border-radius:50%; background:#d8b86a; box-shadow:0 0 10px rgba(216,184,106,.30); flex:0 0 auto;
@@ -3988,7 +3988,7 @@ html, body { overflow-x: hidden; }
 }
 .line-card{
   display:grid !important;
-  grid-template-columns:38px minmax(0,1fr) 10px !important;
+  grid-template-columns:38px minmax(0,1fr) !important;
   align-items:center !important;
   gap:8px !important;
   min-height:40px !important;
@@ -4599,7 +4599,7 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 /* Center line pattern icons */
 .line-card{
   display:grid !important;
-  grid-template-columns:auto 1fr auto !important;
+  grid-template-columns:38px minmax(0,1fr) !important;
   align-items:center !important;
   gap:8px !important;
 }
@@ -4610,7 +4610,7 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   display:block !important;
   align-self:center !important;
 }
-.line-card .line-state-dot{ align-self:center !important; justify-self:end !important; }
+.line-card .line-state-dot{ display:none !important; }
 
 
 /* Icon consistency (header/admin/chat) */

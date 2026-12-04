@@ -1511,7 +1511,6 @@ function renderLineCards() {
         <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
         <g class="line-dots" fill="currentColor">${dots}</g>
       </svg>
-      <span class="line-state-dot" aria-hidden="true"></span>
     </div>`;
   }).join('');
   const kicker = $('linesActiveKicker');
