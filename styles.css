@@ -5934,3 +5934,24 @@ body.animations-off .reel.spinning .reel-track {
 @media (hover:none), (pointer:coarse){
   .chat-bubble:active .chat-time-hover{ display:block; }
 }
+
+
+/* Chat names and badges */
+.chat-meta .chat-name{
+  display:inline-block !important;
+  max-width:24ch !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+  vertical-align:bottom;
+}
+.chat-level-badge{
+  font-size:10px !important;
+  line-height:1 !important;
+  padding:3px 6px !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.05) !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  color:var(--text-2) !important;
+  box-shadow:none !important;
+}

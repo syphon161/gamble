@@ -3756,16 +3756,16 @@ function renderChatMessages(items){
         </button>` : ''}
       </div>` : '';
     const typeBadge = isJonas ? '<span class="chat-type-badge jonas">JONAS</span>' : isSystem ? '<span class="chat-type-badge system">SYSTEM</span>' : '';
-    const levelBadge = (!isSystem) ? `<span class="chat-level-badge">LVL ${level}</span>` : '';
+    const levelBadge = (!isSystem && !isJonas) ? `<span class="chat-level-badge">LVL ${level}</span>` : '';
+    const isOwn = mine && !isJonas && !isSystem;
+    const metaName = isOwn ? '' : `<span class="chat-name">${name}</span>`;
+    const adminBadge = isAdminMsg ? `<span class="admin-badge">ADMIN</span>` : '';
+    const metaInner = `${metaName}${adminBadge}${levelBadge}${typeBadge}`.trim();
     if (showDate) html += `<div class="chat-date-sep"><span>${esc(dayLabel(dt))}</span></div>`;
     html += `<div class="${cls}">
       ${avatar}
       <div class="chat-bubble">
-        ${showName ? `<div class="chat-meta">
-          <span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${(mine && !isJonas && !isSystem) ? ' (Du)' : ''}</span>
-          ${levelBadge}
-          ${typeBadge}
-        </div>` : ''}
+        ${(showName && metaInner) ? `<div class="chat-meta">${metaInner}</div>` : ''}
         <div class="chat-text">${msg}</div>
         ${showTime ? `<div class="chat-time chat-time-end">${esc(time)}</div>` : `<div class="chat-time chat-time-hover">${esc(time)}</div>`}
         ${modBtns}
