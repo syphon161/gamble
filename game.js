@@ -2991,8 +2991,26 @@ function showLevelsOverview(){
   const c=$('closeLevels'); if(c) c.onclick=closeModal;
 }
 
+function awardXpLocalFallback(ctx){
+  const oldLevel = Math.max(1, Math.round(Number(state.level)||1));
+  const gain = 10
+    + (Math.max(0, Math.round(Number(ctx?.totalWin)||0)) > 0 ? 10 : 0)
+    + (ctx?.hasScatter ? 15 : 0)
+    + (ctx?.hasBonus ? 10 : 0)
+    + (ctx?.jackpot ? 50 : 0);
+  state.xp = Math.max(0, Math.round(Number(state.xp)||0)) + gain;
+  state.level = Math.max(1, Math.floor(state.xp / 1000) + 1);
+  renderXpUI(true);
+  save();
+  if(state.level > oldLevel){
+    showLevelUp(state.level, getLevelReward(state.level));
+  }
+  return { ok:true, xp:state.xp, level:state.level, xp_added:gain, local:true };
+}
 async function awardXpServerSide(ctx){
-  if(!cloud.client) return null;
+  if(!cloud.client || !cloud.user){
+    return awardXpLocalFallback(ctx);
+  }
   try{
     const payload = {
       p_spin_seq: Math.max(0, Math.round(Number(state.spins)||0)),
@@ -3003,7 +3021,7 @@ async function awardXpServerSide(ctx){
     };
     const { data, error } = await cloud.client.rpc('award_xp', payload);
     if(error) throw error;
-    if(!data || data.ok === false) return data;
+    if(!data || data.ok === false) return awardXpLocalFallback(ctx);
     const oldLevel = Math.max(1, Math.round(Number(state.level)||1));
     if(Number.isFinite(Number(data.xp))) state.xp = Math.max(0, Math.round(Number(data.xp)));
     if(Number.isFinite(Number(data.level))) state.level = Math.max(1, Math.round(Number(data.level)));
@@ -3014,8 +3032,8 @@ async function awardXpServerSide(ctx){
     }
     return data;
   }catch(e){
-    console.warn('award_xp RPC unavailable:', e?.message || e);
-    return null;
+    console.warn('award_xp RPC unavailable, using local XP fallback:', e?.message || e);
+    return awardXpLocalFallback(ctx);
   }
 }
 
@@ -3217,6 +3235,7 @@ function finishSpin(grid,bet,isFree){
   const megaWin = winTier==='mega';
   renderGrid(result.wins, {bigWin, megaWin, winTier});renderLineHighlights(result.wins, winTier);renderWinLineOverlay(result.wins, winTier);setMessage(state.lastResult);
   state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
+  if (cloud?.enabled && cloud?.user) { cloud.flush().catch(()=>{}); }
   if(result.total>0){ showWinBanner(result.total, winTier); animateWinAmount(result.total, winTier); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE!`);audio('tick',.6);}
     if(left===0){setTimeout(startCapitalistFinale,900);return;}}
@@ -3601,7 +3620,7 @@ function renderChatMessages(items){
     const rawMsg = String(m.message || '');
     const displayMsg = (isJonas ? rawMsg.replace(/^\s*Jonas\s*:\s*/i, '') : rawMsg);
     const msg = esc(displayMsg);
-    const level = Math.max(1, Math.round(Number(m.level)||1));
+    const level = isJonas ? 0 : Math.max(1, Math.round(Number(m.level)||1));
     const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
       ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="" loading="lazy" decoding="async">`
       : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
@@ -4245,7 +4264,7 @@ async function showLeaderboard(opts = {}){
     </div>
     <div class="podium-grid">${podium}</div>
     <div class="leaderboard-list lb-list-modern">
-      ${rows || `<div class="chat-empty">Noch keine Daten für ${periodLabel.toLowerCase()}.</div>`}
+      ${entries.length === 0 ? `<div class="chat-empty">Noch keine Daten für ${periodLabel.toLowerCase()}.</div>` : rows}
       ${jonasRow}
     </div>
     <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Serverseitig geladen/sanitisiert (SQL v10). Automatische Aktualisierung aktiv.' : 'Cloud noch nicht verbunden - lokale Anzeige.'}</p>`, 'leaderboard-modal');
