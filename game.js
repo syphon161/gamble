@@ -1650,11 +1650,12 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
 
       if (stopping) {
         const t = Math.min(1, (now - stopStartTime) / decelDuration);
-        // Smooth natural deceleration (ease-out quint)
-        const ease = 1 - Math.pow(1 - t, 5);
+        // Smooth deceleration with minimal overshoot
+        const p = 1 - t;
+        const ease = 1 - Math.pow(p, 4) + Math.sin(t * Math.PI) * 0.015;
         const y = stopStartOffset + (stopTargetOffset - stopStartOffset) * ease;
-        // Reduce blur as reel slows
-        const blur = (1 - ease) * (state.turbo ? 0.9 : 1.1);
+        // Reduce blur as reel slows (vertical-feel blur)
+        const blur = Math.max(0, (1 - ease)) * (state.turbo ? 1.6 : 2.0);
         track.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
         setTrackOffset(y);
         if (t >= 1) {
@@ -2733,7 +2734,7 @@ function startSpin(){
   renderUI();
   state.grid=outcomeForSpin;
   const rollDuration=state.turbo?520:980;
-  const stagger=state.turbo?55:140; // staggered reel stops for realistic casino feel
+  const stagger=state.turbo?60:120; // staggered reel stops (120ms per reel)
   const totalDuration=renderRollingGrid(outcomeForSpin,rollDuration,stagger);
   clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcomeForSpin,bet,isFree),totalDuration+90);
 }

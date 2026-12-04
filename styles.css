@@ -244,7 +244,7 @@ input:focus, select:focus, textarea:focus, .chat-input:focus {
 }
 .symbol-cell:nth-child(2n) { background: var(--reel-alt); }
 .symbol-cell svg { width: min(94%, 126px); height: min(94%, 126px); max-width: 100%; max-height: 100%; display: block; overflow: visible; filter: drop-shadow(0 2px 2px rgba(43,32,20,.17)); }
-.reel.spinning .reel-track { filter: blur(0.7px); }
+.reel.spinning .reel-track { filter: blur(2px); }
 .reel.spinning .symbol-cell svg { transform: translateZ(0); }
 .symbol-cell.winning { z-index: 1; background: #f6e8c9; border: 2px solid #b98b42; box-shadow: inset 0 0 0 1px rgba(185,139,66,.22); animation: winningGlow .85s ease-in-out infinite alternate; }
 .symbol-cell.winning svg { filter: drop-shadow(0 2px 3px rgba(95,65,26,.22)); }
@@ -1366,7 +1366,7 @@ body {
 .primary-btn:hover, .ghost-btn:hover { transform: none !important; }
 
 /* Keep decorative animations cheap */
-.reel.spinning .reel-track { filter: blur(0.7px); will-change: transform, filter; }
+.reel.spinning .reel-track { filter: blur(2px) !important; will-change: transform, filter; }
 .reel.landed { animation: reelLand .34s cubic-bezier(.2,.85,.25,1); }
 .reel.landed::after { opacity: 0; }
 @keyframes reelLand {
@@ -1460,7 +1460,8 @@ body {
   .spin-button { width: 64px !important; height: 64px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reel.spinning .reel-track, .symbol-cell.winning, .reel.landed { animation: none !important; filter: none !important; }
+  .symbol-cell.winning, .reel.landed { animation: none !important; }
+.reel.spinning .reel-track { filter: blur(2px) !important; will-change: transform, filter; }
 }
 
 
@@ -5165,4 +5166,9 @@ body.reduced-motion *::after {
 }
 .win-line-dot {
   fill: #f2d283 !important;
+}
+
+body.reduced-motion .reel.spinning .reel-track,
+body.animations-off .reel.spinning .reel-track {
+  filter: none !important;
 }
