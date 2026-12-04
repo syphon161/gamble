@@ -4343,7 +4343,8 @@ async function showLeaderboard(opts = {}){
       </div>
       <div class="lb-live"><span class="dot"></span><span>LIVE</span><small id="lbUpdatedAt">${escapeHtml(updated)}</small></div>
     </div>
-    <div class="lb-filters" aria-label="Zeitraum">
+        <div class="lb-filters lb-segmented" aria-label="Zeitraum">
+      <span class="lb-seg-indicator" aria-hidden="true"></span>
       <button class="lb-filter ${period==='daily'?'active':''}" data-lb-period="daily">TÄGLICH</button>
       <button class="lb-filter ${period==='weekly'?'active':''}" data-lb-period="weekly">WÖCHENTLICH</button>
       <button class="lb-filter ${period==='alltime'?'active':''}" data-lb-period="alltime">GESAMT</button>
