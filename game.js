@@ -2130,6 +2130,32 @@ function showInfo(){
   $('infoClose').onclick=closeModal;
 }
 
+function shortId(id){
+  const s = String(id||'');
+  if (s.length <= 12) return s;
+  return s.slice(0,8) + '…' + s.slice(-4);
+}
+function uiConfirm({title='Bestätigung', message='', confirmText='Löschen', cancelText='Abbrechen', danger=true}={}){
+  return new Promise(resolve=>{
+    const wrap=document.createElement('div');
+    wrap.className='ui-confirm-backdrop';
+    wrap.innerHTML=`<div class="ui-confirm" role="dialog" aria-modal="true">
+      <div class="ui-confirm-title">${escapeHtml(title)}</div>
+      <div class="ui-confirm-text">${escapeHtml(message)}</div>
+      <div class="ui-confirm-actions">
+        <button class="ghost-btn" type="button" data-confirm-cancel>${escapeHtml(cancelText)}</button>
+        <button class="primary-btn ${danger?'ui-confirm-danger':''}" type="button" data-confirm-ok>${escapeHtml(confirmText)}</button>
+      </div>
+    </div>`;
+    const close=(v)=>{ wrap.remove(); resolve(v); };
+    wrap.addEventListener('click',(e)=>{ if(e.target===wrap) close(false); });
+    wrap.querySelector('[data-confirm-cancel]').onclick=()=>close(false);
+    wrap.querySelector('[data-confirm-ok]').onclick=()=>close(true);
+    document.body.appendChild(wrap);
+    const ok=wrap.querySelector('[data-confirm-ok]'); if(ok) ok.focus();
+  });
+}
+
 async function loadAdminAccounts(){
   const list = $('adminAccountsList');
   const note = $('adminAccountsNote');
@@ -2138,14 +2164,17 @@ async function loadAdminAccounts(){
   list.innerHTML = '<div class="chat-empty">Lade Accounts...</div>';
   if (note && cloud && cloud.user) {
     const uid = cloud.user.id;
-    note.innerHTML = `Head Admin UID: <button class="ghost-btn" id="toggleUidBtn" style="padding:4px 8px;font-size:10px">ANZEIGEN</button> <span id="adminUidValue" style="display:none;user-select:all">${escapeHtml(uid)}</span>`;
+    note.innerHTML = `Head Admin UID: <button class="ghost-btn" id="toggleUidBtn" style="padding:4px 8px;font-size:10px">ANZEIGEN</button> <span id="adminUidValue" style="display:none;user-select:all" title="${escapeHtml(uid)}">${escapeHtml(shortId(uid))}</span> <button class="ghost-btn" id="copyUidBtn" style="padding:4px 8px;font-size:10px;display:none">KOPIEREN</button>`;
     const btn = document.getElementById('toggleUidBtn');
     const val = document.getElementById('adminUidValue');
+    const copyBtn = document.getElementById('copyUidBtn');
     if (btn && val) btn.onclick = () => {
       const hidden = val.style.display === 'none';
       val.style.display = hidden ? 'inline' : 'none';
+      if (copyBtn) copyBtn.style.display = hidden ? 'inline-flex' : 'none';
       btn.textContent = hidden ? 'VERBERGEN' : 'ANZEIGEN';
     };
+    if (copyBtn) copyBtn.onclick = async () => { try { await navigator.clipboard.writeText(uid); toast('UID kopiert.'); } catch(_) { toast('Kopieren fehlgeschlagen.'); } };
   }
   try {
     const { data, error } = await cloud.client
@@ -2164,7 +2193,7 @@ async function loadAdminAccounts(){
         ${av}
         <div class="admin-account-main">
           <div class="admin-account-name">${name}${isMe?' <span class="admin-badge">ADMIN</span>':''}</div>
-          <div class="admin-account-meta admin-account-id" style="user-select:all">UUID: ${escapeHtml(String(r.id))}</div>
+          <div class="admin-account-meta admin-account-id"><span class="admin-uuid-short" title="${escapeHtml(String(r.id))}">UUID: ${escapeHtml(shortId(r.id))}</span><button class="admin-copy-btn" type="button" data-copy-uuid="${escapeHtml(String(r.id))}" aria-label="UUID kopieren">Kopieren</button></div>
           <div class="admin-account-stats">
             <span class="admin-account-meta">${fmt(Math.max(0, Math.round(Number(r.balance)||0)))} Coins</span>
             <span class="admin-account-meta">${Math.max(0, Math.round(Number(r.spins)||0))} Spins</span>
@@ -2177,7 +2206,7 @@ async function loadAdminAccounts(){
     }).join('');
     list.querySelectorAll('[data-admin-profile]').forEach(row => {
       row.onclick = (e) => {
-        if (e.target.closest('[data-del-account]')) return;
+        if (e.target.closest('[data-del-account]') || e.target.closest('[data-copy-uuid]')) return;
         const id = row.getAttribute('data-admin-profile') || '';
         const name = row.getAttribute('data-admin-name') || 'Spieler';
         showProfile('user:' + id, {
@@ -2195,7 +2224,7 @@ async function loadAdminAccounts(){
         e.stopPropagation();
         const id = btn.getAttribute('data-del-account');
         const nm = btn.getAttribute('data-del-name') || 'Account';
-        if (!confirm(`Account "${nm}" wirklich löschen?`)) return;
+        if (!(await uiConfirm({title:'Account löschen', message:`Account "${nm}" wirklich löschen?`, confirmText:'Löschen', cancelText:'Abbrechen', danger:true}))) return;
         try {
           const { data, error } = await cloud.client.from('profiles').delete().eq('id', id).select('id');
           if (error) throw error;
@@ -3438,7 +3467,7 @@ function showProfile(key, opts = {}){
   const delBtn = $('deleteAccountBtn');
   if (delBtn) delBtn.onclick = async () => {
     if (!opts.userId) return;
-    if (!confirm(`Account "${name}" wirklich löschen?`)) return;
+    if (!(await uiConfirm({title:'Account löschen', message:`Account "${name}" wirklich löschen?`, confirmText:'Löschen', cancelText:'Abbrechen', danger:true}))) return;
     try {
       const { data, error } = await cloud.client.from('profiles').delete().eq('id', opts.userId).select('id');
       if (error) throw error;

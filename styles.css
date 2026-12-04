@@ -4661,3 +4661,42 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   background-clip:padding-box !important;
 }
 .chat-messages::-webkit-scrollbar-thumb:hover{ background:rgba(216,184,106,.55) !important; }
+
+
+/* Admin delete confirm + UUID masking */
+.ui-confirm-backdrop{
+  position:fixed; inset:0; z-index:120;
+  background:rgba(0,0,0,.62);
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+}
+.ui-confirm{
+  width:min(440px, calc(100% - 24px));
+  background:linear-gradient(180deg, rgba(24,22,30,.98), rgba(14,13,18,.98));
+  border:1px solid rgba(216,184,106,.20);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.45);
+  color:#f2eef7;
+}
+.ui-confirm-title{ font-size:16px; font-weight:800; margin:0 0 8px; color:#f4efe6; }
+.ui-confirm-text{ font-size:13px; line-height:1.5; color:#d4cedd; margin:0 0 16px; }
+.ui-confirm-actions{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.ui-confirm-danger{
+  background:rgba(176,58,58,.18) !important;
+  border-color:rgba(255,120,120,.35) !important;
+  color:#ffd8d4 !important;
+}
+.admin-copy-btn{
+  margin-left:8px;
+  padding:3px 8px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:#d8d2c8;
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.admin-copy-btn:hover{ border-color:rgba(216,184,106,.28); color:#f0deb0; }
+.admin-account-id{ display:flex !important; align-items:center !important; gap:6px !important; flex-wrap:wrap; }
