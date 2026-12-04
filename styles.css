@@ -6266,3 +6266,65 @@ body.animations-off .reel.spinning .reel-track {
   opacity:.45;
 }
 .settings-row.is-disabled .settings-volume{ pointer-events:none; }
+
+
+/* Theme switcher */
+.theme-segmented{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  padding:3px;
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  width:100%;
+  max-width:320px;
+  margin-left:auto;
+}
+.theme-seg-btn{
+  min-height:36px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#a7a7ad;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+.theme-seg-btn.active{
+  background:rgba(255,255,255,.10);
+  color:#f5f5f7;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+@media (max-width: 680px){
+  .theme-segmented{ max-width:none; margin-left:0; grid-column:1 / -1; }
+}
+
+/* OLED Black theme tokens */
+html[data-theme="oled-black"] body{
+  background:#000 !important;
+  background-image:none !important;
+}
+html[data-theme="oled-black"] .bg-fx,
+html[data-theme="oled-black"] .bg-fx::before,
+html[data-theme="oled-black"] .bg-fx::after{
+  opacity:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+html[data-theme="oled-black"] .spin-status,
+html[data-theme="oled-black"] .win-amount.is-win,
+html[data-theme="oled-black"] .gold-pulse,
+html[data-theme="oled-black"] .chat-conn-dot,
+html[data-theme="oled-black"] .live-dot{
+  box-shadow:none !important;
+  text-shadow:none !important;
+}
+html[data-theme="oled-black"] .control-deck,
+html[data-theme="oled-black"] .machine-shell,
+html[data-theme="oled-black"] .cabinet-shell,
+html[data-theme="oled-black"] .modal,
+html[data-theme="oled-black"] .chat-modal,
+html[data-theme="oled-black"] .admin-drawer{
+  box-shadow:none !important;
+}

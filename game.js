@@ -4524,9 +4524,13 @@ function applySettings(opts = {}){
   body.classList.toggle('compact-ui', !!state.compactUi);
   body.classList.toggle('particles-off', state.particlesEnabled === false);
 
-  body.classList.remove('theme-premium-dark','theme-violet-neon','theme-classic-gold');
-  const theme = (state.theme || 'premium-dark');
+  body.classList.remove('theme-premium-dark','theme-violet-neon','theme-classic-gold','theme-oled-black');
+  let theme = (state.theme || 'premium-dark');
+  if (theme === 'violet-neon' || theme === 'classic-gold') theme = 'premium-dark';
+  if (theme !== 'oled-black') theme = 'premium-dark';
+  state.theme = theme;
   body.classList.add(`theme-${theme}`);
+  root.dataset.theme = theme;
 
   const xp = document.getElementById('xpRail');
   if (xp) xp.style.display = (state.showXpRail === false) ? 'none' : '';
@@ -4546,21 +4550,16 @@ function applySettings(opts = {}){
   }
 
   // Theme colors via CSS variables
-  if(theme === 'violet-neon'){
-    root.style.setProperty('--gold', '#b48cff');
-    root.style.setProperty('--gold-bright', '#d7c2ff');
-    root.style.setProperty('--violet', '#9d7bff');
-    root.style.setProperty('--neon', '#7cf7d4');
-  } else if(theme === 'classic-gold'){
-    root.style.setProperty('--gold', '#d6b15e');
-    root.style.setProperty('--gold-bright', '#f3d98d');
-    root.style.setProperty('--violet', '#7a6a4a');
-    root.style.setProperty('--neon', '#f0d39a');
+  root.style.removeProperty('--gold');
+  root.style.removeProperty('--gold-bright');
+  root.style.removeProperty('--violet');
+  root.style.removeProperty('--neon');
+  if(theme === 'oled-black'){
+    root.style.setProperty('--bg', '#000000');
+    root.style.setProperty('--bg-solid', '#000000');
   } else {
-    root.style.removeProperty('--gold');
-    root.style.removeProperty('--gold-bright');
-    root.style.removeProperty('--violet');
-    root.style.removeProperty('--neon');
+    root.style.removeProperty('--bg');
+    root.style.removeProperty('--bg-solid');
   }
 
   if (persist) save();
@@ -4616,11 +4615,10 @@ function showSettings(){
           <button class="settings-row" id="settingsReducedMotion"><span class="settings-row-label"><b>Reduzierte Bewegung</b><small>Weniger Bewegung/Animation</small></span><span class="ui-switch ${state.reducedMotion ? 'is-on' : ''}" id="settingsReducedMotionState" role="switch" aria-checked="${state.reducedMotion ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
           <div class="settings-row settings-row-static">
             <span class="settings-row-label"><b>Theme</b><small>Visueller Stil</small></span>
-            <select id="settingsTheme" class="settings-select">
-              <option value="premium-dark" ${(state.theme||'premium-dark')==='premium-dark'?'selected':''}>Premium Dark</option>
-              <option value="violet-neon" ${state.theme==='violet-neon'?'selected':''}>Violet Neon</option>
-              <option value="classic-gold" ${state.theme==='classic-gold'?'selected':''}>Classic Gold</option>
-            </select>
+            <div class="theme-segmented" id="settingsTheme" role="radiogroup" aria-label="Theme">
+              <button type="button" class="theme-seg-btn ${ (state.theme||'premium-dark')!=='oled-black' ? 'active' : '' }" data-theme-value="premium-dark">Premium Dark</button>
+              <button type="button" class="theme-seg-btn ${ state.theme==='oled-black' ? 'active' : '' }" data-theme-value="oled-black">OLED Black</button>
+            </div>
           </div>
         </div>
       </div>
@@ -4659,8 +4657,9 @@ function showSettings(){
   $('settingsReducedMotion').onclick = ()=>{ state.reducedMotion = !state.reducedMotion; applySettings(); showSettings(); };
   $('settingsCompactUi').onclick = ()=>{ state.compactUi = !state.compactUi; applySettings(); showSettings(); };
   $('settingsXpRail').onclick = ()=>{ state.showXpRail = !(state.showXpRail !== false); applySettings(); showSettings(); };
-  const themeSel = $('settingsTheme');
-  if(themeSel) themeSel.addEventListener('change', (e)=>{ state.theme = e.target.value || 'premium-dark'; applySettings(); showSettings(); });
+  document.querySelectorAll('[data-theme-value]').forEach(btn => {
+    btn.onclick = () => { state.theme = btn.getAttribute('data-theme-value') || 'premium-dark'; applySettings(); showSettings(); };
+  });
 }
 
 function setupEvents(){
