@@ -5689,3 +5689,64 @@ body.animations-off .reel.spinning .reel-track {
   border-color:rgba(255,255,255,.18) !important;
   color:var(--text) !important;
 }
+
+
+/* Real podium */
+.podium-grid{
+  align-items:end !important;
+  gap:12px !important;
+  min-height:320px;
+}
+.podium-card{
+  justify-content:flex-end !important;
+  padding:14px 14px 0 !important;
+  overflow:visible !important;
+  min-height:100% !important;
+}
+.podium-top{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:2px;
+  padding-bottom:12px;
+}
+.podium-card.empty .podium-top{ display:none; }
+.podium-pedestal{
+  width:100%;
+  margin-top:auto;
+  border-radius:12px 12px 0 0;
+  border:1px solid rgba(255,255,255,.08);
+  border-bottom:0;
+  background:rgba(255,255,255,.04);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.podium-card.first .podium-pedestal{ height:120px; background:rgba(216,184,106,.10); border-color:rgba(216,184,106,.20); }
+.podium-card.second .podium-pedestal{ height:96px; background:rgba(210,215,225,.07); border-color:rgba(210,215,225,.16); }
+.podium-card.third .podium-pedestal{ height:78px; background:rgba(205,145,100,.08); border-color:rgba(205,145,100,.18); }
+.podium-card.empty .podium-pedestal{ height:78px; opacity:.35; }
+.podium-place-num{
+  font-size:44px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.podium-card.first .podium-place-num{ color:rgba(216,184,106,.55); }
+.podium-card.second .podium-place-num{ color:rgba(210,215,225,.50); }
+.podium-card.third .podium-place-num{ color:rgba(205,145,100,.52); }
+.podium-card.empty .podium-place-num{ color:rgba(255,255,255,.18); font-size:28px; }
+/* hide old bar styles effect */
+.podium-bar{ display:none !important; }
+@media (max-width: 680px){
+  .podium-grid{ min-height:0; align-items:stretch !important; }
+  .podium-card{ padding:12px 12px 0 !important; min-height:0 !important; }
+  .podium-card.first .podium-pedestal{ height:100px; }
+  .podium-card.second .podium-pedestal{ height:80px; }
+  .podium-card.third .podium-pedestal{ height:65px; }
+  .podium-place-num{ font-size:36px; }
+}

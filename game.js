@@ -4292,19 +4292,20 @@ async function showLeaderboard(opts = {}){
   const podiumOrder = [1,0,2]; // 2nd, 1st, 3rd
   const podium = podiumOrder.map((idx)=>{
     const e = top3[idx];
-    if(!e) return `<div class="podium-card empty"></div>`;
+    if(!e) return `<div class="podium-card empty"><div class="podium-pedestal"><span class="podium-place-num">-</span></div></div>`;
     const place = idx+1;
     const placeClass = place===1?'first':place===2?'second':'third';
     const isYou = !!e.you || pl === String(e.name).toLowerCase();
     const badge = (String(e.name||'').toLowerCase()==='syphon161') ? ' <span class="admin-badge">ADMIN</span>' : '';
     return `<div class="podium-card ${placeClass} ${isYou?'lb-you':''}" data-lb-key="${escapeHtml(e.key)}" role="button" tabindex="0">
-      <div class="podium-rank">#${place}</div>
-      <div class="podium-avatar-wrap">${avatarHtml(e,'lg')}</div>
-      <div class="podium-name" title="${escapeHtml(e.name)}${isYou?' (Du)':''}"><span class="podium-name-text">${escapeHtml(e.name)}</span>${isYou?'<span class="lb-you-badge">Du</span>':''}${badge}</div>
-      <div class="podium-level">LEVEL ${e.level}</div>
-      <div class="podium-balance">${escapeHtml(metricText(e))}</div>
-      <div class="podium-sub">${escapeHtml(subText(e))}</div>
-      <div class="podium-bar"><span></span></div>
+      <div class="podium-top">
+        <div class="podium-avatar-wrap">${avatarHtml(e,'lg')}</div>
+        <div class="podium-name" title="${escapeHtml(e.name)}${isYou?' (Du)':''}"><span class="podium-name-text">${escapeHtml(e.name)}</span>${isYou?'<span class="lb-you-badge">Du</span>':''}${badge}</div>
+        <div class="podium-level">LEVEL ${e.level}</div>
+        <div class="podium-balance">${escapeHtml(metricText(e))}</div>
+        <div class="podium-sub">${escapeHtml(subText(e))}</div>
+      </div>
+      <div class="podium-pedestal"><span class="podium-place-num">${place}</span></div>
     </div>`;
   }).join('');
 
