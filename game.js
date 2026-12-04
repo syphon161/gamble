@@ -1499,7 +1499,7 @@ function renderLineCards() {
   const kicker = $('linesActiveKicker');
   const summary = $('linesSummaryText');
   const summaryWrap = $('linesSummary');
-  if (kicker) kicker.textContent = `${total}/${total} AKTIV`;
+  if (kicker) kicker.textContent = `${total}/${total}`;
   if (summary) summary.textContent = `Alle ${total} Linien aktiv`;
   if (summaryWrap) summaryWrap.classList.toggle('all-active', true);
 }
