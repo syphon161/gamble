@@ -2,26 +2,6 @@
   "name": "gamble",
   "compatibility_date": "2026-03-01",
   "assets": {
-    "directory": ".",
-    "exclude": [
-      ".git/**",
-      "node_modules/**",
-      "artifacts/**",
-      "test-results/**",
-      "tests/**",
-      "package.json",
-      "package-lock.json",
-      "playwright.config.cjs",
-      ".gitignore",
-      ".mcp.json",
-      "AGENTS.md",
-      "CLAUDE.md",
-      "CHAT_CLOUD_STATUS.md",
-      "SECURITY_REVIEW.md",
-      "OPENCODE_MCP_CLOUDFLARE_SETUP.md",
-      "CLOUDFLARE_LOGIN_FIX.md",
-      "cloudflare-worker/**",
-      "*.md"
-    ]
+    "directory": "."
   }
 }
