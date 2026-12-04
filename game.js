@@ -956,40 +956,58 @@ function symbolSvg(key) {
 
   if (key === 'lemon') return base(`
     <g>
-      <!-- stem + leaf -->
-      <path d="M67 27c2-8 9-13 16-14" stroke="url(#${uid}-stem)" stroke-width="4.8" stroke-linecap="round" fill="none"/>
-      <path d="M76 16c11-8 27-6 32 6-12 8-24 8-35 0Z" fill="url(#${uid}-leaf)"/>
-      <path d="M80 19c6 1 12 4 17 9" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-      <path d="M76 16c11-8 27-6 32 6-12 8-24 8-35 0Z" fill="none" stroke="#e6ffd0" stroke-opacity=".4" stroke-width="1.1"/>
+      <!-- stem + leaf (subtle) -->
+      <path d="M68 30c1-7 6-12 12-14" stroke="url(#${uid}-stem)" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+      <path d="M75 18c9-6 21-4 25 5-10 6-20 6-28-1Z" fill="url(#${uid}-leaf)"/>
+      <path d="M78 21c5 1 9 3 13 7" stroke="rgba(255,255,255,.45)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
 
-      <!-- lemon body -->
-      <g transform="translate(0 3)">
-        <path d="M16 68c0-23 21-38 48-38s48 15 48 38-21 38-48 38S16 91 16 68Z" fill="url(#${uid}-l)"/>
-        <path d="M16 68c0-23 21-38 48-38s48 15 48 38-21 38-48 38S16 91 16 68Z" fill="url(#${uid}-gloss)" opacity=".30"/>
-        <path d="M16 68c0-23 21-38 48-38s48 15 48 38-21 38-48 38S16 91 16 68Z" fill="none" stroke="#fff7a8" stroke-opacity=".65" stroke-width="1.8"/>
+      <!-- lemon body (oval with pointed ends) -->
+      <g transform="translate(0 4)">
+        <path d="M14 64
+                 C14 46 30 30 52 28
+                 C58 24 66 24 72 28
+                 C96 30 114 46 114 64
+                 C114 82 96 98 72 100
+                 C66 104 58 104 52 100
+                 C30 98 14 82 14 64 Z" fill="url(#${uid}-l)"/>
+        <path d="M14 64
+                 C14 46 30 30 52 28
+                 C58 24 66 24 72 28
+                 C96 30 114 46 114 64
+                 C114 82 96 98 72 100
+                 C66 104 58 104 52 100
+                 C30 98 14 82 14 64 Z" fill="url(#${uid}-gloss)" opacity=".28"/>
+        <path d="M14 64
+                 C14 46 30 30 52 28
+                 C58 24 66 24 72 28
+                 C96 30 114 46 114 64
+                 C114 82 96 98 72 100
+                 C66 104 58 104 52 100
+                 C30 98 14 82 14 64 Z" fill="none" stroke="#fff7a8" stroke-opacity=".60" stroke-width="1.8"/>
+
+        <!-- end tips -->
+        <path d="M18 64c4-3 8-4 12-4" fill="none" stroke="#e3ab1d" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M110 64c-4-3-8-4-12-4" fill="none" stroke="#e3ab1d" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="20" cy="64" rx="3.2" ry="2.2" fill="#f4cf52" opacity=".7"/>
+        <ellipse cx="108" cy="64" rx="3.2" ry="2.2" fill="#e7b52a" opacity=".65"/>
 
         <!-- subtle peel texture -->
-        <g stroke="rgba(210,150,10,.16)" stroke-width="1.1" stroke-linecap="round" fill="none">
-          <path d="M30 52c6-6 14-10 22-12"/><path d="M38 83c8 6 18 9 28 9"/><path d="M86 48c4 4 7 9 9 15"/><path d="M86 88c-4 4-9 7-15 9"/>
+        <g stroke="rgba(210,150,10,.14)" stroke-width="1" stroke-linecap="round" fill="none">
+          <path d="M34 50c8-7 18-11 30-12"/><path d="M40 84c10 6 22 8 34 6"/><path d="M86 50c4 4 7 9 9 14"/>
         </g>
-        <g fill="rgba(255,245,170,.22)">
-          <circle cx="40" cy="60" r="1.2"/><circle cx="52" cy="52" r="1.1"/><circle cx="66" cy="49" r="1.1"/><circle cx="80" cy="54" r="1.1"/><circle cx="88" cy="66" r="1.1"/><circle cx="82" cy="80" r="1.1"/><circle cx="68" cy="88" r="1.1"/><circle cx="52" cy="88" r="1.1"/><circle cx="40" cy="78" r="1.1"/>
+        <g fill="rgba(255,245,170,.20)">
+          <circle cx="42" cy="58" r="1.1"/><circle cx="56" cy="50" r="1"/><circle cx="72" cy="50" r="1"/><circle cx="86" cy="58" r="1"/><circle cx="90" cy="72" r="1"/><circle cx="78" cy="84" r="1"/><circle cx="60" cy="87" r="1"/><circle cx="44" cy="80" r="1"/>
         </g>
 
-        <!-- ends / depth -->
-        <path d="M20 68c5-4 10-6 15-6" fill="none" stroke="#d89a12" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M93 68c5-4 10-6 15-6" fill="none" stroke="#d89a12" stroke-width="2.6" stroke-linecap="round"/>
-        <ellipse cx="64" cy="69" rx="37" ry="25" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2"/>
-
-        <!-- highlight -->
-        <ellipse cx="47" cy="56" rx="16" ry="8.5" fill="rgba(255,255,255,.68)" transform="rotate(-16 47 56)"/>
-        <ellipse cx="84" cy="84" rx="14" ry="6.5" fill="rgba(180,110,0,.10)" transform="rotate(-10 84 84)"/>
-        <path d="M35 83c8 9 20 14 32 14 10 0 19-2 28-8" fill="none" stroke="rgba(175,110,0,.18)" stroke-width="4" stroke-linecap="round"/>
+        <!-- highlight / depth -->
+        <ellipse cx="48" cy="54" rx="16" ry="8" fill="rgba(255,255,255,.62)" transform="rotate(-14 48 54)"/>
+        <ellipse cx="82" cy="82" rx="13" ry="6" fill="rgba(180,110,0,.10)" transform="rotate(-10 82 82)"/>
+        <path d="M36 84c10 8 22 12 34 10 8-1 16-4 22-9" fill="none" stroke="rgba(175,110,0,.16)" stroke-width="3.4" stroke-linecap="round"/>
       </g>
     </g>`,
     `<linearGradient id="${uid}-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b4f08a"/><stop offset="100%" stop-color="#3f9d46"/></linearGradient>
      <linearGradient id="${uid}-stem" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a6d77a"/><stop offset="100%" stop-color="#6f9340"/></linearGradient>
-     <radialGradient id="${uid}-l" cx="35%" cy="28%" r="82%">
+     <radialGradient id="${uid}-l" cx="34%" cy="30%" r="82%">
       <stop offset="0%" stop-color="#fffff3"/>
       <stop offset="18%" stop-color="#fff86f"/>
       <stop offset="45%" stop-color="#ffe23a"/>
