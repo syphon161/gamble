@@ -4339,3 +4339,22 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 @media (max-width: 760px){
   .leaderboard-modal .lb-head{ padding-right:48px !important; }
 }
+
+
+/* Payout header clipping fix */
+.paytable-panel .panel-head{
+  flex-wrap:wrap !important;
+  align-items:flex-start !important;
+  gap:6px 8px !important;
+}
+.paytable-panel .panel-head h2{
+  font-size:15px !important;
+  line-height:1.1 !important;
+  overflow-wrap:anywhere;
+}
+.paytable-panel .panel-kicker{
+  margin-left:auto !important;
+  font-size:9px !important;
+  padding:5px 8px !important;
+  max-width:100%;
+}
