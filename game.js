@@ -1369,8 +1369,9 @@ async function loadAdminAccounts(){
         const nm = btn.getAttribute('data-del-name') || 'Account';
         if (!confirm(`Account "${nm}" wirklich löschen?`)) return;
         try {
-          const { error } = await cloud.client.from('profiles').delete().eq('id', id);
+          const { data, error } = await cloud.client.from('profiles').delete().eq('id', id).select('id');
           if (error) throw error;
+          if (!data || !data.length) throw new Error('Keine Zeile gelöscht (RLS/Policy blockiert oder ID nicht gefunden).');
           toast('Account gelöscht.');
           await loadAdminAccounts();
         } catch (e) {
@@ -1937,8 +1938,9 @@ function showProfile(key, opts = {}){
     if (!opts.userId) return;
     if (!confirm(`Account "${name}" wirklich löschen?`)) return;
     try {
-      const { error } = await cloud.client.from('profiles').delete().eq('id', opts.userId);
+      const { data, error } = await cloud.client.from('profiles').delete().eq('id', opts.userId).select('id');
       if (error) throw error;
+      if (!data || !data.length) throw new Error('Keine Zeile gelöscht (RLS/Policy blockiert oder ID nicht gefunden).');
       toast('Account gelöscht.');
       closeModal();
       showLeaderboard();
