@@ -5208,3 +5208,50 @@ body.animations-off .reel.spinning .reel-track {
   background: var(--gold) !important;
   box-shadow: none !important;
 }
+
+
+/* Paytable polish (task 21) */
+.side-panel.paytable-panel .pay-head,
+.side-panel.paytable-panel .pay-row{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,52px) minmax(0,52px) minmax(0,52px) !important;
+  gap:8px !important;
+  align-items:center !important;
+}
+.side-panel.paytable-panel .pay-head{
+  min-height:24px !important;
+  padding:0 4px 8px !important;
+  font-size:11px !important;
+  border-bottom:1px solid var(--hairline) !important;
+  margin-bottom:0 !important;
+}
+.side-panel.paytable-panel .pay-head span:not(:first-child){ text-align:right !important; justify-self:end !important; }
+.side-panel.paytable-panel .pay-row{
+  min-height:32px !important;
+  padding:0 4px !important;
+  border:0 !important;
+  border-bottom:1px solid var(--hairline) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  margin:0 !important;
+  box-shadow:none !important;
+}
+.side-panel.paytable-panel .pay-row:last-child{ border-bottom:0 !important; }
+.side-panel.paytable-panel .pay-row:hover{ background:rgba(255,255,255,.03) !important; }
+.side-panel.paytable-panel .pay-symbol-icon,
+.side-panel.paytable-panel .pay-symbol-icon svg,
+.side-panel.paytable-panel .pay-symbol-icon img{
+  width:24px !important;
+  height:24px !important;
+  min-width:24px !important;
+  flex:0 0 24px !important;
+}
+.side-panel.paytable-panel .pay-symbol-icon{ font-size:0 !important; line-height:0 !important; overflow:visible !important; }
+.side-panel.paytable-panel .pay-symbol-name{ font-size:11px !important; }
+.side-panel.paytable-panel .pay-val,
+.side-panel.paytable-panel .pay-val-num{
+  text-align:right !important;
+  font-variant-numeric:tabular-nums !important;
+  font-size:11px !important;
+}
+.side-panel.paytable-panel .pay-val{ justify-self:end !important; }
