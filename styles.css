@@ -4502,3 +4502,20 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .symbol-cell svg[aria-label="Diamant"]{ width:85% !important; height:85% !important; max-width:85% !important; max-height:85% !important; }
 .symbol-cell svg[aria-label="Zitrone"]{ width:78% !important; height:78% !important; max-width:78% !important; max-height:78% !important; }
 .symbol-cell svg[aria-label="Krone"]{ width:78% !important; height:78% !important; max-width:78% !important; max-height:78% !important; }
+
+
+/* Center line pattern icons */
+.line-card{
+  display:grid !important;
+  grid-template-columns:auto 1fr auto !important;
+  align-items:center !important;
+  gap:8px !important;
+}
+.line-card .line-id{ align-self:center !important; }
+.line-card svg{
+  width:100% !important;
+  height:24px !important;
+  display:block !important;
+  align-self:center !important;
+}
+.line-card .line-state-dot{ align-self:center !important; justify-self:end !important; }

@@ -1507,7 +1507,7 @@ function renderLineCards() {
     const dots=line.map((r,c)=>`<circle cx="${c*22+5}" cy="${r*9+5}" r="2.4"/>`).join('');
     return `<div class="line-card active" data-line="${i}" aria-label="Linie ${i+1} aktiv">
       <span class="line-id">L${i+1}</span>
-      <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+      <svg viewBox="0 0 100 28" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
         <g class="line-dots" fill="currentColor">${dots}</g>
       </svg>
