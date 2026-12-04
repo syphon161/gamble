@@ -1641,7 +1641,7 @@ body::before{
   padding:8px 14px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
 }
-.live-dot,.status-pip{ background:#56f0b3 !important; box-shadow:0 0 0 4px rgba(86,240,179,.10), 0 0 12px rgba(86,240,179,.55) !important; }
+.live-dot,.status-pip{ background:#d8b86a !important; box-shadow:0 0 0 4px rgba(216,184,106,.10), 0 0 12px rgba(216,184,106,.35) !important; }
 .top-button,.help-button{
   background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)) !important;
   border:1px solid rgba(255,255,255,.10) !important;
@@ -2440,8 +2440,8 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
   font-variant-numeric: tabular-nums;
   white-space:nowrap;
 }
-.jackpot-card.tier-mini{ border-color: rgba(124,247,212,.18); }
-.jackpot-card.tier-mini .jackpot-amount{ color:#bff8df; text-shadow:0 0 18px rgba(124,247,212,.12); }
+.jackpot-card.tier-mini{ border-color: rgba(216,184,106,.18); }
+.jackpot-card.tier-mini .jackpot-amount{ color:#f0deb0; text-shadow:0 0 18px rgba(216,184,106,.12); }
 .jackpot-card.tier-major{ border-color: rgba(167,139,250,.24); }
 .jackpot-card.tier-major .jackpot-amount{ color:#e6d7ff; text-shadow:0 0 18px rgba(167,139,250,.16); }
 .jackpot-card.tier-grand{ border-color: rgba(243,217,141,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(243,217,141,.06), 0 14px 30px rgba(0,0,0,.26), 0 0 26px rgba(216,184,106,.10); }
@@ -2543,7 +2543,7 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
 }
 .bonus-event-badge.show{ opacity:1; transform:translateY(0); }
 .bonus-event-badge .dot{
-  width:7px; height:7px; border-radius:50%; background:#7cf7d4; box-shadow:0 0 10px rgba(124,247,212,.7);
+  width:7px; height:7px; border-radius:50%; background:#d8b86a; box-shadow:0 0 10px rgba(216,184,106,.55);
 }
 .message-rail .rail-right{ display:inline-flex; align-items:center; gap:8px; margin-left:auto; }
 
@@ -2791,7 +2791,7 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
 /* Leaderboard overhaul */
 .lb-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:10px; }
 .lb-live{ display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); color:#eae6f7; font-size:10px; font-weight:800; }
-.lb-live .dot{ width:8px; height:8px; border-radius:50%; background:#56f0b3; box-shadow:0 0 10px rgba(86,240,179,.7); }
+.lb-live .dot{ width:8px; height:8px; border-radius:50%; background:#d8b86a; box-shadow:0 0 10px rgba(216,184,106,.55); }
 .lb-live small{ color:#bfb8d4; font-weight:700; }
 .lb-filters{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px; }
 .lb-filter{
@@ -2862,7 +2862,7 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
   color:#d8d2e7;
   font-size:11px;
 }
-.mod-ok{ color:#9ff0c9; font-weight:800; margin-right:6px; }
+.mod-ok{ color:#efe3bf; font-weight:800; margin-right:6px; }
 .mod-bad{ color:#ffb0a8; font-weight:800; margin-right:6px; }
 .chat-compose{ gap:8px; align-items:stretch; }
 .chat-emoji-btn{
@@ -3380,7 +3380,7 @@ html, body { overflow-x: hidden; }
   width:8px !important; height:8px !important; border-radius:50% !important;
   background:#f0c46c !important; box-shadow:0 0 0 4px rgba(240,196,108,.10);
 }
-.chat-conn-pill.is-online .chat-conn-dot{ background:#7cf7d4 !important; box-shadow:0 0 0 4px rgba(124,247,212,.10), 0 0 14px rgba(124,247,212,.35) !important; }
+.chat-conn-pill.is-online .chat-conn-dot{ background:#d8b86a !important; box-shadow:0 0 0 4px rgba(216,184,106,.10), 0 0 14px rgba(216,184,106,.30) !important; }
 .chat-conn-pill.is-offline .chat-conn-dot{ background:#ff8a8a !important; box-shadow:0 0 0 4px rgba(255,138,138,.10) !important; }
 .chat-conn-pill.is-connecting .chat-conn-dot{ background:#f0c46c !important; }
 
@@ -3908,7 +3908,7 @@ html, body { overflow-x: hidden; }
   font-weight:700 !important;
 }
 .lines-summary-dot{
-  width:8px; height:8px; border-radius:50%; background:#7cf7d4; box-shadow:0 0 10px rgba(124,247,212,.35); flex:0 0 auto;
+  width:8px; height:8px; border-radius:50%; background:#d8b86a; box-shadow:0 0 10px rgba(216,184,106,.30); flex:0 0 auto;
 }
 .line-cards{
   display:grid !important;
@@ -4050,8 +4050,8 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .admin-head-left h2{ margin:2px 0 0 !important; font-size:30px !important; line-height:1.1 !important; letter-spacing:-.02em !important; color:#f5f1e8 !important; }
 .admin-subline{ margin-top:6px; font-size:12px; color:#bcb6d0; }
 .admin-head-right{ display:flex; align-items:center; gap:10px; margin-left:auto; }
-.admin-head-pill{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid rgba(124,247,212,.18); background:rgba(124,247,212,.06); color:#d8f8ee; font-size:11px; font-weight:700; }
-.admin-head-pill-dot{ width:8px; height:8px; border-radius:50%; background:#7cf7d4; box-shadow:0 0 12px rgba(124,247,212,.35); }
+.admin-head-pill{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid rgba(216,184,106,.18); background:rgba(216,184,106,.06); color:#efe3bf; font-size:11px; font-weight:700; }
+.admin-head-pill-dot{ width:8px; height:8px; border-radius:50%; background:#d8b86a; box-shadow:0 0 12px rgba(216,184,106,.30); }
 #closeAdmin.icon-close{ width:44px; height:44px; border-radius:12px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.04); color:#f3f0f6; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
 
 #adminDrawer .admin-card{
