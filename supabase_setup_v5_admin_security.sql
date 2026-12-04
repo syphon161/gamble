@@ -53,7 +53,6 @@ with check (false);
 
 grant select on public.audit_log to authenticated;
 
-drop function if exists public.is_head_admin();
 create or replace function public.is_head_admin()
 returns boolean
 language sql
