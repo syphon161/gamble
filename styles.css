@@ -4469,3 +4469,27 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   width:30px !important;
   height:30px !important;
 }
+
+
+/* Center reel symbols */
+.symbol-cell{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:5px !important;
+  box-sizing:border-box !important;
+  overflow:hidden !important;
+}
+.symbol-cell svg,
+.symbol-cell .slot-symbol-art,
+.symbol-cell .special-symbol-fallback{
+  width:82% !important;
+  height:82% !important;
+  max-width:82% !important;
+  max-height:82% !important;
+  margin:0 auto !important;
+  display:block !important;
+  object-fit:contain !important;
+  overflow:visible !important;
+}
+.reel{ overflow:hidden !important; }
