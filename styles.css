@@ -5865,3 +5865,39 @@ body.animations-off .reel.spinning .reel-track {
     text-align:right !important;
   }
 }
+
+
+/* Message bubbles */
+.chat-msg{
+  max-width:70% !important;
+}
+.chat-msg-bubble, .chat-bubble{
+  max-width:100% !important;
+  padding:10px 12px !important;
+  border-radius:18px 18px 18px 6px !important;
+  background:var(--surface-2) !important;
+  border:1px solid var(--stroke) !important;
+  box-shadow:none !important;
+  color:var(--text) !important;
+}
+.chat-msg.mine .chat-msg-bubble, .chat-msg.mine .chat-bubble,
+.chat-msg.is-self .chat-msg-bubble, .chat-msg.is-self .chat-bubble{
+  background:rgba(232,194,106,.16) !important;
+  border-color:rgba(232,194,106,.25) !important;
+  border-radius:18px 18px 6px 18px !important;
+}
+.chat-msg.jonas .chat-bubble{
+  background:var(--surface-2) !important;
+  border-color:rgba(255,255,255,.10) !important;
+}
+.chat-msg-body, .chat-text, .chat-bubble .chat-text, .chat-msg .chat-text{
+  font-size:15px !important;
+  line-height:1.45 !important;
+  color:var(--text) !important;
+}
+.chat-msg-name, .chat-name{
+  color:var(--text) !important;
+}
+.chat-msg-time, .chat-time{
+  color:var(--text-2) !important;
+}
