@@ -961,19 +961,46 @@ function symbolSvg(key) {
 
   if (key === 'bell') return base(`
     <g>
-      <ellipse cx="64" cy="20" rx="8.5" ry="7" fill="url(#${uid}-cap)"/>
-      <path d="M64 26c-24 2-35 21-39 50l-10 18h98l-10-18c-4-29-15-48-39-50Z" fill="url(#${uid}-b)"/>
-      <path d="M64 26c-24 2-35 21-39 50l-10 18h98l-10-18c-4-29-15-48-39-50Z" fill="url(#${uid}-gloss)" opacity=".25"/>
-      <path d="M64 26c-24 2-35 21-39 50l-10 18h98l-10-18c-4-29-15-48-39-50Z" fill="none" stroke="#fff2b8" stroke-opacity=".45" stroke-width="1.5"/>
-      <path d="M30 94h68" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
-      <ellipse cx="64" cy="102" rx="11.5" ry="8.5" fill="url(#${uid}-clapper)"/>
-      <ellipse cx="47" cy="50" rx="11" ry="19" fill="rgba(255,255,255,.38)" transform="rotate(-10 47 50)"/>
-      <path d="M41 88c11 4 35 4 46 0" fill="none" stroke="rgba(120,70,0,.2)" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M24 78c2-18 8-34 22-42" fill="none" stroke="rgba(255,245,200,.18)" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- top knob / hanger -->
+      <path d="M64 16c-5 0-8 3-8 7 0 2 1 4 3 5v4h10v-4c2-1 3-3 3-5 0-4-3-7-8-7Z" fill="url(#${uid}-cap)"/>
+      <rect x="57" y="29" width="14" height="6" rx="2.5" fill="url(#${uid}-cap2)"/>
+
+      <!-- bell body -->
+      <path d="M64 34c-24 2-36 21-40 50l-10 18h100l-10-18c-4-29-16-48-40-50Z" fill="url(#${uid}-b)"/>
+      <path d="M64 34c-24 2-36 21-40 50l-10 18h100l-10-18c-4-29-16-48-40-50Z" fill="url(#${uid}-gloss)" opacity=".28"/>
+      <path d="M64 34c-24 2-36 21-40 50l-10 18h100l-10-18c-4-29-16-48-40-50Z" fill="none" stroke="#fff4c2" stroke-opacity=".55" stroke-width="1.6"/>
+
+      <!-- inner rim / depth -->
+      <path d="M28 96h72" stroke="rgba(70,40,0,.18)" stroke-width="3.2"/>
+      <path d="M34 90h60" stroke="rgba(255,235,170,.18)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M27 82c2-20 9-35 23-43" fill="none" stroke="rgba(255,250,220,.18)" stroke-width="2.8" stroke-linecap="round"/>
+
+      <!-- highlights / shadows -->
+      <ellipse cx="47" cy="54" rx="11.5" ry="20" fill="rgba(255,255,255,.42)" transform="rotate(-10 47 54)"/>
+      <ellipse cx="78" cy="72" rx="7" ry="14" fill="rgba(120,70,0,.10)" transform="rotate(-8 78 72)"/>
+      <path d="M41 89c11 4 35 4 46 0" fill="none" stroke="rgba(120,70,0,.22)" stroke-width="3.4" stroke-linecap="round"/>
+
+      <!-- clapper -->
+      <path d="M56 98h16" stroke="rgba(90,55,0,.25)" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="64" cy="104" rx="12" ry="8.5" fill="url(#${uid}-clapper)"/>
+      <ellipse cx="60" cy="101" rx="4.5" ry="2.8" fill="rgba(255,255,255,.35)"/>
     </g>`,
-    `<linearGradient id="${uid}-b" x1="28" y1="20" x2="96" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fffbe0"/><stop offset="25%" stop-color="#ffe77a"/><stop offset="58%" stop-color="#f1bb3a"/><stop offset="100%" stop-color="#a96a10"/></linearGradient>
-     <radialGradient id="${uid}-clapper" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff0a8"/><stop offset="100%" stop-color="#b06f0f"/></radialGradient>
-     <linearGradient id="${uid}-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe88f"/><stop offset="100%" stop-color="#c98a1e"/></linearGradient>`);
+    `<linearGradient id="${uid}-b" x1="26" y1="24" x2="100" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffbe3"/>
+      <stop offset="20%" stop-color="#ffe985"/>
+      <stop offset="48%" stop-color="#f2c044"/>
+      <stop offset="75%" stop-color="#d8921f"/>
+      <stop offset="100%" stop-color="#9d5d0c"/>
+     </linearGradient>
+     <linearGradient id="${uid}-cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff1a8"/><stop offset="100%" stop-color="#c98a1e"/>
+     </linearGradient>
+     <linearGradient id="${uid}-cap2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe57a"/><stop offset="100%" stop-color="#b87418"/>
+     </linearGradient>
+     <radialGradient id="${uid}-clapper" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#fff3b8"/><stop offset="100%" stop-color="#a96810"/>
+     </radialGradient>`);
 
   if (key === 'bar') return base(`
     <g>
