@@ -4323,3 +4323,19 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   border:1px solid rgba(216,184,106,.22);
 }
 .podium-name{ justify-content:center; }
+
+
+/* Leaderboard header overlap fix */
+.leaderboard-modal .lb-head{
+  padding-right:56px !important;
+  align-items:flex-start !important;
+  gap:12px !important;
+}
+.leaderboard-modal .lb-live{
+  margin-left:auto !important;
+  flex:0 0 auto !important;
+  white-space:nowrap;
+}
+@media (max-width: 760px){
+  .leaderboard-modal .lb-head{ padding-right:48px !important; }
+}
