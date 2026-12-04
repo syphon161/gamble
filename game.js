@@ -224,6 +224,12 @@ const DEFAULT_STATE = () => ({
   musicEnabled: true,
   sfxVolume: 0.8,
   musicVolume: 0.35,
+  animationsEnabled: true,
+  particlesEnabled: true,
+  reducedMotion: false,
+  theme: 'premium-dark',
+  compactUi: false,
+  showXpRail: true,
   turbo: false,
   auto: false,
   spinning: false,
@@ -470,6 +476,12 @@ function save() {
       musicEnabled: state.musicEnabled,
       sfxVolume: state.sfxVolume,
       musicVolume: state.musicVolume,
+      animationsEnabled: state.animationsEnabled !== false,
+      particlesEnabled: state.particlesEnabled !== false,
+      reducedMotion: !!state.reducedMotion,
+      theme: state.theme || 'premium-dark',
+      compactUi: !!state.compactUi,
+      showXpRail: state.showXpRail !== false,
       turbo: state.turbo,
       jonasEnabled: state.jonasEnabled,
       jonasIntroSeen: state.jonasIntroSeen,
@@ -518,6 +530,12 @@ function initSave() {
         state.musicEnabled = d.musicEnabled !== false;
         if (Number.isFinite(Number(d.sfxVolume))) state.sfxVolume = Math.max(0, Math.min(1, Number(d.sfxVolume)));
         if (Number.isFinite(Number(d.musicVolume))) state.musicVolume = Math.max(0, Math.min(1, Number(d.musicVolume)));
+        if (typeof d.animationsEnabled === 'boolean') state.animationsEnabled = d.animationsEnabled;
+        if (typeof d.particlesEnabled === 'boolean') state.particlesEnabled = d.particlesEnabled;
+        if (typeof d.reducedMotion === 'boolean') state.reducedMotion = d.reducedMotion;
+        if (typeof d.theme === 'string') state.theme = d.theme;
+        if (typeof d.compactUi === 'boolean') state.compactUi = d.compactUi;
+        if (typeof d.showXpRail === 'boolean') state.showXpRail = d.showXpRail;
         state.turbo = !!d.turbo;
         state.jonasEnabled = !!d.jonasEnabled;
         state.jonasChatEnabled = d.jonasChatEnabled !== false;
@@ -4130,6 +4148,57 @@ async function doLogout(){
 }
 
 
+function applySettings(){
+  const root = document.documentElement;
+  const body = document.body;
+  body.classList.toggle('animations-off', state.animationsEnabled === false);
+  body.classList.toggle('reduced-motion', !!state.reducedMotion);
+  body.classList.toggle('compact-ui', !!state.compactUi);
+  body.classList.toggle('particles-off', state.particlesEnabled === false);
+
+  body.classList.remove('theme-premium-dark','theme-violet-neon','theme-classic-gold');
+  const theme = (state.theme || 'premium-dark');
+  body.classList.add(`theme-${theme}`);
+
+  const xp = document.getElementById('xpRail');
+  if (xp) xp.style.display = (state.showXpRail === false) ? 'none' : '';
+
+  // Musik sofort anwenden
+  const music = $('musicAudio');
+  if (music) {
+    music.volume = clamp(Number(state.musicVolume ?? 0.35), 0, 1);
+    if(!state.musicEnabled) music.pause();
+  }
+
+  // Partikel sofort anwenden
+  if (_bgFx && typeof _bgFx.setEnabled === 'function') {
+    _bgFx.setEnabled(state.particlesEnabled !== false && !state.reducedMotion && state.animationsEnabled !== false);
+  } else if (state.particlesEnabled === false || state.reducedMotion || state.animationsEnabled === false) {
+    const c = document.getElementById('bgParticles'); if(c) c.style.display='none';
+  }
+
+  // Theme colors via CSS variables
+  if(theme === 'violet-neon'){
+    root.style.setProperty('--gold', '#b48cff');
+    root.style.setProperty('--gold-bright', '#d7c2ff');
+    root.style.setProperty('--violet', '#9d7bff');
+    root.style.setProperty('--neon', '#7cf7d4');
+  } else if(theme === 'classic-gold'){
+    root.style.setProperty('--gold', '#d6b15e');
+    root.style.setProperty('--gold-bright', '#f3d98d');
+    root.style.setProperty('--violet', '#7a6a4a');
+    root.style.setProperty('--neon', '#f0d39a');
+  } else {
+    root.style.removeProperty('--gold');
+    root.style.removeProperty('--gold-bright');
+    root.style.removeProperty('--violet');
+    root.style.removeProperty('--neon');
+  }
+
+  save();
+  renderUI();
+}
+
 function showSettings(){
   setActiveNav('settings');
   audio('click', .25);
@@ -4140,48 +4209,68 @@ function showSettings(){
   const musicVol = Math.round(clamp(Number(state.musicVolume ?? 0.35),0,1)*100);
   openModal(`<div class="eyebrow">EINSTELLUNGEN</div>
     <h2>Einstellungen</h2>
-    <div class="settings-list">
-      <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="settings-pill ${sfxOn?'on':''}" id="settingsSfxState">${sfxOn?'AN':'AUS'}</span></button>
-      <div class="settings-row settings-row-static">
-        <span><b>SFX Lautstärke</b><small>Regelt Spin-, Gewinn-, Button- und Jackpot-Sounds</small></span>
-        <div class="settings-volume">
-          <input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}">
-          <span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span>
+    <div class="settings-layout">
+      <div class="settings-card">
+        <div class="settings-card-title">AUDIO</div>
+        <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="settings-pill ${sfxOn?'on':''}" id="settingsSfxState">${sfxOn?'AN':'AUS'}</span></button>
+        <div class="settings-row settings-row-static">
+          <span><b>SFX Lautstärke</b><small>Spin, Gewinne, Buttons, Jackpot</small></span>
+          <div class="settings-volume"><input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}"><span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span></div>
+        </div>
+        <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="settings-pill ${musicOn?'on':''}" id="settingsMusicState">${musicOn?'AN':'AUS'}</span></button>
+        <div class="settings-row settings-row-static">
+          <span><b>Musik Lautstärke</b><small>Lautstärke der Hintergrundmusik</small></span>
+          <div class="settings-volume"><input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}"><span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span></div>
         </div>
       </div>
-      <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="settings-pill ${musicOn?'on':''}" id="settingsMusicState">${musicOn?'AN':'AUS'}</span></button>
-      <div class="settings-row settings-row-static">
-        <span><b>Musik Lautstärke</b><small>Regelt die Hintergrundmusik</small></span>
-        <div class="settings-volume">
-          <input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}">
-          <span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span>
+
+      <div class="settings-card">
+        <div class="settings-card-title">VISUELL</div>
+        <button class="settings-row" id="settingsAnimations"><span><b>Animationen</b><small>UI- und Gewinnanimationen</small></span><span class="settings-pill ${state.animationsEnabled!==false?'on':''}" id="settingsAnimationsState">${state.animationsEnabled!==false?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsParticles"><span><b>Partikeleffekte</b><small>Hintergrund-Partikel</small></span><span class="settings-pill ${state.particlesEnabled!==false?'on':''}" id="settingsParticlesState">${state.particlesEnabled!==false?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsReducedMotion"><span><b>Reduzierte Bewegung</b><small>Weniger Bewegung/Animation</small></span><span class="settings-pill ${state.reducedMotion?'on':''}" id="settingsReducedMotionState">${state.reducedMotion?'AN':'AUS'}</span></button>
+        <div class="settings-row settings-row-static">
+          <span><b>Theme</b><small>Visueller Stil</small></span>
+          <select id="settingsTheme" class="settings-select">
+            <option value="premium-dark" ${(state.theme||'premium-dark')==='premium-dark'?'selected':''}>Premium Dark</option>
+            <option value="violet-neon" ${state.theme==='violet-neon'?'selected':''}>Violet Neon</option>
+            <option value="classic-gold" ${state.theme==='classic-gold'?'selected':''}>Classic Gold</option>
+          </select>
         </div>
       </div>
-      <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="settings-pill ${jonasOn?'on':''}" id="settingsJonasState">${jonasOn?'AN':'AUS'}</span></button>
+
+      <div class="settings-card">
+        <div class="settings-card-title">INTERFACE</div>
+        <button class="settings-row" id="settingsCompactUi"><span><b>Kompaktes UI</b><small>Etwas dichtere Darstellung</small></span><span class="settings-pill ${state.compactUi?'on':''}" id="settingsCompactUiState">${state.compactUi?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsXpRail"><span><b>XP-Leiste anzeigen</b><small>Level/XP Leiste im Spiel</small></span><span class="settings-pill ${state.showXpRail!==false?'on':''}" id="settingsXpRailState">${state.showXpRail!==false?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="settings-pill ${jonasOn?'on':''}" id="settingsJonasState">${jonasOn?'AN':'AUS'}</span></button>
+      </div>
     </div>
+
     <div class="modal-actions" style="justify-content:space-between">
       <button class="ghost-btn" id="settingsLogout">ABMELDEN</button>
       <button class="primary-btn" id="settingsClose">ZURÜCK</button>
     </div>`, 'settings-modal');
+
   $('settingsClose').onclick = closeModal;
   $('settingsLogout').onclick = () => { closeModal(); confirmLogout(); };
   $('settingsSfx').onclick = () => { setSound(state.muted); showSettings(); };
   $('settingsMusic').onclick = () => { setMusicEnabled(!state.musicEnabled); showSettings(); };
   $('settingsJonas').onclick = () => { toggleJonasMessages(); showSettings(); };
+
   const sfxRange = $('sfxVolumeRange');
   const musicRange = $('musicVolumeRange');
-  if(sfxRange) sfxRange.addEventListener('input', (e)=>{
-    state.sfxVolume = clamp(Number(e.target.value)/100,0,1);
-    const v = $('sfxVolumeValue'); if(v) v.textContent = `${Math.round(state.sfxVolume*100)}%`;
-    save();
-  });
+  if(sfxRange) sfxRange.addEventListener('input', (e)=>{ state.sfxVolume = clamp(Number(e.target.value)/100,0,1); const v=$('sfxVolumeValue'); if(v) v.textContent=`${Math.round(state.sfxVolume*100)}%`; applySettings(); });
   if(sfxRange) sfxRange.addEventListener('change', ()=>{ unlockAudio(); audio('click', .35); });
-  if(musicRange) musicRange.addEventListener('input', (e)=>{
-    state.musicVolume = clamp(Number(e.target.value)/100,0,1);
-    const v = $('musicVolumeValue'); if(v) v.textContent = `${Math.round(state.musicVolume*100)}%`;
-    const music = $('musicAudio'); if(music) music.volume = state.musicVolume;
-    save();
-  });
+  if(musicRange) musicRange.addEventListener('input', (e)=>{ state.musicVolume = clamp(Number(e.target.value)/100,0,1); const v=$('musicVolumeValue'); if(v) v.textContent=`${Math.round(state.musicVolume*100)}%`; applySettings(); });
+
+  $('settingsAnimations').onclick = ()=>{ state.animationsEnabled = !(state.animationsEnabled !== false); applySettings(); showSettings(); };
+  $('settingsParticles').onclick = ()=>{ state.particlesEnabled = !(state.particlesEnabled !== false); applySettings(); showSettings(); };
+  $('settingsReducedMotion').onclick = ()=>{ state.reducedMotion = !state.reducedMotion; applySettings(); showSettings(); };
+  $('settingsCompactUi').onclick = ()=>{ state.compactUi = !state.compactUi; applySettings(); showSettings(); };
+  $('settingsXpRail').onclick = ()=>{ state.showXpRail = !(state.showXpRail !== false); applySettings(); showSettings(); };
+  const themeSel = $('settingsTheme');
+  if(themeSel) themeSel.addEventListener('change', (e)=>{ state.theme = e.target.value || 'premium-dark'; applySettings(); showSettings(); });
 }
 
 function setupEvents(){
@@ -4235,11 +4324,11 @@ async function cloudBoot(){
   startChatBackgroundPolling();
 }
 
+let _bgFx = null;
 function initBackgroundFx(){
   const canvas = document.getElementById('bgParticles');
   if (!canvas) return;
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
@@ -4260,20 +4349,10 @@ function initBackgroundFx(){
   function rand(min,max){ return Math.random()*(max-min)+min; }
   function makeParticle(){
     const c = colors[Math.floor(Math.random()*colors.length)];
-    return {
-      x: rand(0,w), y: rand(0,h),
-      r: rand(0.8, 2.4),
-      vx: rand(-0.08, 0.08),
-      vy: rand(-0.12, -0.02),
-      a: rand(0.10, 0.35),
-      tw: rand(0.4, 1.2),
-      ph: rand(0, Math.PI*2),
-      c
-    };
+    return { x: rand(0,w), y: rand(0,h), r: rand(0.8, 2.4), vx: rand(-0.08, 0.08), vy: rand(-0.12, -0.02), a: rand(0.10, 0.35), tw: rand(0.4, 1.2), ph: rand(0, Math.PI*2), c };
   }
-  function resetParticles(){
-    particles = Array.from({length: MAX}, makeParticle);
-  }
+  function resetParticles(){ particles = Array.from({length: MAX}, makeParticle); }
+  function clear(){ ctx.clearRect(0,0,w,h); }
   function draw(ts){
     if (!running) return;
     if (document.hidden) { raf = requestAnimationFrame(draw); last = ts; return; }
@@ -4306,21 +4385,27 @@ function initBackgroundFx(){
     running = false;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
+    clear();
   }
 
-  resize();
-  resetParticles();
-  start();
+  resize(); resetParticles();
+  _bgFx = {
+    start, stop, resize, resetParticles,
+    setEnabled(enabled){
+      const on = !!enabled && !reduce && !state.reducedMotion && state.animationsEnabled !== false && state.particlesEnabled !== false;
+      canvas.style.display = on ? '' : 'none';
+      if(on) start(); else stop();
+    }
+  };
   window.addEventListener('resize', () => { resize(); resetParticles(); }, {passive:true});
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { /* loop will idle */ }
-    else { last = 0; }
-  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; } });
+  _bgFx.setEnabled(state.particlesEnabled !== false);
 }
 
 function boot(){
   renderPaytable();renderLineCards();initSave();renderGrid();renderUI();setupEvents();
   initBackgroundFx();
+  applySettings();
   if(!state.player){showLogin();}else{if(state.player.toLowerCase()==='jonas'&&!state.jonasIntroSeen)showJonasIntro();}
   // Safety: every page load always starts with manual spins only.
   state.auto=false;
@@ -4334,7 +4419,7 @@ function boot(){
     save();
   }
   // Cloud-Account im Hintergrund (kein Pflicht-Login)
-  cloudBoot().then(()=>{ loadJackpots(); loadGlobalJonasSettings(); }).catch((e)=>console.warn('Cloud boot failed', e));
+  cloudBoot().then(()=>{ loadJackpots(); loadGlobalJonasSettings(); applySettings(); }).catch((e)=>console.warn('Cloud boot failed', e));
   loadJackpots();
   setInterval(loadJackpots, 30000);
   setInterval(loadGlobalJonasSettings, 60000);
