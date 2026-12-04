@@ -4116,3 +4116,55 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 @media (max-width: 1200px){ .admin-quick-actions{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; } }
 @media (max-width: 980px){ #adminDrawer .admin-grid{ grid-template-columns:1fr !important; } .admin-stats{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .admin-quick-actions{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .admin-button-grid{ grid-template-columns:1fr !important; } }
 @media (max-width: 560px){ .admin-head{ flex-direction:column; } .admin-head-right{ width:100%; justify-content:space-between; } .admin-quick-actions{ grid-template-columns:1fr !important; } .admin-stats{ grid-template-columns:1fr 1fr !important; } .admin-account-row, .admin-audit-row{ grid-template-columns:1fr !important; } .admin-account-actions{ justify-content:flex-start; } }
+
+
+/* Turbo/Auto toggle fix (canonical) */
+#turboBtn.ui-switch-btn, #autoBtn.ui-switch-btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  min-height:48px !important;
+}
+#turboBtn .toggle-switch, #autoBtn .toggle-switch{
+  width:46px !important;
+  min-width:46px !important;
+  height:26px !important;
+  border-radius:999px !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  background:rgba(255,255,255,.10) !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  padding:2px !important;
+  box-sizing:border-box !important;
+  flex:0 0 auto !important;
+  margin-left:auto !important;
+  transition:background .2s ease, border-color .2s ease, box-shadow .2s ease !important;
+}
+#turboBtn .toggle-dot, #autoBtn .toggle-dot{
+  width:20px !important;
+  height:20px !important;
+  min-width:20px !important;
+  flex:0 0 20px !important;
+  border-radius:50% !important;
+  background:#d8d5cf !important;
+  box-shadow:0 2px 5px rgba(0,0,0,.35) !important;
+  margin:0 !important;
+  transform:translateX(0) !important;
+  transition:transform .2s ease, background .2s ease !important;
+}
+#turboBtn.active .toggle-switch, #autoBtn.active .toggle-switch,
+#turboBtn[aria-pressed="true"] .toggle-switch, #autoBtn[aria-pressed="true"] .toggle-switch{
+  background:linear-gradient(135deg, #d8b45a, #b8892f) !important;
+  border-color:rgba(240,214,140,.55) !important;
+  box-shadow:0 0 0 3px rgba(216,184,106,.10) !important;
+}
+#turboBtn.active .toggle-dot, #autoBtn.active .toggle-dot,
+#turboBtn[aria-pressed="true"] .toggle-dot, #autoBtn[aria-pressed="true"] .toggle-dot{
+  transform:translateX(20px) !important;
+  background:#fff8e7 !important;
+}
+#turboBtn:not(.active):not([aria-pressed="true"]) .toggle-dot,
+#autoBtn:not(.active):not([aria-pressed="true"]) .toggle-dot{
+  transform:translateX(0) !important;
+  background:#cfcac2 !important;
+}
