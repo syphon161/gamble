@@ -4252,3 +4252,31 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .admin-account-avatar{ width:34px !important; height:34px !important; min-width:34px !important; min-height:34px !important; border-radius:50% !important; }
 .profile-avatar-img, .jonas-profile-avatar, .jonas-chat-avatar{ width:72px !important; height:72px !important; min-width:72px !important; min-height:72px !important; border-radius:50% !important; }
 .jonas-notice img{ width:42px !important; height:42px !important; min-width:42px !important; min-height:42px !important; border-radius:50% !important; }
+
+
+/* Admin account card layout fix */
+.admin-account-row{
+  display:grid !important;
+  grid-template-columns:40px minmax(0,1fr) auto !important;
+  gap:12px !important;
+  align-items:center !important;
+}
+.admin-account-main{ min-width:0; display:flex; flex-direction:column; gap:4px; }
+.admin-account-name{ font-size:13px; font-weight:700; color:#f2eef7; min-width:0; }
+.admin-account-meta{ font-size:11px; color:#b8b2c4; line-height:1.35; }
+.admin-account-id{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.admin-account-stats{ display:flex; gap:10px; flex-wrap:wrap; }
+.admin-account-actions{ display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:0 0 auto; }
+.admin-account-del{
+  min-height:34px !important;
+  padding:0 12px !important;
+  border-radius:10px !important;
+  border:1px solid rgba(255,120,120,.28) !important;
+  background:rgba(255,120,120,.06) !important;
+  color:#ffd6d2 !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.admin-account-del:hover{ background:rgba(255,120,120,.12) !important; border-color:rgba(255,120,120,.40) !important; }

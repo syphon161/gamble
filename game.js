@@ -2144,10 +2144,17 @@ async function loadAdminAccounts(){
       const av = r.avatar_url ? `<img class="admin-account-avatar" src="${escapeHtml(r.avatar_url)}" alt="">` : `<div class="admin-account-avatar">${escapeHtml((r.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
       return `<div class="admin-account-row" data-admin-profile="${escapeHtml(r.id)}" data-admin-name="${name}" data-admin-balance="${Math.max(0, Math.round(Number(r.balance)||0))}" data-admin-spins="${Math.max(0, Math.round(Number(r.spins)||0))}" data-admin-avatar="${escapeHtml(r.avatar_url||'')}" style="cursor:pointer">
         ${av}
-        <div style="min-width:0"><div class="admin-account-name">${name}${isMe?' <span class="admin-badge">ADMIN</span>':''}</div><div class="admin-account-meta" style="user-select:all">UUID: ${escapeHtml(String(r.id))}</div></div>
-        <div class="admin-account-meta">${fmt(Math.max(0, Math.round(Number(r.balance)||0)))} Coins</div>
-        <div class="admin-account-meta">${Math.max(0, Math.round(Number(r.spins)||0))} Spins</div>
-        ${isMe ? '<div class="admin-account-meta">Du</div>' : `<button class="admin-account-del" data-del-account="${escapeHtml(r.id)}" data-del-name="${name}">LÖSCHEN</button>`}
+        <div class="admin-account-main">
+          <div class="admin-account-name">${name}${isMe?' <span class="admin-badge">ADMIN</span>':''}</div>
+          <div class="admin-account-meta admin-account-id" style="user-select:all">UUID: ${escapeHtml(String(r.id))}</div>
+          <div class="admin-account-stats">
+            <span class="admin-account-meta">${fmt(Math.max(0, Math.round(Number(r.balance)||0)))} Coins</span>
+            <span class="admin-account-meta">${Math.max(0, Math.round(Number(r.spins)||0))} Spins</span>
+          </div>
+        </div>
+        <div class="admin-account-actions">
+          ${isMe ? '<span class="admin-account-meta">Du</span>' : `<button class="admin-account-del" data-del-account="${escapeHtml(r.id)}" data-del-name="${name}">Löschen</button>`}
+        </div>
       </div>`;
     }).join('');
     list.querySelectorAll('[data-admin-profile]').forEach(row => {
