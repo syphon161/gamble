@@ -1,4 +1,4 @@
-﻿/* GambleSpaÃŸ Â· Black Label
+﻿/* GambleSpaß · Black Label
    Original web UI guided by Apple HIG principles: clear hierarchy,
    restrained materials, consistent type and recognizable controls. */
 :root {
@@ -206,7 +206,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .line-legend { margin-top: 10px; padding-top: 9px; display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 9px; }
 .legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 
-/* Play controls â€” grouped as a separate functional layer */
+/* Play controls — grouped as a separate functional layer */
 .control-deck {
   min-width: 0; min-height: 0; margin: 0; padding: 10px 15px;
   display: grid; grid-template-columns: 1fr 1fr 1fr minmax(142px,1.25fr) 82px;
@@ -584,7 +584,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .line-card { border-radius: 7px; }
 
 
-/* v15 â€” polished controls, dark reel field, no redundant hero copy */
+/* v15 — polished controls, dark reel field, no redundant hero copy */
 .top-meta { display: none !important; }
 .brand-lockup { gap: 0; }
 .brand-name {
@@ -766,7 +766,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 }
 
 
-/* v16 â€” artist-made slot art and a photographic Jonas set-piece */
+/* v16 — artist-made slot art and a photographic Jonas set-piece */
 .slot-symbol-art {
   position: relative; display: block; width: min(94%, 126px); height: min(94%, 126px);
   aspect-ratio: 1 / 1; min-width: 0; overflow: hidden; flex: 0 0 auto;
@@ -916,7 +916,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
 
 /* ==========================================================================
-   REFINED UI â€” clean dark glass, performance-conscious
+   REFINED UI — clean dark glass, performance-conscious
    ========================================================================== */
 
 :root {

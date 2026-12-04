@@ -1,6 +1,6 @@
 ﻿'use strict';
 
-/* GambleSpaÃŸ Web Edition
+/* GambleSpaß Web Edition
    Browser-native UI: crisp CSS/SVG rendering, no Pygame/SDL dependency.
    Audio samples are original synthesized WAV files bundled in assets/audio.
 */
@@ -27,20 +27,20 @@ const FS_AWARD = {3:10,4:15,5:25};
 const JONAS_MESSAGES = [
   'Jonas: bro ich bin finanziell gekocht ðŸ’€ðŸ˜­',
   'Jonas: nahhh das war mein letzter coin... rip konto ðŸª¦',
-  'Jonas: ich schwÃ¶r die walzen haben persÃ¶nlich beef mit mir ðŸ’€',
+  'Jonas: ich schwör die walzen haben persönlich beef mit mir ðŸ’€',
   'Jonas: all-in gegangen. gehirn war aus. jetzt bin ich broke ðŸ˜­ðŸ˜­',
-  'Jonas: chat ist das game over fÃ¼r mich?? ðŸ’€',
-  'Jonas: bro warum hab ich nochmal gedrÃ¼ckt... WARUM ðŸ˜­',
+  'Jonas: chat ist das game over für mich?? ðŸ’€',
+  'Jonas: bro warum hab ich nochmal gedrückt... WARUM ðŸ˜­',
   'Jonas: mein kontostand sieht aus wie meine motivation: weg ðŸ’€',
-  'Jonas: "nur noch ein spin" hat mich wieder zerstÃ¶rt ðŸ¥€ðŸ˜­',
+  'Jonas: "nur noch ein spin" hat mich wieder zerstört ðŸ¥€ðŸ˜­',
   'Jonas: ich bin nicht broke, ich bin pre-rich... glaub ich... ðŸ’€',
   'Jonas: die walzen haben mich gerade geframet, kein joke ðŸ˜­',
   'Jonas: real talk ich sollte schlafen gehen aber ich bin im delulu modus ðŸ’€',
-  'Jonas: hab grad mein imaginÃ¤res haus verloren ðŸšï¸ðŸ˜­',
-  'Jonas: bruder ich hÃ¶r die coins weinen ðŸ’€ðŸ˜­',
+  'Jonas: hab grad mein imaginäres haus verloren ðŸšï¸ðŸ˜­',
+  'Jonas: bruder ich hör die coins weinen ðŸ’€ðŸ˜­',
   'Jonas: das war kein spin, das war ein hate crime gegen mein konto ðŸ’€',
   'Jonas: ok kurz pause... *macht noch einen spin* ...ok ich bin weg ðŸ˜­',
-  'Jonas: mein glÃ¼ck ist offiziell im minusbereich ðŸª¦',
+  'Jonas: mein glück ist offiziell im minusbereich ðŸª¦',
   'Jonas: ich wollte flexen, jetzt bin ich nur noch broke ðŸ’€ðŸ˜­',
   'Jonas: die krone hat mich angesehen und gesagt "nein." ðŸ¥€',
   'Jonas: bro mein bankroll hat gerade den geist aufgegeben ðŸ’€',
@@ -49,22 +49,22 @@ const JONAS_MESSAGES = [
   'Jonas: konto leer, vibe leer, alles leer ðŸª¦',
   'Jonas: ich bin legit am heulen vor diesen walzen rn ðŸ˜­ðŸ˜­',
   'Jonas: "vertrau mir bro" - mein letztes gehirnzelle ðŸ’€',
-  'Jonas: wer braucht schon geld, ich hab ja... Ã¤hm... ja nix ðŸ’€',
+  'Jonas: wer braucht schon geld, ich hab ja... ähm... ja nix ðŸ’€',
   'Jonas: diese walzen sind toxisch, ich brauch distance ðŸ¥€ðŸ˜­',
   'Jonas: schon wieder rot. ich seh nur noch rot. ðŸ’€',
-  'Jonas: gg an mein konto, war ne schÃ¶ne zeit ðŸª¦ðŸ˜­',
+  'Jonas: gg an mein konto, war ne schöne zeit ðŸª¦ðŸ˜­',
   'Jonas: ich hab grad "NEIN DIGGA" durchs ganze zimmer geschrien ðŸ’€',
   'Jonas: mein verlust-streak ist grad mein personality trait ðŸ’€ðŸ˜­',
   'Jonas: spin gemacht, seele verloren, normaler dienstag ðŸ¥€',
   'Jonas: ich bin so cooked, man kann mich servieren ðŸ’€ðŸ˜­',
-  'Jonas: hÃ¶r auf mich anzulÃ¤cheln scatter, du kommst eh nie ðŸ˜­',
+  'Jonas: hör auf mich anzulächeln scatter, du kommst eh nie ðŸ˜­',
   'Jonas: bro ich hab minus aura rn ðŸ’€',
-  'Jonas: mein geld: *existiert*  walzen: "lass mal fix Ã¤ndern" ðŸª¦',
+  'Jonas: mein geld: *existiert*  walzen: "lass mal fix ändern" ðŸª¦',
   'Jonas: ich brauche emotional support nach diesem spin ðŸ˜­ðŸ’€',
   'Jonas: legit dachte ich bin der main character... bin npc ðŸ’€',
   'Jonas: ok letzte chance... ne warte... ok jetzt wirklich letzte... ðŸ˜­',
-  'Jonas: ich kann nicht mehr, meine coins kÃ¶nnen nicht mehr, niemand kann mehr ðŸª¦',
-  'Jonas: dieser spin war persÃ¶nlich. ich nehm das persÃ¶nlich. ðŸ’€ðŸ˜­',
+  'Jonas: ich kann nicht mehr, meine coins können nicht mehr, niemand kann mehr ðŸª¦',
+  'Jonas: dieser spin war persönlich. ich nehm das persönlich. ðŸ’€ðŸ˜­',
   'Jonas: meine coins sind gerade speedrun any% verschwunden 💀',
   'Jonas: bruder ich spinne und mein konto so: "ich geh dann mal" 🚪',
   'Jonas: ich hab gehofft und gehofft... casino hat "lol" gesagt 😭',
@@ -144,13 +144,13 @@ const ASSETS = {
 const COMMUNISM_TIKTOK_URL = 'https://www.tiktok.com/@anarchocom/video/7676791693307366689';
 const COMMUNISM_TIKTOK_PLAYER = 'https://www.tiktok.com/player/v1/7676791693307366689?autoplay=1&loop=0&controls=1&music_info=0&description=0';
 
-// Real, non-AI slot-symbol artwork by Ville SeppÃ¤nen (CC BY 4.0).
-// The preview is a 4Ã—4 sprite sheet; download it locally with DOWNLOAD_VISUAL_ASSETS.ps1.
+// Real, non-AI slot-symbol artwork by Ville Seppänen (CC BY 4.0).
+// The preview is a 4×4 sprite sheet; download it locally with DOWNLOAD_VISUAL_ASSETS.ps1.
 const SLOT_SPRITE = {
   local: 'assets/symbols/slots_symbols_sheet.png',
   remote: 'https://img.itch.zone/aW1nLzI1NDUwMDAyLnBuZw%3D%3D/original/CgpwoV.png'
 };
-// [column, row] in the 512Ã—512 preview, each tile 128Ã—128.
+// [column, row] in the 512×512 preview, each tile 128×128.
 const SLOT_SPRITES = {
   diamond: [0,0], grape:[3,0], melon:[1,1], seven:[3,1],
   bell:[0,2], clover:[1,2], cherry:[2,2], lemon:[2,3], bar:[0,3],
@@ -229,7 +229,7 @@ const DEFAULT_STATE = () => ({
   jonasNoticeTimer: 0,
   jonasIntroSeen: false,
   jonasChatHistory: [],
-  lastResult: 'Willkommen bei GambleSpaÃŸ. Viel GlÃ¼ck!',
+  lastResult: 'Willkommen bei GambleSpaß. Viel Glück!',
   forceJackpot: false,
   musicStarted: false,
   audioUnlocked: false,
@@ -813,7 +813,7 @@ function symbolSvg(key) {
 function renderPaytable() {
   const rows=['cherry','lemon','grape','melon','clover','bell','bar','seven','diamond','crown','wild'];
   $('paytableRows').innerHTML=rows.map(k=>{
-    const p=PAY[k]||{};return `<div class="pay-row"><div class="pay-symbol">${symbolSvg(k)}<span>${SYMBOL_NAMES[k]}</span></div><div class="pay-val">${p[3]||'â€“'}</div><div class="pay-val">${p[4]||'â€“'}</div><div class="pay-val best">${p[5]||'â€“'}</div></div>`;
+    const p=PAY[k]||{};return `<div class="pay-row"><div class="pay-symbol">${symbolSvg(k)}<span>${SYMBOL_NAMES[k]}</span></div><div class="pay-val">${p[3]||'–'}</div><div class="pay-val">${p[4]||'–'}</div><div class="pay-val best">${p[5]||'–'}</div></div>`;
   }).join('');
 }
 function renderLineCards() {
@@ -985,7 +985,7 @@ function renderLineHighlights(wins) {
 }
 function renderUI() {
   $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);$('winValue').textContent=fmt(state.lastWin);
-  $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE Â· Ã—${state.freeMult}`:'';
+  $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE · ×${state.freeMult}`:'';
   $('spinCountLabel').textContent=`SPINS ${String(state.spins).padStart(5,'0')}`;
   $('playerLabel').textContent=state.player.toUpperCase()||'GAST';$('modeLabel').textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
   $('turboBtn').classList.toggle('active',state.turbo);$('autoBtn').classList.toggle('active',state.auto);
@@ -1003,7 +1003,7 @@ function renderUI() {
   if(musicLabel)musicLabel.textContent=state.musicEnabled?'MUSIK AN':'MUSIK AUS';
   $('spinBtn').disabled=state.spinning||state.gameOver;
   $('adminBalance').textContent=fmt(state.balance);$('adminPlayer').textContent=state.player||'GAST';$('adminSpins').textContent=state.spins;$('adminMode').textContent=state.communist?'KOMMUNISMUS':state.god?'GOD':'STANDARD';
-  $('messageText').textContent=state.lastResult||'Bereit fÃ¼r den nÃ¤chsten Spin.';
+  $('messageText').textContent=state.lastResult||'Bereit für den nächsten Spin.';
 }
 function setMessage(msg){state.lastResult=msg;$('messageText').textContent=msg;}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
@@ -1037,7 +1037,7 @@ function imageWithFallback(key) {
   const label=key.replaceAll('_',' ');
   // Try the bundled copy first, then the verified Wikimedia original. If both are
   // unavailable, show a clear photo-loading note instead of an illustrated stand-in.
-  return `<span class="portrait-frame"><img class="portrait-photo" src="${a.local}" data-remote="${a.remote}" alt="Echtes Foto: ${label}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('portrait-unavailable');}"><span class="portrait-missing-label">Foto nicht geladen Â· Internetverbindung prÃ¼fen</span></span>`;
+  return `<span class="portrait-frame"><img class="portrait-photo" src="${a.local}" data-remote="${a.remote}" alt="Echtes Foto: ${label}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('portrait-unavailable');}"><span class="portrait-missing-label">Foto nicht geladen · Internetverbindung prüfen</span></span>`;
 }
 function openModal(html,klass=''){$('modalContent').className=`modal ${klass}`;$('modalContent').innerHTML=html;$('modalBackdrop').classList.add('open');state.currentModal=klass;}
 function closeModal(){
@@ -1059,18 +1059,18 @@ function closeModal(){
 
 function showLogin() {
   openModal(`<div class="entry-panel">
-    <div class="entry-brand"><span class="entry-monogram">GS</span><span>GambleSpaÃŸ <i>Â·</i> Spielgeld</span></div>
+    <div class="entry-brand"><span class="entry-monogram">GS</span><span>GambleSpaß <i>·</i> Spielgeld</span></div>
     <div class="entry-rule"></div>
     <div class="entry-copy">
       <p class="entry-kicker">ONLINE-CASINO ZUM SPASS</p>
       <h2>Willkommen.</h2>
-      <p>FÃ¼nf Walzen, zehn Gewinnlinien und ein paar absurde Sonderrunden. Gespielt wird ausschlieÃŸlich mit virtuellen Coins.</p>
+      <p>Fünf Walzen, zehn Gewinnlinien und ein paar absurde Sonderrunden. Gespielt wird ausschließlich mit virtuellen Coins.</p>
     </div>
     <div class="entry-form">
-      <label for="loginName">Wie heiÃŸt du?</label>
+      <label for="loginName">Wie heißt du?</label>
       <input id="loginName" maxlength="24" autocomplete="off" placeholder="Spielernamen eingeben">
       <div id="loginError" class="login-error" role="alert"></div>
-      <button class="primary-btn login-submit" id="loginContinue">Spiel starten <span aria-hidden="true">â†’</span></button>
+      <button class="primary-btn login-submit" id="loginContinue">Spiel starten <span aria-hidden="true">→</span></button>
       <small>Dein Spielstand wird lokal in diesem Browser gespeichert.</small>
     </div>
   </div>`, 'login-modal');
@@ -1081,20 +1081,20 @@ function submitLogin() {
   const name=$('loginName')?.value.trim();const err=$('loginError');
   if(!name){if(err)err.textContent='Bitte gib einen Namen ein.';return;}
   if(name.toLowerCase()==='admin'){
-    closeModal();openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin-Zugang</h2><p>Bitte Admin-Passwort eingeben.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="adminPasswordInput" type="password" placeholder="Passwort" autocomplete="current-password"></div><div id="adminLoginError" style="color:#dc9382;font-size:11px;margin-top:8px;min-height:14px"></div><div class="modal-actions"><button class="ghost-btn" id="adminBack">ZURÃœCK</button><button class="primary-btn" id="adminLoginGo">ENTSPERREN</button></div>`);
+    closeModal();openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin-Zugang</h2><p>Bitte Admin-Passwort eingeben.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="adminPasswordInput" type="password" placeholder="Passwort" autocomplete="current-password"></div><div id="adminLoginError" style="color:#dc9382;font-size:11px;margin-top:8px;min-height:14px"></div><div class="modal-actions"><button class="ghost-btn" id="adminBack">ZURÜCK</button><button class="primary-btn" id="adminLoginGo">ENTSPERREN</button></div>`);
     $('adminBack').onclick=showLogin;$('adminLoginGo').onclick=()=>{if($('adminPasswordInput').value===ADMIN_PASSWORD){state.player='admin';state.admin=true;state.balance=Math.max(state.balance,START_COINS);state.jonasEnabled=false;save();closeModal();renderUI();openAdminDrawer();}else $('adminLoginError').textContent='Passwort stimmt nicht.';};$('adminPasswordInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginGo').click();});setTimeout(()=>{try{$('adminPasswordInput').focus();}catch(_){}},50);return;
   }
   state.player=name.slice(0,24);state.jonasEnabled=state.player.toLowerCase()==='jonas';state.jonasTimer=state.jonasEnabled?15:180;state.jonasIntroSeen=false;save();closeModal();renderUI();if(state.jonasEnabled)showJonasIntro();
 }
 function jonasPhotoCard(key, label, value) {
   const asset = JONAS_VISUALS[key];
-  const credit = ({yacht:'Thank You (23 Millions+) views Â· CC BY 2.0',porsche:'Calreyn88 Â· CC BY-SA 4.0',villa:'Mgaet Â· CC BY-SA 4.0',money:'Kevin Schneider Â· CC0'})[key] || 'Wikimedia Commons';
+  const credit = ({yacht:'Thank You (23 Millions+) views · CC BY 2.0',porsche:'Calreyn88 · CC BY-SA 4.0',villa:'Mgaet · CC BY-SA 4.0',money:'Kevin Schneider · CC0'})[key] || 'Wikimedia Commons';
   return `<article class="jonas-asset-card" data-asset-card="${key}">
     <img class="jonas-asset-photo" src="${asset.local}" data-remote="${asset.remote}" alt="Originalfotografie: ${label}"
       loading="eager" decoding="async" referrerpolicy="no-referrer"
       onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('asset-photo-missing');}">
     <span class="jonas-asset-shade"></span>
-    <span class="jonas-asset-topline"><span>JONAS' VERMÃ–GEN</span><a href="${asset.source}" target="_blank" rel="noopener noreferrer" tabindex="-1">FOTOQUELLE â†—</a></span>
+    <span class="jonas-asset-topline"><span>JONAS' VERMÖGEN</span><a href="${asset.source}" target="_blank" rel="noopener noreferrer" tabindex="-1">FOTOQUELLE â†—</a></span>
     <span class="jonas-asset-caption"><b>${label}</b><strong>${value}</strong><small>${credit}</small></span>
     <span class="jonas-asset-destroyed">BESCHLAGNAHMT</span>
     <span class="jonas-particle-field" aria-hidden="true"></span>
@@ -1171,19 +1171,19 @@ function showJonasGameOver(){
   state.balance=1;state.lastWin=0;state.gameOver=true;state.auto=false;state.jonasIntroSeen=true;
   save();renderUI();audio('wahh',.72);audio('error',.45);
   openModal(`<div class="jonas-gameover-screen">
-    <div class="jonas-gameover-mark">VERMÃ–GENSSTEUER Â· 100%</div>
+    <div class="jonas-gameover-mark">VERMÖGENSSTEUER · 100%</div>
     <div class="jonas-gameover-title">JONAS IST PLEITE.</div>
     <p>Yacht weg. Porsche weg. Villa weg. Marx bedankt sich.</p>
-    <div class="jonas-last-coin"><span>RESTVERMÃ–GEN</span><strong>1</strong><small>COIN</small></div>
-    <div class="jonas-gameover-actions"><button class="primary-btn" id="jonasRestart">NEUES SPIEL Â· 10.000 COINS</button></div>
+    <div class="jonas-last-coin"><span>RESTVERMÖGEN</span><strong>1</strong><small>COIN</small></div>
+    <div class="jonas-gameover-actions"><button class="primary-btn" id="jonasRestart">NEUES SPIEL · 10.000 COINS</button></div>
   </div>`,'jonas-gameover-modal');
-  $('jonasRestart').onclick=()=>{state.balance=START_COINS;state.betIndex=3;state.lastWin=0;state.freeSpins=0;state.gameOver=false;state.spins=0;state.jonasTimer=15;closeModal();save();renderGrid();renderUI();setMessage('Neuer Versuch. Dieses Mal bleibt das VermÃ¶gen vielleicht erhalten.');};
+  $('jonasRestart').onclick=()=>{state.balance=START_COINS;state.betIndex=3;state.lastWin=0;state.freeSpins=0;state.gameOver=false;state.spins=0;state.jonasTimer=15;closeModal();save();renderGrid();renderUI();setMessage('Neuer Versuch. Dieses Mal bleibt das Vermögen vielleicht erhalten.');};
 }
 function showJonasIntro(){
   const marxSource=ASSETS.karl_marx.source;
   const markup=`<div class="jonas-cutscene">
     <header class="jonas-cutscene-header">
-      <div class="jonas-headline-block"><span class="jonas-kicker">SONDEREREIGNIS Â· SPIELERPROFIL JONAS</span><h2>ACHTUNG: REICHTUM ERKANNT</h2><p>VermÃ¶gensteuer aktiviert.</p></div>
+      <div class="jonas-headline-block"><span class="jonas-kicker">SONDEREREIGNIS · SPIELERPROFIL JONAS</span><h2>ACHTUNG: REICHTUM ERKANNT</h2><p>Vermögensteuer aktiviert.</p></div>
       <div class="jonas-seize-seal"><span>100%</span><b>ENTEIGNUNG</b></div>
     </header>
     <div class="jonas-cutscene-stage" id="jonasScene">
@@ -1193,22 +1193,22 @@ function showJonasIntro(){
           <i class="jonas-eye jonas-eye-left" aria-hidden="true"></i><i class="jonas-eye jonas-eye-right" aria-hidden="true"></i>
           <span class="jonas-photo-vignette"></span>
         </div>
-        <div class="jonas-marx-caption"><span>VORSITZENDER DER VERMÃ–GENSKOMMISSION</span><b>KARL MARX</b><a href="${marxSource}" target="_blank" rel="noopener noreferrer">HISTORISCHES ORIGINALFOTO â†—</a></div>
+        <div class="jonas-marx-caption"><span>VORSITZENDER DER VERMÖGENSKOMMISSION</span><b>KARL MARX</b><a href="${marxSource}" target="_blank" rel="noopener noreferrer">HISTORISCHES ORIGINALFOTO â†—</a></div>
       </section>
-      <section class="jonas-wealth-board" aria-label="Jonas VermÃ¶gen">
-        <div class="jonas-board-heading"><div><span>JONAS' VERMÃ–GEN</span><small>4 GEGENSTÃ„NDE Â· VOLLSTÃ„NDIGE BESCHLAGNAHME</small></div><b>â‚¬ 11.535.000</b></div>
+      <section class="jonas-wealth-board" aria-label="Jonas Vermögen">
+        <div class="jonas-board-heading"><div><span>JONAS' VERMÖGEN</span><small>4 GEGENSTÄNDE · VOLLSTÄNDIGE BESCHLAGNAHME</small></div><b>â‚¬ 11.535.000</b></div>
         <div class="jonas-assets-grid">
           ${jonasPhotoCard('yacht','LUXUSYACHT','â‚¬ 8.500.000')}
           ${jonasPhotoCard('porsche','PORSCHE 911','â‚¬ 185.000')}
           ${jonasPhotoCard('villa','DESIGNERVILLA','â‚¬ 2.400.000')}
-          ${jonasPhotoCard('money','MÃœNZVERMÃ–GEN','â‚¬ 450.000')}
+          ${jonasPhotoCard('money','MÜNZVERMÖGEN','â‚¬ 450.000')}
         </div>
       </section>
       <svg class="jonas-laser-layer" id="jonasLaserLayer" aria-hidden="true"></svg>
       <div class="jonas-cutscene-flash" id="jonasCutsceneFlash"></div>
       <div class="jonas-seize-toast jonas-alert-popup" id="jonasSeizeToast"><span class="alert-icon">!</span><span>REICHTUM ERKANNT</span><small>ENTEIGNUNG EINGELEITET</small></div>
     </div>
-    <footer class="jonas-cutscene-footer"><span><i></i> STAATLICHER ZUGRIFF LÃ„UFT</span><span>JONAS' KONTO WIRD NEU BEWERTET</span></footer>
+    <footer class="jonas-cutscene-footer"><span><i></i> STAATLICHER ZUGRIFF LÄUFT</span><span>JONAS' KONTO WIRD NEU BEWERTET</span></footer>
   </div>`;
   openModal(markup,'jonas-cinematic-modal');
   state.jonasIntroSeen=false;save();
@@ -1239,14 +1239,12 @@ function showJonasIntro(){
   }else launch();
   if(!state.muted) audio('jonas',.7);
 }
-function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funktioniert's</h2><p>FÃ¼nf Walzen mit drei Symbolen und zehn Gewinnlinien. Gewinne werden von links nach rechts gezÃ¤hlt. WILD ersetzt normale Symbole. Drei oder mehr Scatter geben Freispiele mit 2Ã— Multiplikator.</p><div class="admin-stats" style="grid-template-columns:repeat(2,1fr)"><div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>â†‘ / â†“</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div><div><small>VOLLBILD</small><b>F11</b></div></div><p style="font-size:10px">Nur virtuelle Coins. Keine Echtgeldfunktion, keine Ein- oder Auszahlungen.</p><div class="modal-actions"><button class="primary-btn" id="infoClose">SCHLIESSEN</button></div>`, 'info-modal');$('infoClose').onclick=closeModal;}
+function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funktioniert's</h2><p>Fünf Walzen mit drei Symbolen und zehn Gewinnlinien. Gewinne werden von links nach rechts gezählt. WILD ersetzt normale Symbole. Drei oder mehr Scatter geben Freispiele mit 2× Multiplikator.</p><div class="admin-stats" style="grid-template-columns:repeat(2,1fr)"><div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div><div><small>VOLLBILD</small><b>F11</b></div></div><p style="font-size:10px">Nur virtuelle Coins. Keine Echtgeldfunktion, keine Ein- oder Auszahlungen.</p><div class="modal-actions"><button class="primary-btn" id="infoClose">SCHLIESSEN</button></div>`, 'info-modal');$('infoClose').onclick=closeModal;}
 
-function changeBet(delta){const next=clamp(state.betIndex+delta,0,BETS.length-1);if(next===state.betIndex)return;state.betIndex=next;renderUI();save();audio('click',.25);}
-function maxBet(){let i=BETS.length-1;while(i>0&&BETS[i]>state.balance&&!state.god)i--;state.betIndex=i;renderUI();save();toast('Maximal mÃ¶glicher Einsatz gesetzt.');audio('click',.25);}
-function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird vom Browser nicht unterstÃ¼tzt.'));}else document.exitFullscreen?.();}
+function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird vom Browser nicht unterstützt.'));}else document.exitFullscreen?.();}
 function openAdminDrawer(){
   if(!state.admin){
-    openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin Panel</h2><p>Passwort eingeben, um die Steuerzentrale zu Ã¶ffnen.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="drawerPassword" type="password" placeholder="Admin-Passwort" autocomplete="current-password"></div><div id="drawerError" style="color:#dc9382;font-size:11px;min-height:14px;margin-top:8px"></div><div class="modal-actions"><button class="ghost-btn" id="drawerCancel">ABBRECHEN</button><button class="primary-btn" id="drawerUnlock">ENTSPERREN</button></div>`);
+    openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin Panel</h2><p>Passwort eingeben, um die Steuerzentrale zu öffnen.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="drawerPassword" type="password" placeholder="Admin-Passwort" autocomplete="current-password"></div><div id="drawerError" style="color:#dc9382;font-size:11px;min-height:14px;margin-top:8px"></div><div class="modal-actions"><button class="ghost-btn" id="drawerCancel">ABBRECHEN</button><button class="primary-btn" id="drawerUnlock">ENTSPERREN</button></div>`);
     $('drawerCancel').onclick=closeModal;
     $('drawerUnlock').onclick=()=>{if($('drawerPassword').value===ADMIN_PASSWORD){state.admin=true;closeModal();showAdmin();}else $('drawerError').textContent='Falsches Passwort.';};
     $('drawerPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('drawerUnlock').click();});
@@ -1261,7 +1259,7 @@ function commandLog(message){$('commandLog').textContent=message;renderUI();}
 
 function toggleCommunism(){
   if(state.communist){state.communist=false;state.communistSpinsLeft=0;state.communistSpins=0;startMusic('capitalist_theme');setMessage('Kommunismus Edit beendet.');toast('Modus beendet.');}
-  else{state.communist=true;state.communistSpins=0;state.communistSpinsLeft=10;state.warningsSeen=[];startMusic('communist_theme');audio('communist',.8);showCommunistIntro();setMessage('KOMMUNISMUS EDIT AKTIV Â· 10 SPINS BIS ZUM FINALE');}
+  else{state.communist=true;state.communistSpins=0;state.communistSpinsLeft=10;state.warningsSeen=[];startMusic('communist_theme');audio('communist',.8);showCommunistIntro();setMessage('KOMMUNISMUS EDIT AKTIV · 10 SPINS BIS ZUM FINALE');}
   renderUI();
 }
 function startNativeCommunistEdit(){
@@ -1315,7 +1313,7 @@ function showCommunistIntro(){
   const markup=`
     <div class="commie-edit-shell">
       <div class="commie-edit-heading">
-        <div><div class="eyebrow">SONDERSESSION Â· REVOLUTION CUT</div><h2>KOMMUNISMUS <em>EDIT</em></h2></div>
+        <div><div class="eyebrow">SONDERSESSION · REVOLUTION CUT</div><h2>KOMMUNISMUS <em>EDIT</em></h2></div>
         <span class="commie-live"><i></i> EDIT READY</span>
       </div>
       <div class="commie-edit-grid">
@@ -1337,16 +1335,16 @@ function showCommunistIntro(){
               <div class="native-edit-bottomline">WORKERS OF THE WORLD — UNITE</div>
             </div>
           </div>
-          <div class="commie-player-foot"><span>REFERENZ: @ANARCHOCOM</span><a href="${COMMUNISM_TIKTOK_URL}" target="_blank" rel="noopener">AUF TIKTOK Ã–FFNEN â†—</a></div>
+          <div class="commie-player-foot"><span>REFERENZ: @ANARCHOCOM</span><a href="${COMMUNISM_TIKTOK_URL}" target="_blank" rel="noopener">AUF TIKTOK ÖFFNEN â†—</a></div>
         </div>
         <div class="commie-edit-info">
-          <div class="commie-sigil-orbit"><span>â˜­</span></div>
+          <div class="commie-sigil-orbit"><span>☭</span></div>
           <div class="eyebrow">REVOLUTION MODE ACTIVATED</div>
           <h3>Die Walzen<br>werden rot.</h3>
-          <p>Der verlinkte Original-Edit wird direkt Ã¼ber den offiziellen TikTok-Player eingebunden. Wenn TikTok das Einbetten blockiert, startet die eigens gebaute Marx-Edit-Sequenz mit dem GambleSpaÃŸ-Soundtrack.</p>
+          <p>Der verlinkte Original-Edit wird direkt über den offiziellen TikTok-Player eingebunden. Wenn TikTok das Einbetten blockiert, startet die eigens gebaute Marx-Edit-Sequenz mit dem GambleSpaß-Soundtrack.</p>
           <button class="native-edit-button" id="commieFallback">EIGENE EDIT ABSPIELEN</button>
-          <button class="primary-btn commie-start-button" id="commieStart">ZUM SPIEL Â· 10 SPINS â†’</button>
-          <div class="commie-audio-note"><span>â™«</span> ORIGINALER GAMBLESPAáºž-SOUNDTRACK Â· AUDIO NACH KLICK</div>
+          <button class="primary-btn commie-start-button" id="commieStart">ZUM SPIEL · 10 SPINS →</button>
+          <div class="commie-audio-note"><span>â™«</span> ORIGINALER GAMBLESPAáºž-SOUNDTRACK · AUDIO NACH KLICK</div>
         </div>
       </div>
     </div>`;
@@ -1363,9 +1361,9 @@ function showCommunistIntro(){
       const details=data.value||{};
       const code=Number(details.errorCode);
       if(code===3002 || details.errorType==='AUTOPLAY_ERROR'){
-        toast('Autoplay blockiert Â· bitte im TikTok-Player auf Play tippen.');
+        toast('Autoplay blockiert · bitte im TikTok-Player auf Play tippen.');
       } else {
-        toast('TikTok-Player nicht verfÃ¼gbar Â· eigene Edit startet.');
+        toast('TikTok-Player nicht verfügbar · eigene Edit startet.');
         startNativeCommunistEdit();
       }
     }
@@ -1403,7 +1401,7 @@ function startCapitalistFinale(){
   <div class="finale2-title">KAPITALISMUS vs. KOMMUNISMUS</div>
   <div class="finale2-sub">FINALER ENDFIGHT</div>
   <div class="finale2-hp-row">
-    <div class="finale2-hp"><div class="finale2-hp-name"><span>â˜­ KOMMUNISMUS</span><b id="hpLeftNum">100</b></div><div class="finale2-bar"><div class="finale2-fill left" id="hpLeftFill" style="width:100%"></div></div></div>
+    <div class="finale2-hp"><div class="finale2-hp-name"><span>☭ KOMMUNISMUS</span><b id="hpLeftNum">100</b></div><div class="finale2-bar"><div class="finale2-fill left" id="hpLeftFill" style="width:100%"></div></div></div>
     <div class="finale2-vs">VS</div>
     <div class="finale2-hp right"><div class="finale2-hp-name"><b id="hpRightNum">100</b><span>KAPITALISMUS ðŸ’°</span></div><div class="finale2-bar"><div class="finale2-fill right" id="hpRightFill" style="width:100%"></div></div></div>
   </div>
@@ -1420,7 +1418,7 @@ function startCapitalistFinale(){
         ${[['christian_lindner','LINDNER'],['alice_weidel','WEIDEL'],['friedrich_merz','MERZ']].map(([key,name])=>`<div class="finale2-leader" data-leader="${key}"><div class="finale2-portrait-wrap small">${imageWithFallback(key)}</div><span>${name}</span></div>`).join('')}
       </div>
       <div class="finale2-fighter-name">KAPITALISTISCHE ALLIANZ</div>
-      <div class="finale2-fighter-tag">Wirft mit LuxusgÃ¼tern</div>
+      <div class="finale2-fighter-tag">Wirft mit Luxusgütern</div>
     </div>
   </div>
   <div class="finale2-log" id="finale2Log">Der Kampf beginnt...</div>`;
@@ -1431,7 +1429,7 @@ function startCapitalistFinale(){
   const arena=$('finale2Arena'), log=$('finale2Log'), svg=$('finale2LaserSvg');
   const leftFill=$('hpLeftFill'), rightFill=$('hpRightFill'), leftNum=$('hpLeftNum'), rightNum=$('hpRightNum');
   const projectiles=['ðŸ’µ','ðŸ’¶','ðŸ’Ž','âŒš','ðŸ’°','ðŸª™','ðŸ’³','ðŸ‘”'];
-  const marxHits=['Laser-Treffer!','Kritischer Strahl!','Marx zielt prÃ¤zise!','Rote Laser!'];
+  const marxHits=['Laser-Treffer!','Kritischer Strahl!','Marx zielt präzise!','Rote Laser!'];
   const capHits=['Geldschein-Treffer!','Rolex ins Gesicht!','Diamant-Hagel!','Luxus-Angriff!'];
 
   function setHP(){
@@ -1529,11 +1527,11 @@ function startCapitalistFinale(){
     finaleTimers.forEach(t=>{clearTimeout(t);clearInterval(t);}); finaleTimers=[];
     setHP();
     const capWon = hpR > 0 || hpL <= 0;
-    if(log) log.textContent = capWon ? 'KAPITALISMUS GEWINNT DEN ENDFIGHT!' : 'KOMMUNISMUS ÃœBERRASCHT... NEIN, DOCH NICHT.';
+    if(log) log.textContent = capWon ? 'KAPITALISMUS GEWINNT DEN ENDFIGHT!' : 'KOMMUNISMUS ÜBERRASCHT... NEIN, DOCH NICHT.';
     audio('capitalist_edit',.7);
     finaleTimers.push(setTimeout(()=>{
       state.balance=1; state.lastWin=0; state.gameOver=true; save();
-      openModal(`<div class="eyebrow">FINALER SPIELSTAND</div><h2>${capWon?'DER KAPITALISMUS GEWINNT.':'UNENTSCHIEDEN? NEIN.'}</h2><p>Der Kontostand wurde auf 1 Coin zurÃ¼ckgesetzt. Karl Marx muss seine nÃ¤chste Rede vorbereiten.</p><div class="modal-actions"><button class="primary-btn" id="finalRestart">NEUSTART</button></div>`);
+      openModal(`<div class="eyebrow">FINALER SPIELSTAND</div><h2>${capWon?'DER KAPITALISMUS GEWINNT.':'UNENTSCHIEDEN? NEIN.'}</h2><p>Der Kontostand wurde auf 1 Coin zurückgesetzt. Karl Marx muss seine nächste Rede vorbereiten.</p><div class="modal-actions"><button class="primary-btn" id="finalRestart">NEUSTART</button></div>`);
       $('finalRestart').onclick=()=>{state.balance=START_COINS;state.gameOver=false;state.communist=false;state.spins=0;state.lastWin=0;state.freeSpins=0;save();closeModal();renderUI();};
     }, 1400));
   }
@@ -1565,29 +1563,29 @@ function adminAction(action){
     case 'finale':startCapitalistFinale();commandLog('Kapitalismus-Finale gestartet.');break;
     case 'jonas-toggle':toggleJonasMessages();break;
     case 'jonas-test':state.jonasEnabled=true;showJonasMessage(choose(JONAS_MESSAGES));commandLog('Jonas-Nachricht getriggert.');break;
-    case 'million':state.balance+=1000000;save();renderUI();commandLog('1.000.000 Coins hinzugefÃ¼gt.');break;
-    case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugefÃ¼gt.');break;
-    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot fÃ¼r den nÃ¤chsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
-    case 'reset':state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zurÃ¼ckgesetzt.';save();renderUI();commandLog('Spielstand zurÃ¼ckgesetzt.');break;
+    case 'million':state.balance+=1000000;save();renderUI();commandLog('1.000.000 Coins hinzugefügt.');break;
+    case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugefügt.');break;
+    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot für den nächsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
+    case 'reset':state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zurückgesetzt.';save();renderUI();commandLog('Spielstand zurückgesetzt.');break;
   }
 }
 function runCommand(raw){
   const parts=raw.trim().toLowerCase().split(/\s+/);const cmd=parts[0],n=Number(parts[1]||0);
   if(!cmd){commandLog('Bitte einen Befehl eingeben.');return;}
   switch(cmd){
-    case 'give': if(Number.isFinite(n)){state.balance=Math.max(0,state.balance+n);save();commandLog(`${fmt(n)} Coins hinzugefÃ¼gt.`);}break;
+    case 'give': if(Number.isFinite(n)){state.balance=Math.max(0,state.balance+n);save();commandLog(`${fmt(n)} Coins hinzugefügt.`);}break;
     case 'set':if(Number.isFinite(n)&&n>=0){state.balance=n;save();commandLog(`Kontostand auf ${fmt(n)} gesetzt.`);}break;
     case 'bet':{const i=BETS.reduce((best,b,idx)=>Math.abs(b-n)<Math.abs(BETS[best]-n)?idx:best,0);state.betIndex=i;renderUI();commandLog(`Einsatz auf ${fmt(BETS[i])} gesetzt.`);break;}
-    case 'fs':state.freeSpins+=clamp(n,0,1000);renderUI();commandLog(`${fmt(n)} Freispiele hinzugefÃ¼gt.`);break;
+    case 'fs':state.freeSpins+=clamp(n,0,1000);renderUI();commandLog(`${fmt(n)} Freispiele hinzugefügt.`);break;
     case 'god':state.god=!state.god;commandLog(`God Mode ${state.god?'AN':'AUS'}.`);break;
-    case 'luck':commandLog('GlÃ¼cksboost ist in der Web Edition nicht aktiv.');break;
-    case 'win':state.balance+=Math.max(0,n);state.lastWin=Math.max(0,n);save();renderUI();commandLog(`${fmt(n)} Gewinn-Coins hinzugefÃ¼gt.`);break;
-    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot fÃ¼r den nÃ¤chsten Spin vorgemerkt.');break;
+    case 'luck':commandLog('Glücksboost ist in der Web Edition nicht aktiv.');break;
+    case 'win':state.balance+=Math.max(0,n);state.lastWin=Math.max(0,n);save();renderUI();commandLog(`${fmt(n)} Gewinn-Coins hinzugefügt.`);break;
+    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot für den nächsten Spin vorgemerkt.');break;
     case 'kommunismus':case 'communism':adminAction('communism');break;
     case 'kapitalismus':case 'finale':adminAction('finale');break;
     case 'jonas':adminAction('jonas-toggle');break;
     case 'jonas_test':case 'jonas-test':adminAction('jonas-test');break;
-    default:commandLog('Unbekannter Befehl. VerfÃ¼gbar: give, set, bet, fs, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
+    default:commandLog('Unbekannter Befehl. Verfügbar: give, set, bet, fs, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
   }
   $('adminCommand').value='';
 }
@@ -1597,7 +1595,7 @@ function startSpin(){
   if(state.spinning||state.gameOver||state.currentModal==='jonas-intro'||state.currentModal==='jonas-cinematic-modal'||state.currentModal==='jonas-gameover-modal'||state.currentModal==='commie-modal'||state.currentModal==='finale-screen')return;
   unlockAudio();if(state.musicEnabled && !state.musicStarted)startMusic(state.communist?'communist_theme':'capitalist_theme');
   const bet=BETS[state.betIndex],isFree=state.freeSpins>0;
-  if(!isFree&&!state.god&&state.balance<bet){toast('Nicht genug Coins fÃ¼r diesen Einsatz.');audio('error',.5);if(state.balance<BETS[0]&&!state.admin)showGameOver('Keine Coins mehr.');return;}
+  if(!isFree&&!state.god&&state.balance<bet){toast('Nicht genug Coins für diesen Einsatz.');audio('error',.5);if(state.balance<BETS[0]&&!state.admin)showGameOver('Keine Coins mehr.');return;}
   if(!isFree&&!state.god)state.balance-=bet;if(isFree)state.freeSpins--;
   hideWinBanner(); if(winAnimFrame){cancelAnimationFrame(winAnimFrame);winAnimFrame=null;}
   state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.55);$('spinStatus').textContent=state.turbo?'TURBO':'DIE WALZEN LAUFEN';
@@ -1624,10 +1622,10 @@ function startSpin(){
 }
 function finishSpin(grid,bet,isFree){
   const mult=isFree?FREE_MULT:1;const result=evaluate(grid,bet,mult);
-  state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` Â· +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn â€“ die nÃ¤chste Runde wartet.';
+  state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` · +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn – die nächste Runde wartet.';
   if(result.scatter){state.freeSpins+=result.scatter.fs;audio('scatter',.82);setTimeout(()=>audio('fs',.72),300);}else if(result.total>=bet*20)audio('win2',.82);else if(result.total>0)audio('win1',.72);else audio('stop',.48);
   state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS`:'Diesmal kein Treffer.';
-  renderGrid(result.wins);renderLineHighlights(result.wins);state.lastResult=result.scatter?`${state.lastResult} Â· +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
+  renderGrid(result.wins);renderLineHighlights(result.wins);state.lastResult=result.scatter?`${state.lastResult} · +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
   state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
   if(result.total>0){ showWinBanner(result.total); animateWinAmount(result.total); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE â€¦`);audio('tick',.6);}
@@ -1654,24 +1652,24 @@ function handleKey(e){
 }
 
 function showJonasProfileBig(){
-  openModal(`<div class="jonas-profile-big"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild groÃŸ" class="jonas-profile-big-img"><div class="modal-actions"><button class="primary-btn" id="closeJonasBig">ZURÃœCK</button></div></div>`, 'jonas-profile-modal');
+  openModal(`<div class="jonas-profile-big"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild groß" class="jonas-profile-big-img"><div class="modal-actions"><button class="primary-btn" id="closeJonasBig">ZURÜCK</button></div></div>`, 'jonas-profile-modal');
   $('closeJonasBig').onclick = () => showJonasProfile();
 }
 
 function showJonasProfile(){
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
     <div class="jonas-profile-head">
-      <button class="jonas-profile-avatar-btn" id="jonasAvatarBig" aria-label="Profilbild groÃŸ anzeigen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild" class="jonas-profile-avatar"></button>
+      <button class="jonas-profile-avatar-btn" id="jonasAvatarBig" aria-label="Profilbild groß anzeigen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild" class="jonas-profile-avatar"></button>
       <div>
         <h2 style="margin:0 0 4px">Jonas</h2>
-        <p style="margin:0;color:#d48b7b;font-weight:700">Ewiger Verlierer Â· offiziell hoffnungsloser Fall</p>
+        <p style="margin:0;color:#d48b7b;font-weight:700">Ewiger Verlierer · offiziell hoffnungsloser Fall</p>
       </div>
     </div>
     <div class="admin-stats jonas-stats-grid">
-      <div><small>KONTOSTAND</small><b>-âˆž Coins</b></div>
-      <div><small>GRÃ–SSTER GEWINN</small><b>0,01 (aus Versehen)</b></div>
+      <div><small>KONTOSTAND</small><b>-∞ Coins</b></div>
+      <div><small>GRÖSSTER GEWINN</small><b>0,01 (aus Versehen)</b></div>
       <div><small>VERLUSTE</small><b>Alle. Wirklich alle.</b></div>
-      <div><small>GLÃœCK</small><b>404 nicht gefunden</b></div>
+      <div><small>GLÜCK</small><b>404 nicht gefunden</b></div>
       <div><small>LIEBLINGSSTRATEGIE</small><b>Noch ein Spin...</b></div>
       <div><small>SELBSTVERTRAUEN</small><b>Historisch niedrig</b></div>
       <div><small>LIEBLINGSPOLITIKER</small><b>Christian Lindner<br><span style="font-weight:500;color:#cfc8be">"FDP und Kapitalismus maxxing"</span></b></div>
@@ -2007,14 +2005,14 @@ async function showLeaderboard(){
   const jonasIsYou = pl === 'jonas';
   const jonasCls = `leaderboard-row lb-last lb-clickable${jonasIsYou ? ' lb-you' : ''}`;
   const jonasName = jonasIsYou ? 'Jonas (Du)' : 'Jonas';
-  rows.push(`<div class="${jonasCls}" data-profile="jonas" role="button" tabindex="0" aria-label="Jonas Profil Ã¶ffnen"><span class="lb-rank">#âˆž</span><span class="lb-name">${jonasName}</span><span class="lb-tag">Ewiger Verlierer</span><span class="lb-balance">-âˆž Coins</span></div>`);
+  rows.push(`<div class="${jonasCls}" data-profile="jonas" role="button" tabindex="0" aria-label="Jonas Profil öffnen"><span class="lb-rank">#∞</span><span class="lb-name">${jonasName}</span><span class="lb-tag">Ewiger Verlierer</span><span class="lb-balance">-∞ Coins</span></div>`);
 
   openModal(`<div class="eyebrow">RANGLISTE</div>
     <h2>Leaderboard</h2>
     <div class="leaderboard-list">
       ${rows.join('')}
     </div>
-    <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Echte Accounts werden live aus der Cloud geladen.' : 'Cloud noch nicht verbunden â€“ lokale Anzeige.'}</p>
+    <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Echte Accounts werden live aus der Cloud geladen.' : 'Cloud noch nicht verbunden – lokale Anzeige.'}</p>
     <div class="modal-actions"><button class="primary-btn" id="closeLeaderboard">SCHLIESSEN</button></div>`, 'leaderboard-modal');
   $('closeLeaderboard').onclick = closeModal;
   document.querySelectorAll('#modalBackdrop [data-profile]').forEach(row=>{
@@ -2042,8 +2040,8 @@ function confirmLogout(){
   audio('click', .25);
   openModal(`<div class="eyebrow">ABMELDEN</div>
     <h2>Wirklich abmelden?</h2>
-    <p>Wenn du dich abmeldest, wird dieses Konto auf diesem GerÃ¤t abgemeldet.</p>
-    <p style="color:#f0b7a8"><strong>Achtung:</strong> Ohne gesicherten Account (z. B. Passkey) kannst du dieses Konto danach nicht wiederherstellen. Dein aktueller Fortschritt geht auf diesem GerÃ¤t verloren.</p>
+    <p>Wenn du dich abmeldest, wird dieses Konto auf diesem Gerät abgemeldet.</p>
+    <p style="color:#f0b7a8"><strong>Achtung:</strong> Ohne gesicherten Account (z. B. Passkey) kannst du dieses Konto danach nicht wiederherstellen. Dein aktueller Fortschritt geht auf diesem Gerät verloren.</p>
     <div class="modal-actions">
       <button class="ghost-btn" id="logoutCancel">ABBRECHEN</button>
       <button class="primary-btn" id="logoutConfirm">JA, ABMELDEN</button>
@@ -2066,7 +2064,7 @@ async function doLogout(){
   } catch (e) {
     console.warn('Logout signOut failed', e);
   }
-  // Harte ZurÃ¼cksetzung + sauberer Reload
+  // Harte Zurücksetzung + sauberer Reload
   try { sessionStorage.clear(); } catch(_) {}
   location.reload();
 }
@@ -2118,7 +2116,7 @@ function boot(){
   clearTimeout(autoTimer);
   renderUI();
   requestAnimationFrame(renderLoop);
-  setMessage('Willkommen zurÃ¼ck. Die Walzen sind bereit.');
+  setMessage('Willkommen zurück. Die Walzen sind bereit.');
   // Cloud-Account im Hintergrund (kein Pflicht-Login)
   cloudBoot().catch((e)=>console.warn('Cloud boot failed', e));
 }

@@ -58,17 +58,17 @@
       <aside class="side-panel paytable-panel">
         <div class="panel-head">
           <div><h2>Auszahlung</h2></div>
-          <span class="panel-kicker">Ã— EINSATZ</span>
+          <span class="panel-kicker">× EINSATZ</span>
         </div>
-        <div class="pay-head"><span>SYMBOL</span><span>3Ã—</span><span>4Ã—</span><span>5Ã—</span></div>
+        <div class="pay-head"><span>SYMBOL</span><span>3×</span><span>4×</span><span>5×</span></div>
         <div id="paytableRows" class="paytable-rows"></div>
-        <div class="scatter-note"><span class="scatter-mini" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="#d5ab59" stroke="#79551f" stroke-width="5"/><path d="M50 25L57 43L76 45L61 57L66 76L50 65L34 76L39 57L24 45L43 43Z" fill="#fff0c6" stroke="#805a24" stroke-width="2"/></svg></span><div><b>SCATTER BONUS</b><small>Ab 3 Symbolen Â· Freispiele Ã—2</small></div></div>
+        <div class="scatter-note"><span class="scatter-mini" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="#d5ab59" stroke="#79551f" stroke-width="5"/><path d="M50 25L57 43L76 45L61 57L66 76L50 65L34 76L39 57L24 45L43 43Z" fill="#fff0c6" stroke="#805a24" stroke-width="2"/></svg></span><div><b>SCATTER BONUS</b><small>Ab 3 Symbolen · Freispiele ×2</small></div></div>
       </aside>
 
       <section class="cabinet-wrap" aria-label="Walzen">
         <div class="cabinet-top">
           <div class="cabinet-chip">SPIELFELD</div>
-          <div class="cabinet-caption">5 WALZEN Â· 3 REIHEN</div>
+          <div class="cabinet-caption">5 WALZEN · 3 REIHEN</div>
         </div>
         <div class="cabinet-frame" id="cabinetFrame">
           <div class="cabinet-inner">
@@ -92,7 +92,7 @@
       <div class="meter balance-meter"><span class="meter-label">DEIN KONTO</span><strong id="balanceValue">10.000</strong><small>SPIELCOINS</small></div>
       <div class="bet-meter">
         <span class="meter-label">EINSATZ PRO SPIN</span>
-        <div class="bet-control"><button id="betDown" aria-label="Einsatz reduzieren"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button><strong id="betValue">100</strong><button id="betUp" aria-label="Einsatz erhÃ¶hen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button></div>
+        <div class="bet-control"><button id="betDown" aria-label="Einsatz reduzieren"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button><strong id="betValue">100</strong><button id="betUp" aria-label="Einsatz erhöhen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button></div>
         <small>10 LINIEN AKTIV</small>
       </div>
       <div class="meter win-meter"><span class="meter-label">LETZTER GEWINN</span><strong id="winValue">0</strong><small>SPIELCOINS</small></div>
@@ -106,17 +106,17 @@
       <button id="spinBtn" class="spin-button"><span class="spin-ring"></span><b>SPIN</b><small>SPACE</small></button>
     </section>
 
-    <section class="message-rail" id="messageRail"><span class="rail-label">ERGEBNIS</span><span id="messageText">Willkommen bei GambleSpaÃŸ. Viel GlÃ¼ck!</span><span class="rail-right" id="freeSpinBadge"></span></section>
+    <section class="message-rail" id="messageRail"><span class="rail-label">ERGEBNIS</span><span id="messageText">Willkommen bei GambleSpaß. Viel Glück!</span><span class="rail-right" id="freeSpinBadge"></span></section>
   </main>
 
   <section class="admin-drawer" id="adminDrawer" aria-hidden="true">
-    <div class="drawer-head"><div><div class="eyebrow">CONTROL ROOM</div><h2>Admin Panel</h2></div><button class="icon-close" id="closeAdmin" aria-label="Admin Panel schlieÃŸen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer-head"><div><div class="eyebrow">CONTROL ROOM</div><h2>Admin Panel</h2></div><button class="icon-close" id="closeAdmin" aria-label="Admin Panel schließen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="admin-grid">
       <div class="admin-console">
-        <div class="admin-card-title">SITZUNG Â· LIVE STATUS</div>
+        <div class="admin-card-title">SITZUNG · LIVE STATUS</div>
         <div class="admin-stats"><div><small>GUTHABEN</small><b id="adminBalance">10.000</b></div><div><small>SPIELER</small><b id="adminPlayer">GAST</b></div><div><small>SPINS</small><b id="adminSpins">0</b></div><div><small>MODUS</small><b id="adminMode">STANDARD</b></div></div>
         <label class="command-label" for="adminCommand">BEFEHLSZEILE</label>
-        <div class="command-row"><input id="adminCommand" placeholder="z. B. give 50000, fs 10, luck 100"><button id="runCommand">AUSFÃœHREN</button></div>
+        <div class="command-row"><input id="adminCommand" placeholder="z. B. give 50000, fs 10, luck 100"><button id="runCommand">AUSFÜHREN</button></div>
         <div class="command-log" id="commandLog">Control Room bereit. Schnellaktionen rechts verwenden.</div>
       </div>
       <div class="admin-actions">
@@ -125,11 +125,11 @@
           <button data-admin="communism"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M5.5 7.5 8 10"/><path d="M18.5 7.5 16 10"/><path d="M7 20h10"/><path d="M9 20v-5a3 3 0 0 1 6 0v5"/><path d="M12 7l1.8 3.7 4.2.6-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.2-.6Z"/></svg></span><span>KOMMUNISMUS EDIT<small>Modus aktivieren / beenden</small></span></button>
           <button data-admin="finale"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 16l3-9 3 4 3-4 3 9"/><path d="M8 11l-2 2"/><path d="M16 11l2 2"/></svg></span><span>KAPITALISMUS-FINALE<small>Finale sofort starten</small></span></button>
           <button data-admin="jonas-toggle"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H9l-4 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3Z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></span><span>JONAS-MELDUNGEN<small>Automatische Meldungen umschalten</small></span></button>
-          <button data-admin="jonas-test"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H9l-4 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3Z"/><path d="M12 8v4"/><path d="M12 15h.01"/></svg></span><span>JONAS NACHRICHT<small>ZufÃ¤llige Nachricht direkt triggern</small></span></button>
-          <button data-admin="million"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M9.2 9.4c0-1.3 1.3-2.4 2.8-2.4s2.8 1.1 2.8 2.4-1.3 2.3-2.8 2.3-2.8 1-2.8 2.3 1.3 2.4 2.8 2.4 2.8-1.1 2.8-2.4"/></svg></span><span>1.000.000 COINS<small>Spielguthaben erhÃ¶hen</small></span></button>
-          <button data-admin="freespins"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l2.9 5.8 6.4.9-4.6 4.5 1.1 6.3-5.8-3.1-5.8 3.1 1.1-6.3-4.6-4.5 6.4-.9L12 2.8Z"/></svg></span><span>10 FREISPIELE<small>Bonus-Runden hinzufÃ¼gen</small></span></button>
-          <button data-admin="jackpot"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h14"/><path d="M7 16 5.5 7 9 9l3-5 3 5 3.5-2L17 16Z"/><path d="M9.5 12.5h5"/></svg></span><span>JACKPOT TEST<small>FÃ¼nf Kronen beim nÃ¤chsten Spin</small></span></button>
-          <button data-admin="reset"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M20 20v-5h-5"/><path d="M6.5 9A7.5 7.5 0 0 1 19 7.5L20 9"/><path d="M17.5 15A7.5 7.5 0 0 1 5 16.5L4 15"/></svg></span><span>SPIEL NEU STARTEN<small>Guthaben und Sitzung zurÃ¼cksetzen</small></span></button>
+          <button data-admin="jonas-test"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H9l-4 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3Z"/><path d="M12 8v4"/><path d="M12 15h.01"/></svg></span><span>JONAS NACHRICHT<small>Zufällige Nachricht direkt triggern</small></span></button>
+          <button data-admin="million"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M9.2 9.4c0-1.3 1.3-2.4 2.8-2.4s2.8 1.1 2.8 2.4-1.3 2.3-2.8 2.3-2.8 1-2.8 2.3 1.3 2.4 2.8 2.4 2.8-1.1 2.8-2.4"/></svg></span><span>1.000.000 COINS<small>Spielguthaben erhöhen</small></span></button>
+          <button data-admin="freespins"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l2.9 5.8 6.4.9-4.6 4.5 1.1 6.3-5.8-3.1-5.8 3.1 1.1-6.3-4.6-4.5 6.4-.9L12 2.8Z"/></svg></span><span>10 FREISPIELE<small>Bonus-Runden hinzufügen</small></span></button>
+          <button data-admin="jackpot"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h14"/><path d="M7 16 5.5 7 9 9l3-5 3 5 3.5-2L17 16Z"/><path d="M9.5 12.5h5"/></svg></span><span>JACKPOT TEST<small>Fünf Kronen beim nächsten Spin</small></span></button>
+          <button data-admin="reset"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M20 20v-5h-5"/><path d="M6.5 9A7.5 7.5 0 0 1 19 7.5L20 9"/><path d="M17.5 15A7.5 7.5 0 0 1 5 16.5L4 15"/></svg></span><span>SPIEL NEU STARTEN<small>Guthaben und Sitzung zurücksetzen</small></span></button>
         </div>
       </div>
     </div>
@@ -140,9 +140,9 @@
     <section class="modal" id="modalContent" role="dialog" aria-modal="true"></section>
   </div>
   <div id="toast" class="toast" aria-live="polite"></div>
-  <div id="jonasNotice" class="jonas-notice" role="button" tabindex="0" aria-label="Jonas Chat Ã¶ffnen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild"><div><small>JONAS Â· CHAT</small><p id="jonasMessage"></p></div><span class="notice-time">JETZT</span></div>
+  <div id="jonasNotice" class="jonas-notice" role="button" tabindex="0" aria-label="Jonas Chat öffnen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild"><div><small>JONAS · CHAT</small><p id="jonasMessage"></p></div><span class="notice-time">JETZT</span></div>
 
-  <div class="site-copyright" aria-label="Copyright Syphon161">Â© Syphon161</div>
+  <div class="site-copyright" aria-label="Copyright Syphon161">© Syphon161</div>
   <audio id="musicAudio" loop preload="auto"></audio>
   <audio id="sfxAudio" preload="auto"></audio>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
