@@ -1216,32 +1216,66 @@ function symbolSvg(key) {
 
   if (key === 'scatter') return base(`
     <g>
+      <!-- outer star -->
       <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="url(#${uid}-sc)"/>
-      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="url(#${uid}-gloss)" opacity=".20"/>
-      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="none" stroke="#fff3bf" stroke-opacity=".55" stroke-width="1.5"/>
+      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="url(#${uid}-gloss)" opacity=".22"/>
+      <path d="M64 10l16 35 39 4-29 25 8 40-34-21-34 21 8-40-29-25 39-4 16-35Z" fill="none" stroke="url(#${uid}-scstroke)" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- inner star facet -->
       <path d="M64 30l10 22 24 2-18 16 5 24-21-12-21 12 5-24-18-16 24-2 10-22Z" fill="rgba(255,255,255,.20)"/>
-      <ellipse cx="50" cy="36" rx="10" ry="5.2" fill="rgba(255,255,255,.62)" transform="rotate(-20 50 36)"/>
-      <path d="M92 52l10 1-8 7" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M64 30l10 22 24 2-18 16 5 24-21-12-21 12 5-24-18-16 24-2 10-22Z" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.2"/>
+
+      <!-- highlights -->
+      <ellipse cx="50" cy="36" rx="10.5" ry="5.5" fill="rgba(255,255,255,.62)" transform="rotate(-20 50 36)"/>
+      <path d="M92 52l10 1-8 7" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M46 88l18-10 18 10" fill="none" stroke="rgba(120,60,0,.12)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="64" cy="58" r="3" fill="rgba(255,255,255,.25)"/>
     </g>`,
-    `<radialGradient id="${uid}-sc" cx="38%" cy="28%" r="75%"><stop offset="0%" stop-color="#fffde8"/><stop offset="30%" stop-color="#ffe97a"/><stop offset="68%" stop-color="#f2b31f"/><stop offset="100%" stop-color="#bf6800"/></radialGradient>`);
+    `<radialGradient id="${uid}-sc" cx="38%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#fffde8"/>
+      <stop offset="28%" stop-color="#ffe97a"/>
+      <stop offset="62%" stop-color="#f2b31f"/>
+      <stop offset="100%" stop-color="#b85f00"/>
+     </radialGradient>
+     <linearGradient id="${uid}-scstroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff7c8"/><stop offset="100%" stop-color="#e0a020"/>
+     </linearGradient>`);
 
   if (key === 'hammer_sickle') return base(`
     <g>
+      <!-- emblem base -->
       <circle cx="64" cy="64" r="52" fill="url(#${uid}-bg)"/>
-      <circle cx="64" cy="64" r="52" fill="url(#${uid}-gloss)" opacity=".12"/>
-      <circle cx="64" cy="64" r="49" fill="none" stroke="rgba(255,215,140,.18)" stroke-width="2"/>
-      <circle cx="64" cy="64" r="44" fill="none" stroke="rgba(255,230,170,.10)" stroke-width="1.5"/>
+      <circle cx="64" cy="64" r="52" fill="url(#${uid}-gloss)" opacity=".14"/>
+      <circle cx="64" cy="64" r="49" fill="none" stroke="url(#${uid}-rim)" stroke-width="2.4"/>
+      <circle cx="64" cy="64" r="44" fill="none" stroke="rgba(255,230,170,.12)" stroke-width="1.5"/>
+
+      <!-- symbol -->
       <path d="M82 26c15 4 26 18 26 34 0 22-18 40-40 40-10 0-19-4-26-10l5-5c6 5 13 8 21 8 18 0 33-15 33-33 0-13-8-24-20-29l1-5Z" fill="url(#${uid}-hs)"/>
-      <path d="M84 28c12 4 20 15 20 28 0 18-14 32-32 32-7 0-14-2-19-6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M84 28c12 4 20 15 20 28 0 18-14 32-32 32-7 0-14-2-19-6" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="3" stroke-linecap="round"/>
       <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="url(#${uid}-hs2)"/>
       <path d="M58 33 L88 33 L88 45 L58 45 Z" transform="rotate(-45 73 39)" fill="url(#${uid}-hs2)"/>
       <path d="M34 82l6-6 14 14-6 6z" fill="url(#${uid}-hs2)"/>
-      <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="none" stroke="rgba(255,245,200,.28)" stroke-width="1"/>
-      <ellipse cx="50" cy="48" rx="10" ry="6" fill="rgba(255,255,255,.10)" transform="rotate(-20 50 48)"/>
+
+      <!-- outlines / polish -->
+      <path d="M82 26c15 4 26 18 26 34 0 22-18 40-40 40-10 0-19-4-26-10l5-5c6 5 13 8 21 8 18 0 33-15 33-33 0-13-8-24-20-29l1-5Z" fill="none" stroke="rgba(255,245,200,.22)" stroke-width="1"/>
+      <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="none" stroke="rgba(255,245,200,.24)" stroke-width="1"/>
+      <path d="M58 33 L88 33 L88 45 L58 45 Z" transform="rotate(-45 73 39)" fill="none" stroke="rgba(255,245,200,.24)" stroke-width="1"/>
+      <ellipse cx="50" cy="46" rx="10" ry="6.5" fill="rgba(255,255,255,.12)" transform="rotate(-20 50 46)"/>
     </g>`,
-    `<radialGradient id="${uid}-bg" cx="38%" cy="30%" r="75%"><stop offset="0%" stop-color="#d25248"/><stop offset="55%" stop-color="#8d1f20"/><stop offset="100%" stop-color="#4a1010"/></radialGradient>
-     <linearGradient id="${uid}-hs" x1="30" y1="20" x2="95" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7cf"/><stop offset="50%" stop-color="#f3cc45"/><stop offset="100%" stop-color="#c88918"/></linearGradient>
-     <linearGradient id="${uid}-hs2" x1="20" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3bf"/><stop offset="50%" stop-color="#efc243"/><stop offset="100%" stop-color="#c28316"/></linearGradient>`);
+    `<radialGradient id="${uid}-bg" cx="36%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#de5a52"/>
+      <stop offset="50%" stop-color="#9a2324"/>
+      <stop offset="100%" stop-color="#4a1010"/>
+     </radialGradient>
+     <linearGradient id="${uid}-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe9a8"/><stop offset="100%" stop-color="#c98a24"/>
+     </linearGradient>
+     <linearGradient id="${uid}-hs" x1="30" y1="20" x2="95" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff8d2"/><stop offset="50%" stop-color="#f3cc45"/><stop offset="100%" stop-color="#c88918"/>
+     </linearGradient>
+     <linearGradient id="${uid}-hs2" x1="20" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4c2"/><stop offset="50%" stop-color="#efc243"/><stop offset="100%" stop-color="#c28316"/>
+     </linearGradient>`);
 
   return `<span class="special-symbol-fallback" role="img" aria-label="${name}">${name}</span>`;
 }
