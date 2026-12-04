@@ -5824,3 +5824,44 @@ body.animations-off .reel.spinning .reel-track {
 .lb-filters.lb-segmented:has(.lb-filter:nth-child(2).active) .lb-seg-indicator{ transform:translateX(0%); }
 .lb-filters.lb-segmented:has(.lb-filter:nth-child(3).active) .lb-seg-indicator{ transform:translateX(100%); }
 .lb-filters.lb-segmented:has(.lb-filter:nth-child(4).active) .lb-seg-indicator{ transform:translateX(200%); }
+
+
+/* Leaderboard rows */
+.leaderboard-list.lb-list-modern{
+  max-height:280px !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding-right:4px;
+}
+.lb-list-modern .leaderboard-row{
+  grid-template-columns:48px 36px minmax(0,1fr) auto !important;
+  align-items:center !important;
+}
+.lb-list-modern .leaderboard-row .lb-rank{ text-align:left; }
+.lb-list-modern .leaderboard-row .lb-balance{ text-align:right !important; justify-self:end; white-space:nowrap; }
+.lb-list-modern .leaderboard-row .lb-name-wrap{ min-width:0; }
+.lb-last{
+  background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(220,80,70,.20) !important;
+}
+.lb-last .lb-rank,
+.lb-last .lb-balance,
+.lb-last .lb-name-text,
+.lb-last .lb-tag{
+  color:rgba(245,245,247,.58) !important;
+}
+.lb-last .lb-tag{ color:rgba(245,245,247,.45) !important; }
+
+@media (max-width: 680px){
+  .lb-list-modern .leaderboard-row{
+    grid-template-columns:36px 28px minmax(0,1fr) auto !important;
+    gap:8px !important;
+    align-items:center !important;
+  }
+  .lb-list-modern .leaderboard-row .lb-balance{
+    grid-column:auto !important;
+    padding-left:0 !important;
+    margin-top:0 !important;
+    text-align:right !important;
+  }
+}
