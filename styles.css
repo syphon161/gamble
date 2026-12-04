@@ -1434,3 +1434,27 @@ body {
 
 .site-copyright{position:fixed;left:12px;bottom:10px;z-index:20;font-size:11px;font-weight:600;color:rgba(245,242,235,.45);letter-spacing:.3px;pointer-events:none;user-select:none;text-shadow:0 1px 4px rgba(0,0,0,.35);}
 
+
+
+/* Global chat + avatars */
+.chat-wrap{display:flex;flex-direction:column;gap:10px;min-height:320px}
+.chat-messages{min-height:260px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.18)}
+.chat-empty{color:#a9a39c;font-size:12px;padding:18px;text-align:center}
+.chat-msg{display:flex;gap:10px;align-items:flex-start}
+.chat-msg.mine{flex-direction:row-reverse}
+.chat-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 34px;border:1px solid rgba(255,255,255,.12);background:#2a2a2f}
+.chat-avatar-fallback{display:flex;align-items:center;justify-content:center;font-weight:800;color:#f3d27a}
+.chat-bubble{max-width:78%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.chat-msg.mine .chat-bubble{background:rgba(212,170,70,.12);border-color:rgba(212,170,70,.22)}
+.chat-msg.jonas .chat-bubble{background:rgba(190,60,50,.12);border-color:rgba(190,60,50,.22)}
+.chat-meta{display:flex;gap:8px;align-items:baseline;margin-bottom:4px;font-size:11px}
+.chat-name{font-weight:800;color:#f0e6d8}
+.chat-time{color:#9f9891;font-size:10px}
+.chat-text{font-size:13px;line-height:1.35;color:#ece6de;white-space:pre-wrap;word-break:break-word}
+.chat-compose{display:flex;gap:8px}
+.chat-input{flex:1;min-width:0;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:#fff;padding:10px 12px}
+.chat-send{min-width:96px}
+.profile-avatar-img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid rgba(232,190,90,.45);box-shadow:0 6px 18px rgba(0,0,0,.35);flex:0 0 72px}
+.lb-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;border:1px solid rgba(255,255,255,.12);background:#2a2a2f}
+.lb-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#f2d57a}
+.leaderboard-row .lb-avatar{margin-right:8px}

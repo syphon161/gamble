@@ -167,6 +167,7 @@ const DEFAULT_STATE = () => ({
   god: false,
   admin: false,
   player: '',
+  avatarUrl: '',
   muted: false,
   musicEnabled: true,
   turbo: false,
@@ -260,6 +261,7 @@ const cloud = {
   applyProfile(row) {
     if (!row || typeof row !== 'object') return;
     if (typeof row.player_name === 'string' && row.player_name) state.player = row.player_name.slice(0, 24);
+    if (typeof row.avatar_url === 'string') state.avatarUrl = row.avatar_url;
     if (Number.isFinite(Number(row.balance))) state.balance = Math.max(0, Math.round(Number(row.balance)));
     if (Number.isFinite(Number(row.bet_index))) state.betIndex = clamp(Math.round(Number(row.bet_index)), 0, BETS.length - 1);
     if (Number.isFinite(Number(row.spins))) state.spins = Math.max(0, Math.round(Number(row.spins)));
@@ -370,6 +372,7 @@ function save() {
       god: state.god,
       admin: state.admin,
       player: state.player,
+      avatarUrl: state.avatarUrl || '',
       muted: state.muted,
       musicEnabled: state.musicEnabled,
       turbo: state.turbo,
@@ -406,6 +409,7 @@ function initSave() {
         state.god = !!d.god;
         state.admin = !!d.admin;
         if (typeof d.player === 'string') state.player = d.player.slice(0, 24);
+        if (typeof d.avatarUrl === 'string') state.avatarUrl = d.avatarUrl;
         state.muted = !!d.muted;
         state.musicEnabled = d.musicEnabled !== false;
         state.turbo = !!d.turbo;
@@ -959,6 +963,7 @@ function imageWithFallback(key) {
 function openModal(html,klass=''){$('modalContent').className=`modal ${klass}`;$('modalContent').innerHTML=html;$('modalBackdrop').classList.add('open');state.currentModal=klass;}
 function closeModal(){
   const previous=state.currentModal;
+  if (previous === 'chat-modal') stopChatPolling();
   jonasSceneTimers.forEach(clearTimeout); jonasSceneTimers=[];
   const player=$('communistTikTokPlayer');
   if(player){player.src='about:blank';}
@@ -1304,6 +1309,8 @@ function showJonasMessage(msg){
   if(!Array.isArray(state.jonasChatHistory)) state.jonasChatHistory=[];
   state.jonasChatHistory.push({msg, ts: Date.now()});
   if(state.jonasChatHistory.length>40) state.jonasChatHistory = state.jonasChatHistory.slice(-40);
+  // Sync Jonas message to global chat for everyone
+  pushJonasChatMessage(msg);
 }
 function toggleJonasMessages(){state.jonasEnabled=!state.jonasEnabled;state.jonasTimer=state.jonasEnabled?15:0;if(!state.jonasEnabled)$('jonasNotice').classList.remove('show');commandLog(`Jonas-Nachrichten ${state.jonasEnabled?'aktiviert':'deaktiviert'}.`);toast(`Jonas-Meldungen ${state.jonasEnabled?'AN':'AUS'}`);}
 function startCapitalistFinale(){
@@ -1616,57 +1623,205 @@ function showJonasChat(){
   $('openJonasProfileFromChat').onclick = () => { audio('click',.25); showJonasProfile(); };
 }
 
-function showProfile(key){
+function showProfile(key, opts = {}){
   if (key === 'jonas') { showJonasProfile(); return; }
   const p = (state.player || 'GAST').trim();
   const pl = p.toLowerCase();
-  const esc = (s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  let profile;
-  if (key === 'silas') {
-    profile = {
-      name:'Silas', subtitle:'Solider Grinder Â· immer im Plus (angeblich)', color:'#7fcf93',
-      stats:[
-        ['KONTOSTAND','24.780 Coins'],['GRÃ–SSTER GEWINN','3.420 Coins'],['SPINS','1.284'],
-        ['LIEBLINGSSTRATEGIE','Langsam, aber sicher'],['GLÃœCK','Stabil'],['RISIKOLEVEL','Mittel']
-      ], note:'Status: Grindt seit Stunden und nennt es "Investmentstrategie".'
-    };
-  } else if (key === 'julian') {
-    profile = {
-      name:'Julian', subtitle:'Vorsichtig reich Â· Cashout im Herzen', color:'#86b7ff',
-      stats:[
-        ['KONTOSTAND','18.420 Coins'],['GRÃ–SSTER GEWINN','2.150 Coins'],['SPINS','842'],
-        ['LIEBLINGSSTRATEGIE','Klein einsetzen, groÃŸ fÃ¼hlen'],['GLÃœCK','Ãœberraschend gut'],['RISIKOLEVEL','Niedrig']
-      ], note:'Status: Hat schon 3x Ã¼berlegt, ob er Ã¼berhaupt spinnen soll.'
-    };
-  } else {
-    const isYou = pl === String(key).toLowerCase() || key === '__player';
-    const name = key === '__player' ? p : String(key);
-    profile = {
-      name, subtitle: isYou ? 'Das bist du Â· echte Stats' : 'Spielerprofil', color:'#e0b85c',
-      stats:[
-        ['KONTOSTAND', `${fmt(Math.max(0, Math.round(state.balance)))} Coins`],
-        ['LETZTER GEWINN', `${fmt(Math.max(0, Math.round(state.lastWin||0)))} Coins`],
-        ['SPINS', String(state.spins||0)],
-        ['FREISPIELE', String(state.freeSpins||0)],
-        ['MODUS', state.communist ? 'Kommunismus' : (state.god ? 'God Mode' : 'Standard')],
-        ['STATUS', state.gameOver ? 'Game Over' : 'Im Spiel']
-      ], note: isYou ? 'Status: Deine echten Live-Stats aus dieser Session.' : 'Status: Spielerprofil.'
-    };
-  }
+  const esc = (str)=>String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const isYou = key === '__player' || String(key).toLowerCase() === pl;
+  const name = key === '__player' ? p : (String(key).startsWith('user:') ? (opts.name || 'Spieler') : String(key));
+  const avatarUrl = isYou ? (state.avatarUrl || '') : (opts.avatarUrl || '');
+  const profile = {
+    name,
+    subtitle: isYou ? 'Das bist du — echte Stats' : 'Spielerprofil',
+    color:'#e0b85c',
+    stats: isYou ? [
+      ['KONTOSTAND', `${fmt(Math.max(0, Math.round(state.balance)))} Coins`],
+      ['LETZTER GEWINN', `${fmt(Math.max(0, Math.round(state.lastWin||0)))} Coins`],
+      ['SPINS', String(state.spins||0)],
+      ['FREISPIELE', String(state.freeSpins||0)],
+      ['MODUS', state.communist ? 'Kommunismus' : (state.god ? 'God Mode' : 'Standard')],
+      ['STATUS', state.gameOver ? 'Game Over' : 'Im Spiel']
+    ] : [
+      ['KONTOSTAND', `${fmt(Math.max(0, Math.round(Number(opts.balance)||0)))} Coins`],
+      ['SPINS', String(Math.max(0, Math.round(Number(opts.spins)||0)))],
+      ['STATUS', 'Cloud-Profil'],
+      ['ACCOUNT', 'Gespeichert']
+    ],
+    note: isYou ? 'Status: Deine echten Live-Stats aus dieser Session.' : (opts.tag || 'Status: Spielerprofil.')
+  };
   const initial = esc((profile.name||'?').trim().charAt(0).toUpperCase() || '?');
+  const avatarHtml = avatarUrl
+    ? `<img class="profile-avatar-img" src="${esc(avatarUrl)}" alt="Profilbild">`
+    : `<div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>`;
   const statsHtml = profile.stats.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+  const avatarAction = isYou ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button></div>` : '';
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
     <div class="jonas-profile-head">
-      <div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>
+      ${avatarHtml}
       <div>
         <h2 style="margin:0 0 4px">${esc(profile.name)}</h2>
         <p style="margin:0;color:#cfc8be;font-weight:700">${esc(profile.subtitle)}</p>
       </div>
     </div>
+    ${avatarAction}
     <div class="admin-stats jonas-stats-grid">${statsHtml}</div>
     <p style="font-size:12px;color:#b8b1aa">${esc(profile.note)}</p>
-    <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">SCHLIESSEN</button></div>`, 'profile-modal');
+    <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">SCHLIESSEN</button></div>`, isYou ? 'profile-modal profile-modal-self' : 'profile-modal');
   $('closeProfileModal').onclick = closeModal;
+  const cab = $('changeAvatarBtn');
+  if (cab) cab.onclick = openAvatarPicker;
+}
+
+
+let chatPollTimer = null;
+let chatLastRenderedId = 0;
+
+function esc(s){ return escapeHtml(s); }
+
+async function uploadOwnAvatar(file){
+  if (!cloud.enabled || !cloud.user) { toast('Cloud nicht verbunden.'); return; }
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('Bitte ein Bild auswählen.'); return; }
+  if (file.size > 2 * 1024 * 1024) { toast('Bild ist zu groß (max. 2 MB).'); return; }
+  try {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+    const path = `${cloud.user.id}/${Date.now()}.${ext}`;
+    const { error: upErr } = await cloud.client.storage.from('avatars').upload(path, file, { upsert: true, cacheControl: '3600' });
+    if (upErr) throw upErr;
+    const { data } = cloud.client.storage.from('avatars').getPublicUrl(path);
+    const url = data?.publicUrl || '';
+    if (!url) throw new Error('Keine Public URL');
+    state.avatarUrl = url;
+    save();
+    await cloud.pushSave();
+    toast('Profilbild aktualisiert.');
+    renderUI();
+    // refresh profile modal if open
+    if (state.currentModal === 'profile-modal' || state.currentModal === 'profile-modal-self') showProfile('__player');
+  } catch (e) {
+    console.warn('Avatar upload failed', e);
+    toast('Profilbild-Upload fehlgeschlagen (Bucket/SQL prüfen).');
+  }
+}
+
+function openAvatarPicker(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) uploadOwnAvatar(f); };
+  inp.click();
+}
+
+function renderChatMessages(items){
+  const box = $('globalChatMessages');
+  if (!box) return;
+  if (!Array.isArray(items) || !items.length) {
+    box.innerHTML = '<div class="chat-empty">Noch keine Nachrichten. Schreib was!</div>';
+    return;
+  }
+  box.innerHTML = items.map(m => {
+    const mine = cloud.user && m.user_id === cloud.user.id;
+    const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
+    const name = esc(m.player_name || 'GAST');
+    const msg = esc(m.message || '');
+    const avatar = m.avatar_url ? `<img class="chat-avatar" src="${esc(m.avatar_url)}" alt="">` : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
+    const cls = `chat-msg${mine ? ' mine' : ''}${isJonas ? ' jonas' : ''}`;
+    const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="${cls}">
+      ${avatar}
+      <div class="chat-bubble">
+        <div class="chat-meta"><span class="chat-name">${name}${mine ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
+        <div class="chat-text">${msg}</div>
+      </div>
+    </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+  const last = items[items.length-1];
+  if (last && last.id) chatLastRenderedId = Math.max(chatLastRenderedId, Number(last.id)||0);
+}
+
+async function loadChatMessages(){
+  if (!cloud.enabled || !cloud.client) {
+    renderChatMessages([]);
+    return;
+  }
+  try {
+    const { data, error } = await cloud.client
+      .from('chat_messages')
+      .select('id,user_id,player_name,avatar_url,message,kind,created_at')
+      .order('created_at', { ascending: false })
+      .limit(60);
+    if (error) throw error;
+    const items = Array.isArray(data) ? data.slice().reverse() : [];
+    renderChatMessages(items);
+  } catch (e) {
+    console.warn('Chat load failed', e);
+    const box = $('globalChatMessages');
+    if (box) box.innerHTML = '<div class="chat-empty">Chat konnte nicht geladen werden (SQL/Tabellen prüfen).</div>';
+  }
+}
+
+async function sendChatMessage(){
+  if (!cloud.enabled || !cloud.user || !cloud.client) { toast('Cloud nicht verbunden.'); return; }
+  const inp = $('globalChatInput');
+  if (!inp) return;
+  const msg = (inp.value || '').trim().slice(0, 500);
+  if (!msg) return;
+  inp.value = '';
+  try {
+    const payload = {
+      user_id: cloud.user.id,
+      player_name: (state.player || 'GAST').slice(0,24),
+      avatar_url: state.avatarUrl || null,
+      message: msg,
+      kind: (String(state.player||'').toLowerCase() === 'jonas') ? 'jonas' : 'user'
+    };
+    const { error } = await cloud.client.from('chat_messages').insert(payload);
+    if (error) throw error;
+    await loadChatMessages();
+  } catch (e) {
+    console.warn('Chat send failed', e);
+    toast('Nachricht konnte nicht gesendet werden.');
+  }
+}
+
+async function pushJonasChatMessage(msg){
+  if (!cloud.enabled || !cloud.user || !cloud.client) return;
+  try {
+    await cloud.client.from('chat_messages').insert({
+      user_id: cloud.user.id,
+      player_name: 'Jonas',
+      avatar_url: state.avatarUrl || null,
+      message: String(msg || '').slice(0,500),
+      kind: 'jonas'
+    });
+  } catch (e) {
+    console.warn('Jonas chat sync failed', e);
+  }
+}
+
+function stopChatPolling(){ if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; } }
+
+function showGlobalChat(){
+  stopChatPolling();
+  openModal(`<div class="eyebrow">GLOBALER CHAT</div>
+    <h2>Casino Chat</h2>
+    <p style="font-size:12px;color:#b8b1aa;margin-bottom:10px">Live-Chat für alle Spieler. Jonas-Nachrichten erscheinen hier auch.</p>
+    <div class="chat-wrap">
+      <div id="globalChatMessages" class="chat-messages"><div class="chat-empty">Lade Chat...</div></div>
+      <div class="chat-compose">
+        <input id="globalChatInput" class="chat-input" maxlength="500" placeholder="Nachricht schreiben..." />
+        <button class="primary-btn chat-send" id="globalChatSend">SENDEN</button>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">SCHLIESSEN</button></div>`, 'chat-modal');
+  $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
+  $('globalChatSend').onclick = sendChatMessage;
+  const inp = $('globalChatInput');
+  if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
+  loadChatMessages();
+  chatPollTimer = setInterval(()=>{ if (state.currentModal === 'chat-modal') loadChatMessages(); }, 4000);
 }
 
 async function showLeaderboard(){
@@ -1733,7 +1888,13 @@ async function showLeaderboard(){
       audio('click',.25);
       const key = row.getAttribute('data-profile');
       if (key && key.startsWith('user:')) {
-        showCloudProfile(row.getAttribute('data-name')||'Spieler', Number(row.getAttribute('data-balance'))||0, row.getAttribute('data-tag')||'', Number(row.getAttribute('data-spins'))||0);
+        showProfile(key, {
+          name: row.getAttribute('data-name')||'Spieler',
+          balance: Number(row.getAttribute('data-balance'))||0,
+          tag: row.getAttribute('data-tag')||'',
+          spins: Number(row.getAttribute('data-spins'))||0,
+          avatarUrl: row.getAttribute('data-avatar')||''
+        });
         return;
       }
       showProfile(key); 
@@ -1780,6 +1941,7 @@ function setupEvents(){
   $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
   const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
+  const chatBtn=$('chatBtn'); if(chatBtn) chatBtn.addEventListener('click', showGlobalChat);
   const jonasNotice=$('jonasNotice');
   if(jonasNotice){
     jonasNotice.addEventListener('click', ()=>{ audio('click',.25); showJonasChat(); });
