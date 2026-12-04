@@ -5114,3 +5114,17 @@ body.reduced-motion *::after {
 .cabinet-inner {
   padding: 8px !important;
 }
+
+
+/* Consistent symbol lighting */
+.symbol-cell svg,
+.symbol-cell .slot-symbol-art img {
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.26)) drop-shadow(0 1px 1px rgba(0,0,0,.18)) !important;
+}
+.pay-symbol-icon svg,
+.pay-symbol-icon img {
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.20)) !important;
+}
+.symbol-cell svg * {
+  vector-effect: non-scaling-stroke;
+}
