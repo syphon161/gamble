@@ -96,7 +96,19 @@ body {
 }
 button, input { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 2px !important;
+}
+input:focus, select:focus, textarea:focus, .chat-input:focus {
+  outline: none !important;
+  border-color: rgba(232,194,106,.55) !important;
+  box-shadow: 0 0 0 3px rgba(232,194,106,.12) !important;
+}
+.chat-input:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 2px !important;
+}
 .ambient { display: none !important; }
 
 /* A quiet, compact navigation bar */
@@ -1881,8 +1893,9 @@ body::before{
   color:#f6f2ff !important;
 }
 .modal input:focus,.chat-input:focus{
-  border-color:rgba(232,194,106,.40) !important;
-  box-shadow:0 0 0 3px rgba(255,255,255,.06) !important;
+  border-color:rgba(232,194,106,.55) !important;
+  box-shadow:0 0 0 3px rgba(232,194,106,.12) !important;
+  outline:none !important;
 }
 .primary-btn{
   background:linear-gradient(180deg, #f3da8e 0%, #d7ae58 100%) !important;
@@ -4029,7 +4042,7 @@ input[type="range"]{
   width:100%; min-width:0; height:28px; background:transparent; cursor:pointer; margin:0;
   --range-pct:50%;
 }
-input[type="range"]:focus-visible{ outline:2px solid rgba(216,184,106,.65); outline-offset:4px; border-radius:8px; }
+input[type="range"]:focus-visible{ outline:2px solid var(--gold) !important; outline-offset:2px !important; border-radius:8px; }
 input[type="range"]::-webkit-slider-runnable-track{
   height:8px; border-radius:999px; border:1px solid rgba(255,255,255,.10);
   background:linear-gradient(90deg, rgba(216,184,106,.95) 0%, rgba(167,139,250,.95) var(--range-pct), rgba(255,255,255,.10) var(--range-pct), rgba(255,255,255,.10) 100%);
@@ -4706,9 +4719,8 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 
 /* Chat input focus and scrollbar */
 .chat-input:focus{
-  outline:none !important;
-  border-color:rgba(216,184,106,.55) !important;
-  box-shadow:0 0 0 3px rgba(216,184,106,.10) !important;
+  border-color:rgba(232,194,106,.55) !important;
+  box-shadow:0 0 0 3px rgba(232,194,106,.12) !important;
 }
 .chat-messages{
   scrollbar-width:thin;
@@ -4870,4 +4882,20 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   background: rgba(22,22,26,.78) !important;
   backdrop-filter: blur(20px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+
+
+/* Gold focus ring (authoritative) */
+:where(button,input,select,textarea,a,[role="button"],[tabindex]):focus-visible,
+.chat-input:focus-visible {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 2px !important;
+}
+:where(button,input,select,textarea,a,[role="button"],[tabindex]):focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible, .chat-input:focus-visible {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 2px !important;
 }
