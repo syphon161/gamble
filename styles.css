@@ -2993,3 +2993,24 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
 @media (max-width: 700px){
   .chat-emoji-panel{ grid-template-columns: repeat(5, minmax(0,1fr)); }
 }
+
+
+/* Admin dashboard */
+.admin-subline{ margin-top:4px; font-size:11px; color:#bfb8d4; letter-spacing:.3px; }
+.admin-card{ position:relative; }
+.admin-stats-secondary{ margin-top:10px; }
+.admin-stats-secondary b{ font-size:13px; }
+.admin-audit-list{ display:flex; flex-direction:column; gap:8px; max-height:260px; overflow:auto; padding-right:4px; }
+.admin-audit-row{
+  display:grid; grid-template-columns: minmax(0,1fr) auto; gap:6px 10px;
+  padding:10px 12px; border-radius:12px;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+}
+.admin-audit-action{ font-size:11px; font-weight:800; color:#f4efe5; }
+.admin-audit-meta{ font-size:10px; color:#bfb8d4; margin-top:3px; word-break:break-word; }
+.admin-audit-time{ font-size:10px; color:#d8caa3; white-space:nowrap; }
+.admin-audit-details{ grid-column:1 / -1; font-size:10px; color:#9f99ad; word-break:break-word; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+@media (max-width: 700px){
+  .admin-audit-row{ grid-template-columns: 1fr; }
+  .admin-audit-time{ white-space:normal; }
+}

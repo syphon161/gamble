@@ -1704,6 +1704,10 @@ function renderUI() {
   $('spinBtn').disabled=state.spinning||state.gameOver;
   renderXpUI(true);
   $('adminBalance').textContent=fmt(state.balance);$('adminPlayer').textContent=state.player||'GAST';$('adminSpins').textContent=state.spins;$('adminMode').textContent=state.communist?'KOMMUNISMUS':state.god?'GOD':'STANDARD';
+  const al=$('adminLevel'); if(al) al.textContent = String(Math.max(1, Math.round(Number(state.level)||1)));
+  const ax=$('adminXp'); if(ax) ax.textContent = fmt(Math.max(0, Math.round(Number(state.xp)||0)));
+  const as=$('adminSessionState'); if(as) as.textContent = state.spinning ? 'SPINNT' : (state.auto ? 'AUTO' : 'LIVE');
+  const ac=$('adminCloudState'); if(ac) ac.textContent = (cloud && cloud.enabled && cloud.user) ? 'VERBUNDEN' : 'OFFLINE';
   const luckVal = (Number.isFinite(Number(state.luckMult)) ? Number(state.luckMult) : 1);
   const luckSlider = $('luckMultSlider'); if (luckSlider && document.activeElement !== luckSlider) luckSlider.value = String(luckVal);
   const luckLabel = $('luckMultValue'); if (luckLabel) luckLabel.textContent = luckVal.toFixed(1) + 'x';
@@ -2109,7 +2113,42 @@ async function loadAdminAccounts(){
   }
 }
 
-function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts; if(isHeadAdmin()) loadAdminAccounts(); }
+async function logAdminAction(action, targetType=null, targetId=null, details={}){
+  try{
+    if(!cloud?.client || !isHeadAdmin()) return;
+    await cloud.client.rpc('admin_log_action', { p_action: action, p_target_type: targetType, p_target_id: targetId, p_details: details });
+  }catch(e){ console.warn('Audit log failed', e?.message||e); }
+}
+
+async function loadAdminAuditLog(){
+  const list = $('adminAuditList');
+  if(!list) return;
+  if(!isHeadAdmin()) { list.innerHTML = '<div class="chat-empty">Kein Zugriff.</div>'; return; }
+  list.innerHTML = '<div class="chat-empty">Lade Audit-Log...</div>';
+  try{
+    const { data, error } = await cloud.client.rpc('admin_get_audit_log', { p_limit: 30 });
+    if(error) throw error;
+    const rows = Array.isArray(data?.rows) ? data.rows : [];
+    if(!rows.length){ list.innerHTML = '<div class="chat-empty">Noch keine Audit-Einträge.</div>'; return; }
+    list.innerHTML = rows.map(r=>{
+      const when = r.created_at ? new Date(r.created_at).toLocaleString('de-DE') : '';
+      const details = escapeHtml(JSON.stringify(r.details || {}));
+      return `<div class="admin-audit-row">
+        <div class="admin-audit-main">
+          <div class="admin-audit-action">${escapeHtml(String(r.action||''))}</div>
+          <div class="admin-audit-meta">${escapeHtml(String(r.actor_name||'Admin'))} · ${escapeHtml(String(r.target_type||'-'))} ${escapeHtml(String(r.target_id||''))}</div>
+        </div>
+        <div class="admin-audit-time">${escapeHtml(when)}</div>
+        <div class="admin-audit-details">${details}</div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    console.warn('Audit load failed', e);
+    list.innerHTML = '<div class="chat-empty">Audit-Log nicht verfügbar (SQL v12 / Rechte prüfen).</div>';
+  }
+}
+
+function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts; const ab=$('refreshAuditBtn'); if(ab) ab.onclick=loadAdminAuditLog; if(isHeadAdmin()) { loadAdminAccounts(); loadAdminAuditLog(); } }
 function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); setActiveNav(null); }
 function commandLog(message){$('commandLog').textContent=message;renderUI();}
 
@@ -2438,6 +2477,7 @@ function startCapitalistFinale(){
 }
 
 function adminAction(action){
+  try{ logAdminAction('admin_action', 'local', String(action||''), {action:String(action||'')}); }catch(_){}
   unlockAudio();audio('click',.25);
   switch(action){
     case 'communism':toggleCommunism();commandLog('Kommunismus Edit geschaltet.');break;
@@ -3520,11 +3560,17 @@ async function getMyChatTimeout(){
 async function adminDeleteChatMessage(id){
   if (!isHeadAdmin() || !cloud.client) return;
   try {
-    const { data, error } = await cloud.client.from('chat_messages').delete().eq('id', id).select('id');
-    if (error) throw error;
-    if (!data || !data.length) throw new Error('Keine Nachricht gelöscht (RLS/Policy fehlt).');
+    let { data, error } = await cloud.client.rpc('admin_delete_chat_message', { p_message_id: Number(id) });
+    if (error) {
+      const res = await cloud.client.from('chat_messages').delete().eq('id', id).select('id');
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length) throw new Error('Keine Nachricht gelöscht (RLS/Policy fehlt).');
+      await logAdminAction('chat_delete_message_fallback', 'chat_message', String(id), {});
+    }
     toast('Nachricht gelöscht.');
     await loadChatMessages({silent:true});
+    refreshChatModerationStatus();
+    loadAdminAuditLog();
   } catch (e) {
     console.warn('Delete chat msg failed', e);
     toast('Löschen fehlgeschlagen: ' + ((e && (e.message||e.details)) || 'Fehler'));
@@ -3534,18 +3580,28 @@ async function adminDeleteChatMessage(id){
 async function adminTimeoutUser(userId, name, minutes){
   if (!isHeadAdmin() || !cloud.client || !cloud.user) return;
   try {
-    const until = new Date(Date.now() + minutes * 60 * 1000).toISOString();
-    const payload = {
-      user_id: userId,
-      player_name: (name||'User').slice(0,24),
-      until_at: until,
-      reason: `Timeout ${minutes} min`,
-      created_by: cloud.user.id,
-      created_at: new Date().toISOString()
-    };
-    const { error } = await cloud.client.from('chat_timeouts').upsert(payload, { onConflict: 'user_id' });
-    if (error) throw error;
+    let { data, error } = await cloud.client.rpc('admin_timeout_user', {
+      p_user_id: userId,
+      p_minutes: Math.max(1, Math.min(10080, Math.round(Number(minutes)||10))),
+      p_reason: `Timeout ${Math.max(1, Math.min(10080, Math.round(Number(minutes)||10)))} min`
+    });
+    if (error) {
+      const until = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+      const payload = {
+        user_id: userId,
+        player_name: (name||'User').slice(0,24),
+        until_at: until,
+        reason: `Timeout ${minutes} min`,
+        created_by: cloud.user.id,
+        created_at: new Date().toISOString()
+      };
+      const res2 = await cloud.client.from('chat_timeouts').upsert(payload, { onConflict: 'user_id' });
+      if (res2.error) throw res2.error;
+      await logAdminAction('chat_timeout_user_fallback', 'user', String(userId), {minutes});
+    }
     toast(`${name} für ${minutes} Min getimeoutet.`);
+    refreshChatModerationStatus();
+    loadAdminAuditLog();
   } catch (e) {
     console.warn('Timeout failed', e);
     toast('Timeout fehlgeschlagen: ' + ((e && (e.message||e.details)) || 'SQL/Policy fehlt'));
