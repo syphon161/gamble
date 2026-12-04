@@ -2244,3 +2244,114 @@ body::before{
 @media (prefers-reduced-motion: reduce){
   .bg-fx-gradient,.bg-fx-glow{ animation:none !important; }
 }
+
+/* ==========================================================
+   MOBILE / TABLET OPTIMIZATION (final pass)
+   ========================================================== */
+html, body { max-width: 100%; overflow-x: hidden !important; }
+img, svg, video, canvas { max-width: 100%; }
+button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-mod-btn, .settings-row {
+  min-height: 44px;
+}
+.bet-control button { width: 44px; height: 44px; }
+.help-button{ min-width:44px; min-height:44px; }
+.icon-close, .modal-x{ width:44px; height:44px; }
+
+/* Prevent horizontal overflow */
+.app-shell, .machine-layout, .control-deck, .cabinet-wrap, .cabinet-frame, .cabinet-inner,
+.side-panel, .admin-drawer, .modal, .chat-wrap, .chat-compose { min-width: 0; max-width: 100%; }
+.pay-row, .chat-row, .admin-account-row { min-width: 0; }
+.pay-symbol span, .chat-text, .admin-account-name, .admin-account-meta { overflow-wrap:anywhere; word-break:break-word; }
+
+/* Tablet */
+@media (max-width: 1100px){
+  .app-shell{
+    height:auto !important;
+    min-height: calc(100dvh - 72px) !important;
+    grid-template-rows: auto auto auto !important;
+    overflow: visible !important;
+  }
+  .machine-layout{ max-height:none !important; }
+  .cabinet-wrap{ min-height: 420px; }
+}
+
+/* Mobile layout */
+@media (max-width: 760px){
+  html, body{ overflow-y:auto !important; }
+  body{ overflow-x:hidden !important; }
+  .app-shell{
+    padding:10px 12px 16px !important;
+    gap:10px !important;
+    height:auto !important;
+  }
+  .machine-layout{
+    grid-template-columns: 1fr !important;
+    gap:12px !important;
+    max-height:none !important;
+  }
+  .cabinet-wrap{ order:-1; min-height: min(62vw, 420px) !important; }
+  .side-panel{ padding:14px !important; }
+  .paytable-panel{ order:2; }
+  .lines-panel{ order:3; }
+  .line-cards{ grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .control-deck{
+    grid-template-columns: 1fr !important;
+    gap:10px !important;
+    padding:14px !important;
+  }
+  .meter, .bet-meter{ padding:12px 14px !important; }
+  .meter strong, .bet-meter strong{ font-size:24px !important; }
+  .bet-control{ gap:10px !important; }
+  .bet-control strong{ min-width:72px; font-size:24px !important; }
+  .action-deck{ width:100%; }
+  .secondary-actions{ width:100%; }
+  .soft-button{ min-height:46px !important; }
+  .max-button{ min-height:44px !important; }
+  #spinBtn{ width:92px !important; height:92px !important; justify-self:center !important; }
+  .message-rail{ flex-wrap:wrap; gap:6px !important; }
+  #messageText{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
+}
+
+/* Small phones */
+@media (max-width: 420px){
+  .topbar{ padding-left:12px !important; padding-right:12px !important; }
+  .brand-name{ font-size:20px !important; }
+  .cabinet-wrap{ min-height: 72vw !important; }
+  .cabinet-top{ min-height:36px !important; padding:0 10px !important; }
+  .cabinet-caption{ font-size:9px !important; }
+  .line-cards{ grid-template-columns: 1fr 1fr !important; gap:6px !important; }
+  .pay-row{ grid-template-columns: minmax(0,1fr) 34px 34px 42px !important; gap:6px !important; }
+  .modal{ padding:18px !important; width:min(96vw, 580px) !important; }
+  .chat-compose{ flex-direction:column; }
+  .chat-send{ width:100%; }
+}
+
+/* Admin panel responsive */
+@media (max-width: 980px){
+  .admin-grid{ grid-template-columns: 1fr !important; }
+  .admin-stats{ grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+@media (max-width: 560px){
+  .admin-drawer{ padding:14px 12px !important; max-height: 88vh !important; border-radius:0 0 16px 16px !important; }
+  .admin-stats{ grid-template-columns: 1fr 1fr !important; gap:8px !important; }
+  .admin-button-grid{ grid-template-columns: 1fr !important; }
+  .command-row{ flex-direction:column; }
+  .command-row button{ width:100%; }
+  .admin-account-row{ grid-template-columns: 34px minmax(0,1fr) auto !important; gap:8px !important; }
+  .admin-account-row > :nth-child(4){ grid-column:2; }
+  .admin-account-row > :nth-child(5){ grid-column:3; }
+}
+
+/* Modal/chat mobile */
+@media (max-width: 700px){
+  .modal{ max-height: calc(100dvh - 24px) !important; overflow:auto !important; }
+  .leaderboard-table .row{ grid-template-columns: 42px minmax(0,1fr) 90px !important; }
+  .jonas-chat-layout{ grid-template-columns: 1fr !important; }
+  .jonas-chat-avatar{ width:72px !important; height:72px !important; }
+}
+
+/* Bottom nav safe area */
+@media (max-width: 760px){
+  .top-actions{ padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; bottom:0 !important; left:0 !important; right:0 !important; border-radius:18px 18px 0 0 !important; }
+  body{ padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+}
