@@ -228,6 +228,7 @@ const DEFAULT_STATE = () => ({
   currentModal: null,
   modalBack: null,
   jonasEnabled: false,
+  jonasChatEnabled: true,
   jonasTimer: 180,
   jonasNoticeTimer: 0,
   jonasIntroSeen: false,
@@ -307,6 +308,7 @@ const cloud = {
       music_enabled: state.musicEnabled !== false,
       turbo: !!state.turbo,
       jonas_enabled: !!state.jonasEnabled,
+      jonas_chat_enabled: state.jonasChatEnabled !== false,
       jonas_intro_seen: !!state.jonasIntroSeen,
       jonas_chat_history: Array.isArray(state.jonasChatHistory) ? state.jonasChatHistory.slice(-40) : [],
       last_result: String(state.lastResult || '').slice(0, 300),
@@ -333,6 +335,7 @@ const cloud = {
     state.musicEnabled = row.music_enabled !== false;
     state.turbo = !!row.turbo;
     state.jonasEnabled = !!row.jonas_enabled;
+    state.jonasChatEnabled = row.jonas_chat_enabled !== false;
     state.jonasIntroSeen = !!row.jonas_intro_seen;
     if (Array.isArray(row.jonas_chat_history)) state.jonasChatHistory = row.jonas_chat_history.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
     if (typeof row.last_result === 'string' && row.last_result) state.lastResult = row.last_result;
@@ -471,6 +474,7 @@ function initSave() {
         state.musicEnabled = d.musicEnabled !== false;
         state.turbo = !!d.turbo;
         state.jonasEnabled = !!d.jonasEnabled;
+        state.jonasChatEnabled = d.jonasChatEnabled !== false;
         state.jonasIntroSeen = !!d.jonasIntroSeen;
         if (Array.isArray(d.jonasChatHistory)) state.jonasChatHistory = d.jonasChatHistory.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
         if (typeof d.lastResult === 'string' && d.lastResult) state.lastResult = d.lastResult;
@@ -2011,11 +2015,14 @@ function openAvatarPicker(){
 function renderChatMessages(items){
   const box = $('globalChatMessages');
   if (!box) return;
-  if (!Array.isArray(items) || !items.length) {
+  let list = Array.isArray(items) ? items : [];
+  if (!state.jonasChatEnabled) list = list.filter(m => !(m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas'));
+  if (!list.length) {
     box.innerHTML = '<div class="chat-empty">Noch keine Nachrichten. Schreib was!</div>';
     return;
   }
-  box.innerHTML = items.map(m => {
+  const renderItems = list;
+  box.innerHTML = renderItems.map(m => {
     const mine = cloud.user && m.user_id === cloud.user.id;
     const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
     const isAdminMsg = String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId());
@@ -2033,7 +2040,7 @@ function renderChatMessages(items){
     </div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
-  const last = items[items.length-1];
+  const last = renderItems[renderItems.length-1];
   if (last && last.id) chatLastRenderedId = Math.max(chatLastRenderedId, Number(last.id)||0);
 }
 
@@ -2115,9 +2122,9 @@ function stopChatPolling(){ if (chatPollTimer) { clearInterval(chatPollTimer); c
 function showGlobalChat(){
   stopChatPolling();
   openModal(`<div class="eyebrow">GLOBALER CHAT</div>
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-right:44px">
       <div><h2 style="margin-bottom:4px">Casino Chat</h2><p style="font-size:12px;color:#b8b1aa;margin:0 0 10px">Live-Chat für alle Spieler. Jonas-Nachrichten erscheinen hier auch.</p></div>
-      <button class="ghost-btn" id="chatJonasToggle" style="white-space:nowrap">JONAS POPUPS: ${state.jonasEnabled?'AN':'AUS'}</button>
+      <button class="ghost-btn" id="chatJonasToggle" style="white-space:nowrap">JONAS IM CHAT: ${state.jonasChatEnabled?'AN':'AUS'}</button>
     </div>
     <div class="chat-wrap">
       <div id="globalChatMessages" class="chat-messages"><div class="chat-empty">Lade Chat...</div></div>
@@ -2129,7 +2136,7 @@ function showGlobalChat(){
     <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">ZURÜCK</button></div>`, 'chat-modal');
   $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
   $('globalChatSend').onclick = sendChatMessage;
-  const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { toggleJonasMessages(); showGlobalChat(); };
+  const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
   const inp = $('globalChatInput');
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
   loadChatMessages();
