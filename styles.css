@@ -347,10 +347,10 @@ input:focus, select:focus, textarea:focus, .chat-input:focus {
 
 /* Modals and entry screen */
 .modal-backdrop { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(3,3,5,.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 18px; animation: backdropIn .18s ease both; }
+.modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 18px; animation: backdropIn 240ms var(--ease-out) both; }
 @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.modal { width: min(580px,96vw); max-height: calc(100vh - 36px); overflow: auto; padding: 26px; position: relative; margin: auto; border: 1px solid rgba(240,211,154,.22); border-radius: 16px; background: #19191e; box-shadow: 0 32px 100px rgba(0,0,0,.66), inset 0 1px 0 rgba(255,255,255,.04); animation: modalIn .22s ease both; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal { width: min(580px,96vw); max-height: calc(100vh - 36px); overflow: auto; padding: 26px; position: relative; margin: auto; border: 1px solid rgba(240,211,154,.22); border-radius: 16px; background: #19191e; box-shadow: 0 32px 100px rgba(0,0,0,.66), inset 0 1px 0 rgba(255,255,255,.04); animation: modalIn 240ms var(--ease-out) both; }
 .modal h2 { margin: 5px 0 10px; color: var(--ink); font-size: clamp(25px,3vw,34px); line-height: 1.05; font-weight: 700; letter-spacing: -.7px; }
 .modal p { margin: 8px 0; color: var(--ink-soft); font-size: 13px; line-height: 1.55; }
 .modal .eyebrow { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .65px; }
@@ -4898,4 +4898,46 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 input:focus-visible, textarea:focus-visible, select:focus-visible, .chat-input:focus-visible {
   outline: 2px solid var(--gold) !important;
   outline-offset: 2px !important;
+}
+
+
+/* Motion system */
+button,
+.top-button,
+.soft-button,
+.max-button,
+.spin-button,
+.line-card,
+.pay-row,
+.admin-quick-btn,
+.settings-row,
+.chat-tab,
+.lb-filter {
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+button:active,
+.top-button:active,
+.soft-button:active,
+.max-button:active,
+.line-card:active,
+.admin-quick-btn:active,
+.settings-row:active,
+.chat-tab:active,
+.lb-filter:active {
+  transform: scale(.98);
+}
+.spin-button:active {
+  transform: translateY(1px) scale(.98);
+}
+body.animations-off *,
+body.animations-off *::before,
+body.animations-off *::after,
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
