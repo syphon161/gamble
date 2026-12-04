@@ -5375,3 +5375,28 @@ body.animations-off .reel.spinning .reel-track {
   .control-deck .bet-meter strong,
   .control-deck #betValue{ font-size:24px !important; }
 }
+
+
+/* Remove teal numbers (task 26) */
+.jackpot-amount{
+  color:#f5f5f7 !important;
+  text-shadow:none !important;
+}
+.jackpot-card.tier-mini .jackpot-amount,
+.jackpot-card.tier-major .jackpot-amount{
+  color:#f5f5f7 !important;
+  text-shadow:none !important;
+}
+.jackpot-card.tier-grand .jackpot-amount{
+  color:var(--gold-bright) !important;
+  text-shadow:0 0 18px rgba(232,194,106,.12) !important;
+}
+.win-meter strong{
+  color:var(--text) !important;
+  text-shadow:none !important;
+}
+.win-meter.win-counting strong,
+.win-meter.win-flash strong{
+  color:var(--gold-bright) !important;
+  text-shadow:0 0 18px rgba(232,194,106,.10) !important;
+}

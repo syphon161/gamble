@@ -1778,7 +1778,41 @@ function renderWinLineOverlay(wins, winTier='small'){
   host.appendChild(svg);
 }
 function renderUI() {
-  $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);$('winValue').textContent=fmt(state.lastWin);
+  $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);
+  const winEl = $('winValue');
+  const winMeter = document.querySelector('.win-meter');
+  const winTarget = Math.max(0, Math.round(Number(state.lastWin)||0));
+  if (winEl) {
+    if (winTarget > 0 && state._lastRenderedWin !== winTarget && !state.spinning) {
+      if (winEl._countRaf) cancelAnimationFrame(winEl._countRaf);
+      const start = performance.now();
+      const dur = 420;
+      const from = 0;
+      if (winMeter) winMeter.classList.add('win-counting');
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const v = Math.round(from + (winTarget - from) * eased);
+        winEl.textContent = fmt(v);
+        if (t < 1) { winEl._countRaf = requestAnimationFrame(step); }
+        else { winEl.textContent = fmt(winTarget); winEl._countRaf = null; }
+      };
+      winEl._countRaf = requestAnimationFrame(step);
+      state._lastRenderedWin = winTarget;
+    } else if (winTarget === 0) {
+      if (winEl._countRaf) { cancelAnimationFrame(winEl._countRaf); winEl._countRaf = null; }
+      winEl.textContent = fmt(0);
+      if (winMeter) winMeter.classList.remove('win-counting');
+      state._lastRenderedWin = 0;
+    } else if (state.spinning) {
+      if (winEl._countRaf) { cancelAnimationFrame(winEl._countRaf); winEl._countRaf = null; }
+      winEl.textContent = fmt(winTarget);
+      state._lastRenderedWin = winTarget;
+    } else {
+      winEl.textContent = fmt(winTarget);
+      state._lastRenderedWin = winTarget;
+    }
+  }
   $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE · ×${state.freeMult}`:'';
   $('spinCountLabel').textContent = `${state.spins} ${state.spins === 1 ? 'Spin' : 'Spins'}`;
   const playerName = (state.player||'GAST');
