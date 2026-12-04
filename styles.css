@@ -5456,3 +5456,122 @@ body.animations-off .reel.spinning .reel-track {
   background:rgba(232,194,106,.08) !important;
   border-color:rgba(232,194,106,.92) !important;
 }
+
+
+/* Unified switch component (task 29) */
+.ui-switch,
+.ui-switch-track,
+.toggle-switch,
+.toggle-ui,
+.switch-ui{
+  width:51px !important;
+  min-width:51px !important;
+  height:31px !important;
+  border-radius:999px !important;
+  background:rgba(120,120,128,.32) !important;
+  border:none !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important;
+  padding:2px !important;
+  box-sizing:border-box !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  position:relative !important;
+  vertical-align:middle !important;
+  transition:background-color 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms cubic-bezier(.2,.8,.2,1) !important;
+  flex:0 0 51px !important;
+  overflow:hidden !important;
+}
+.ui-switch .ui-switch-track{
+  width:100% !important;
+  min-width:0 !important;
+  height:100% !important;
+  padding:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  border:0 !important;
+  flex:1 1 auto !important;
+  overflow:visible !important;
+  display:flex !important;
+  align-items:center !important;
+}
+.ui-switch-thumb,
+.toggle-dot,
+.switch-knob{
+  width:27px !important;
+  height:27px !important;
+  min-width:27px !important;
+  border-radius:999px !important;
+  background:#ffffff !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.06) !important;
+  transform:translateX(0) !important;
+  transition:transform 220ms cubic-bezier(.2,.8,.2,1) !important;
+  margin:0 !important;
+  flex:0 0 27px !important;
+  display:block !important;
+}
+.ui-switch.is-on,
+.ui-switch-input:checked + .ui-switch-track,
+.ui-switch-input:checked + .ui-switch,
+.toggle-input:checked + .toggle-ui,
+#turboBtn.active .toggle-switch, #autoBtn.active .toggle-switch,
+#turboBtn[aria-pressed="true"] .toggle-switch, #autoBtn[aria-pressed="true"] .toggle-switch,
+#turboBtn.is-on .switch-ui, #autoBtn.is-on .switch-ui,
+#turboBtn[aria-pressed="true"] .switch-ui, #autoBtn[aria-pressed="true"] .switch-ui{
+  background:var(--gold) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.ui-switch.is-on .ui-switch-thumb,
+.ui-switch-input:checked + .ui-switch-track .ui-switch-thumb,
+.ui-switch-input:checked + .ui-switch .ui-switch-thumb,
+.toggle-input:checked + .toggle-ui .toggle-dot,
+#turboBtn.active .toggle-dot, #autoBtn.active .toggle-dot,
+#turboBtn[aria-pressed="true"] .toggle-dot, #autoBtn[aria-pressed="true"] .toggle-dot,
+#turboBtn.is-on .switch-knob, #autoBtn.is-on .switch-knob,
+#turboBtn[aria-pressed="true"] .switch-knob, #autoBtn[aria-pressed="true"] .switch-knob{
+  transform:translateX(20px) !important;
+  background:#ffffff !important;
+}
+
+
+/* Unified switch component (specific overrides) */
+#turboBtn .toggle-switch, #autoBtn .toggle-switch,
+#turboBtn .switch-ui, #autoBtn .switch-ui,
+#turboBtn.ui-switch-btn .toggle-switch, #autoBtn.ui-switch-btn .toggle-switch{
+  width:51px !important; min-width:51px !important; height:31px !important;
+  border-radius:999px !important; background:rgba(120,120,128,.32) !important;
+  border:none !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important;
+  padding:2px !important; box-sizing:border-box !important;
+  display:inline-flex !important; align-items:center !important; overflow:hidden !important;
+  transition:background-color 220ms cubic-bezier(.2,.8,.2,1) !important;
+}
+#turboBtn .toggle-dot, #autoBtn .toggle-dot,
+#turboBtn .switch-knob, #autoBtn .switch-knob{
+  width:27px !important; height:27px !important; min-width:27px !important;
+  border-radius:999px !important; background:#fff !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.06) !important;
+  transform:translateX(0) !important;
+  transition:transform 220ms cubic-bezier(.2,.8,.2,1) !important;
+  margin:0 !important; display:block !important;
+}
+#turboBtn.active .toggle-switch, #autoBtn.active .toggle-switch,
+#turboBtn[aria-pressed="true"] .toggle-switch, #autoBtn[aria-pressed="true"] .toggle-switch,
+#turboBtn.is-on .switch-ui, #autoBtn.is-on .switch-ui,
+#turboBtn[aria-pressed="true"] .switch-ui, #autoBtn[aria-pressed="true"] .switch-ui{
+  background:var(--gold) !important; background-image:none !important; box-shadow:none !important;
+}
+#turboBtn.active .toggle-dot, #autoBtn.active .toggle-dot,
+#turboBtn[aria-pressed="true"] .toggle-dot, #autoBtn[aria-pressed="true"] .toggle-dot,
+#turboBtn.is-on .switch-knob, #autoBtn.is-on .switch-knob,
+#turboBtn[aria-pressed="true"] .switch-knob, #autoBtn[aria-pressed="true"] .switch-knob{
+  transform:translateX(20px) !important; background:#fff !important;
+}
+
+
+#turboBtn:not(.active):not([aria-pressed="true"]) .toggle-dot,
+#autoBtn:not(.active):not([aria-pressed="true"]) .toggle-dot,
+#turboBtn:not(.active):not([aria-pressed="true"]) .switch-knob,
+#autoBtn:not(.active):not([aria-pressed="true"]) .switch-knob{
+  background:#ffffff !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.06) !important;
+}
