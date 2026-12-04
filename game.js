@@ -1293,17 +1293,22 @@ function renderLineCards() {
     return `<div class="line-card" data-line="${i}"><small>L${i+1}</small><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#d5b17d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/> <g fill="#f0d7ae">${dots}</g></svg></div>`;
   }).join('');
 }
-function renderGrid(highlights=[]) {
+function renderGrid(highlights=[], opts={}) {
   reelAnimFrames.forEach(id => cancelAnimationFrame(id));
   reelAnimFrames = [];
   const winMap = new Map();
   let idx = 0;
   highlights.forEach(w => (w.cells||[]).forEach(([c,r]) => { const k=`${c}-${r}`; if(!winMap.has(k)) winMap.set(k, idx++); }));
+  const bigWin = !!opts.bigWin;
+  const megaWin = !!opts.megaWin;
   $('reels').innerHTML=Array.from({length:COLS},(_,c)=>`<div class="reel" data-reel="${c}"><div class="reel-track">${Array.from({length:ROWS},(_,r)=>{
     const k=`${c}-${r}`; const wi=winMap.get(k); const isWin=wi!==undefined;
     const delay=isWin?` style="animation-delay:${wi*55}ms,${.42+wi*0.055}s"`:'';
-    return `<div class="symbol-cell ${isWin?'winning':''}" data-cell="${c}-${r}"${delay}>${symbolSvg(state.grid[c][r])}</div>`;
+    const cls = `symbol-cell ${isWin?'winning':''} ${(isWin&&bigWin)?'big-win':''} ${(isWin&&megaWin)?'mega-win':''}`.trim();
+    return `<div class="${cls}" data-cell="${c}-${r}"${delay}>${symbolSvg(state.grid[c][r])}</div>`;
   }).join('')}</div></div>`).join('');
+  const cab = document.querySelector('.cabinet-frame');
+  if (cab) { cab.classList.toggle('big-win-frame', bigWin && highlights.length>0); cab.classList.toggle('mega-win-frame', megaWin && highlights.length>0); }
 }
 function renderRollingGrid(outcome, rollDuration, stagger) {
   // Cancel any previous reel animations
@@ -2258,7 +2263,9 @@ function finishSpin(grid,bet,isFree){
   state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` · +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn – die nächste Runde wartet.';
   if(result.scatter){state.freeSpins+=result.scatter.fs;audio('scatter',.82);setTimeout(()=>audio('fs',.72),300);}else if(result.total>=bet*20)audio('win2',.82);else if(result.total>0)audio('win1',.72);else audio('stop',.48);
   state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS`:'Diesmal kein Treffer.';
-  renderGrid(result.wins);renderLineHighlights(result.wins);state.lastResult=result.scatter?`${state.lastResult} · +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
+  const bigWin = result.total >= bet*20;
+  const megaWin = result.total >= bet*50;
+  renderGrid(result.wins, {bigWin, megaWin});renderLineHighlights(result.wins);state.lastResult=result.scatter?`${state.lastResult} · +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
   state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
   if(result.total>0){ showWinBanner(result.total); animateWinAmount(result.total); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE â€¦`);audio('tick',.6);}
