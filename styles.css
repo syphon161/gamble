@@ -6133,3 +6133,49 @@ body.animations-off .reel.spinning .reel-track {
 @media (max-width: 680px){
   .chat-send{ width:40px !important; min-width:40px !important; flex:0 0 40px !important; }
 }
+
+
+/* Mod delete popover */
+.chat-msg .chat-mod-actions{
+  top:6px !important;
+  right:6px !important;
+  opacity:0;
+  pointer-events:none;
+}
+.chat-bubble:hover .chat-mod-actions,
+.chat-bubble:focus-within .chat-mod-actions,
+.chat-msg.show-mod .chat-mod-actions,
+.chat-msg:focus-within .chat-mod-actions{
+  opacity:1 !important;
+  pointer-events:auto !important;
+}
+@media (hover: none), (pointer: coarse){
+  .chat-msg .chat-mod-actions{ opacity:0; pointer-events:none; }
+  .chat-msg.show-mod .chat-mod-actions{ opacity:1 !important; pointer-events:auto !important; }
+}
+.chat-mod-btn.chat-mod-btn-icon{
+  width:28px !important;
+  height:28px !important;
+  min-width:28px !important;
+  min-height:28px !important;
+}
+.chat-del-confirm{
+  position:absolute;
+  top:34px;
+  right:0;
+  min-height:28px;
+  padding:0 10px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(28,28,32,.96);
+  color:#ffd7d2;
+  font-size:12px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  white-space:nowrap;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);
+  cursor:pointer;
+  z-index:5;
+}
+.chat-del-confirm:hover{ background:rgba(60,30,30,.96); }

@@ -3783,8 +3783,21 @@ function renderChatMessages(items){
       e.preventDefault(); e.stopPropagation();
       const id = btn.getAttribute('data-chat-del');
       if (!id) return;
-      if (!confirm('Nachricht wirklich löschen?')) return;
-      await adminDeleteChatMessage(id);
+      const wrap = btn.closest('.chat-mod-actions') || btn.parentElement;
+      const existing = wrap.querySelector('.chat-del-confirm');
+      if (existing) { existing.remove(); return; }
+      wrap.querySelectorAll('.chat-del-confirm').forEach(n=>n.remove());
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'chat-del-confirm';
+      c.textContent = 'Löschen?';
+      c.onclick = async (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        c.remove();
+        await adminDeleteChatMessage(id);
+      };
+      wrap.appendChild(c);
+      setTimeout(()=>{ c.remove(); }, 3000);
     };
   });
   box.querySelectorAll('[data-chat-timeout]').forEach(btn => {
@@ -3800,6 +3813,17 @@ function renderChatMessages(items){
       await adminTimeoutUser(uid, nm, mins);
     };
   });
+  box.querySelectorAll('.chat-msg').forEach(msg => {
+    let t=null, moved=false;
+    msg.addEventListener('touchstart', ()=>{ moved=false; t=setTimeout(()=>{ msg.classList.toggle('show-mod'); }, 450); }, {passive:true});
+    msg.addEventListener('touchmove', ()=>{ moved=true; clearTimeout(t); }, {passive:true});
+    msg.addEventListener('touchend', ()=>{ clearTimeout(t); }, {passive:true});
+  });
+  box.onclick = (e) => {
+    if (!e.target.closest('.chat-del-confirm') && !e.target.closest('[data-chat-del]')) {
+      box.querySelectorAll('.chat-del-confirm').forEach(n=>n.remove());
+    }
+  };
 }
 
 async function loadChatMessages(opts = {}){
