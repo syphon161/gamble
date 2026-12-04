@@ -4437,3 +4437,23 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .pay-symbol-name{ font-size:11px !important; }
 .pay-val-num{ font-size:11px !important; }
 .pay-head{ padding:0 4px 4px !important; margin-bottom:2px !important; font-size:9px !important; }
+
+
+/* Align payout columns */
+.side-panel.paytable-panel .pay-head,
+.side-panel.paytable-panel .pay-row{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 44px 44px 44px !important;
+  gap:8px !important;
+  padding-left:4px !important;
+  padding-right:4px !important;
+  box-sizing:border-box !important;
+}
+.side-panel.paytable-panel .pay-head span:not(:first-child),
+.side-panel.paytable-panel .pay-row .pay-val{
+  text-align:right !important;
+  justify-self:end !important;
+}
+.side-panel.paytable-panel .paytable-rows{
+  padding-right:0 !important;
+}
