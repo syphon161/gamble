@@ -1004,20 +1004,49 @@ function symbolSvg(key) {
 
   if (key === 'bar') return base(`
     <g>
-      <rect x="10" y="36" width="108" height="56" rx="16" fill="url(#${uid}-barbg)"/>
-      <rect x="10" y="36" width="108" height="56" rx="16" fill="url(#${uid}-gloss)" opacity=".16"/>
-      <rect x="16" y="42" width="96" height="44" rx="12" fill="none" stroke="url(#${uid}-frame)" stroke-width="3"/>
-      <rect x="16" y="42" width="96" height="44" rx="12" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
-      <g fill="#fff3c8" opacity=".9">
-        <circle cx="25" cy="49" r="2.8"/><circle cx="103" cy="49" r="2.8"/><circle cx="25" cy="79" r="2.8"/><circle cx="103" cy="79" r="2.8"/>
+      <!-- outer gold frame -->
+      <rect x="8" y="34" width="112" height="60" rx="18" fill="url(#${uid}-frame)"/>
+      <rect x="12" y="38" width="104" height="52" rx="14" fill="url(#${uid}-barbg)"/>
+      <rect x="12" y="38" width="104" height="52" rx="14" fill="url(#${uid}-gloss)" opacity=".18"/>
+
+      <!-- inner gold border -->
+      <rect x="18" y="44" width="92" height="40" rx="10" fill="none" stroke="url(#${uid}-innerframe)" stroke-width="3.2"/>
+      <rect x="20.5" y="46.5" width="87" height="35" rx="8.5" fill="none" stroke="rgba(255,245,200,.22)" stroke-width="1"/>
+
+      <!-- rivets / classic casino details -->
+      <g fill="url(#${uid}-rivet)">
+        <circle cx="26" cy="50" r="3"/><circle cx="102" cy="50" r="3"/>
+        <circle cx="26" cy="78" r="3"/><circle cx="102" cy="78" r="3"/>
       </g>
-      <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-bartxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="3">BAR</text>
-      <text x="64" y="76" text-anchor="middle" fill="none" stroke="rgba(255,245,200,.35)" stroke-width="0.8" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="3">BAR</text>
-      <ellipse cx="44" cy="48" rx="18" ry="6" fill="rgba(255,255,255,.12)"/>
+      <g fill="rgba(255,255,255,.55)">
+        <circle cx="25.2" cy="49.2" r="1"/><circle cx="101.2" cy="49.2" r="1"/>
+        <circle cx="25.2" cy="77.2" r="1"/><circle cx="101.2" cy="77.2" r="1"/>
+      </g>
+
+      <!-- BAR text -->
+      <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-bartxt)" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="3">BAR</text>
+      <text x="64" y="76" text-anchor="middle" fill="none" stroke="rgba(90,20,0,.35)" stroke-width="1.2" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="3">BAR</text>
+      <text x="64" y="76" text-anchor="middle" fill="none" stroke="rgba(255,245,210,.28)" stroke-width="0.7" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="3">BAR</text>
+
+      <!-- plastic gloss -->
+      <ellipse cx="46" cy="49" rx="22" ry="6.5" fill="rgba(255,255,255,.18)"/>
+      <path d="M24 84c16 4 64 4 80 0" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="2.5" stroke-linecap="round"/>
     </g>`,
-    `<linearGradient id="${uid}-barbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a5d6a"/><stop offset="45%" stop-color="#2a2d38"/><stop offset="100%" stop-color="#12131a"/></linearGradient>
-     <linearGradient id="${uid}-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0b8"/><stop offset="50%" stop-color="#e6b85a"/><stop offset="100%" stop-color="#a86b1d"/></linearGradient>
-     <linearGradient id="${uid}-bartxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8d0"/><stop offset="45%" stop-color="#f0c85e"/><stop offset="100%" stop-color="#c78724"/></linearGradient>`);
+    `<linearGradient id="${uid}-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff2b8"/><stop offset="45%" stop-color="#e8b84e"/><stop offset="100%" stop-color="#a86a16"/>
+     </linearGradient>
+     <linearGradient id="${uid}-barbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d84a4a"/><stop offset="45%" stop-color="#b81f2a"/><stop offset="100%" stop-color="#6f0d18"/>
+     </linearGradient>
+     <linearGradient id="${uid}-innerframe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3c0"/><stop offset="50%" stop-color="#efc45d"/><stop offset="100%" stop-color="#b87920"/>
+     </linearGradient>
+     <linearGradient id="${uid}-bartxt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff9d8"/><stop offset="40%" stop-color="#f3cf63"/><stop offset="100%" stop-color="#c98922"/>
+     </linearGradient>
+     <radialGradient id="${uid}-rivet" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#fff6cf"/><stop offset="100%" stop-color="#c98a24"/>
+     </radialGradient>`);
 
   if (key === 'seven') return base(`
     <g>
