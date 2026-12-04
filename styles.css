@@ -6031,3 +6031,45 @@ body.animations-off .reel.spinning .reel-track {
 .chat-jonas-label{ color:var(--text-2) !important; font-size:13px !important; }
 
 #chatJonasToggle.toggle-switch{ height:31px !important; min-height:31px !important; }
+
+
+/* Fix chat viewport height */
+.modal-backdrop:has(.modal.chat-modal){
+  padding:0 !important;
+  align-items:stretch !important;
+  overflow:hidden !important;
+}
+.modal.chat-modal{
+  display:flex !important;
+  flex-direction:column !important;
+  height:100dvh !important;
+  max-height:100dvh !important;
+  margin:0 auto !important;
+  padding-top:calc(8px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing:border-box !important;
+}
+.chat-shell{
+  display:flex !important;
+  flex-direction:column !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  height:100% !important;
+}
+.chat-topbar,
+.chat-mod-status,
+.chat-compose,
+.chat-emoji-panel,
+.chat-footnote,
+.chat-modal-actions{
+  flex:0 0 auto !important;
+}
+.chat-messages.chat-messages-main,
+.chat-messages,
+#globalChatMessages{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow-y:auto !important;
+}
