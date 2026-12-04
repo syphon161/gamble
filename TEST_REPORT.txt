@@ -1,0 +1,25 @@
+GambleSpaß v16 — Prüfergebnisse
+================================
+
+Bestanden:
+- JavaScript-Syntaxprüfung (node --check)
+- Browserlauf mit Chromium: kein pageerror
+- Viewports 1280x720, 1366x768 und 1920x1080: kein Dokument-Scrollen.
+- Viewport 390x844: kein horizontaler Overflow; Mobile-Layout scrollt vertikal.
+- Autoplay-Status nach jedem Start: AUS.
+- Spin-Button: Spin-Zähler inkrementiert; alle fünf Walzen bewegen sich; Animation stoppt mit Status BEREIT.
+- Hilfe-Dialog öffnet und schließt.
+- Sprite-Markup: 11 Sprite-Symbole, 10 davon in der Auszahlungsliste; keine fehlenden Sprite-Elemente.
+- Jonas-Intro: 4 Fotokarten, 2 Augenmarker, Laserlinien und Explosionen.
+- Jonas-Game-Over: Sequenz setzt Guthaben auf 1 Coin und zeigt Neustart.
+- 23 WAV-Dateien vorhanden und lesbar.
+- Start-Batch, Asset-Downloader und lokale Asset-Pfade geprüft.
+
+Testhinweis:
+- Browser-Szenarien verwenden lokale Testbilder, damit die Animation ohne Internet
+  geprüft werden kann. Die Originalfotos und das Original-Sprite-Sheet werden beim
+  ersten Windows-Start mit DOWNLOAD_VISUAL_ASSETS.ps1 heruntergeladen.
+- Die Originalbilder konnten in dieser Laufumgebung nicht in das ZIP kopiert werden.
+  Der erste Start benötigt daher Internet; danach liegen die Dateien lokal.
+- Audio-Dateiformate und Wiedergabeaufrufe geprüft, aber keine Lautsprecherprüfung.
+- Gewinnberechnung und Auszahlungswerte unverändert.

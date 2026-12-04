@@ -1,0 +1,1534 @@
+'use strict';
+
+/* GambleSpaß Web Edition
+   Browser-native UI: crisp CSS/SVG rendering, no Pygame/SDL dependency.
+   Audio samples are original synthesized WAV files bundled in assets/audio.
+*/
+
+const START_COINS = 10000;
+const BETS = [10, 20, 50, 100, 250, 500, 1000, 5000, 10000];
+const ADMIN_PASSWORD = 'aDmin161';
+const COLS = 5, ROWS = 3, LINES = 10;
+const FREE_MULT = 2;
+const PAY = {
+  cherry: {2:2,3:7,4:22,5:80}, lemon:{3:7,4:22,5:80}, grape:{3:11,4:38,5:135},
+  melon:{3:11,4:38,5:135}, clover:{3:18,4:68,5:225}, bell:{3:28,4:110,5:450},
+  bar:{3:45,4:175,5:700}, seven:{3:90,4:350,5:1750}, diamond:{3:135,4:550,5:2750},
+  crown:{3:225,4:1100,5:5500}, wild:{3:225,4:1100,5:5500}, hammer_sickle:{3:1,4:2,5:5}
+};
+const PAYLINES = [
+  [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+  [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,2,1]
+];
+const NORMAL_COUNTS = {cherry:7,lemon:7,grape:6,melon:6,clover:5,bell:4,bar:3,seven:2,diamond:2,crown:1,wild:2,scatter:2};
+const SYMBOL_NAMES = {cherry:'Kirsche',lemon:'Zitrone',grape:'Traube',melon:'Wassermelone',clover:'Kleeblatt',bell:'Glocke',bar:'BAR',seven:'Sieben',diamond:'Diamant',crown:'Krone',wild:'WILD',scatter:'Scatter',hammer_sickle:'Hammer & Sichel'};
+const SCATTER_PAY = {3:2,4:10,5:50};
+const FS_AWARD = {3:10,4:15,5:25};
+const JONAS_MESSAGES = [
+  'Jonas: bro ich bin finanziell gekocht 💀😭',
+  'Jonas: nahhh das war mein letzter coin... rip konto 🪦',
+  'Jonas: ich schwör die walzen haben persönlich beef mit mir 💀',
+  'Jonas: all-in gegangen. gehirn war aus. jetzt bin ich broke 😭😭',
+  'Jonas: chat ist das game over für mich?? 💀',
+  'Jonas: bro warum hab ich nochmal gedrückt... WARUM 😭',
+  'Jonas: mein kontostand sieht aus wie meine motivation: weg 💀',
+  'Jonas: "nur noch ein spin" hat mich wieder zerstört 🥀😭',
+  'Jonas: ich bin nicht broke, ich bin pre-rich... glaub ich... 💀',
+  'Jonas: die walzen haben mich gerade geframet, kein joke 😭',
+  'Jonas: real talk ich sollte schlafen gehen aber ich bin im delulu modus 💀',
+  'Jonas: hab grad mein imaginäres haus verloren 🏚️😭',
+  'Jonas: bruder ich hör die coins weinen 💀😭',
+  'Jonas: das war kein spin, das war ein hate crime gegen mein konto 💀',
+  'Jonas: ok kurz pause... *macht noch einen spin* ...ok ich bin weg 😭',
+  'Jonas: mein glück ist offiziell im minusbereich 🪦',
+  'Jonas: ich wollte flexen, jetzt bin ich nur noch broke 💀😭',
+  'Jonas: die krone hat mich angesehen und gesagt "nein." 🥀',
+  'Jonas: bro mein bankroll hat gerade den geist aufgegeben 💀',
+  'Jonas: ich pack das nicht... spin nochmal? nein. doch. 😭',
+  'Jonas: das casino hat mich grad geparentet 💀😭',
+  'Jonas: konto leer, vibe leer, alles leer 🪦',
+  'Jonas: ich bin legit am heulen vor diesen walzen rn 😭😭',
+  'Jonas: "vertrau mir bro" - mein letztes gehirnzelle 💀',
+  'Jonas: wer braucht schon geld, ich hab ja... ähm... ja nix 💀',
+  'Jonas: diese walzen sind toxisch, ich brauch distance 🥀😭',
+  'Jonas: schon wieder rot. ich seh nur noch rot. 💀',
+  'Jonas: gg an mein konto, war ne schöne zeit 🪦😭',
+  'Jonas: ich hab grad "NEIN DIGGA" durchs ganze zimmer geschrien 💀',
+  'Jonas: mein verlust-streak ist grad mein personality trait 💀😭',
+  'Jonas: spin gemacht, seele verloren, normaler dienstag 🥀',
+  'Jonas: ich bin so cooked, man kann mich servieren 💀😭',
+  'Jonas: hör auf mich anzulächeln scatter, du kommst eh nie 😭',
+  'Jonas: bro ich hab minus aura rn 💀',
+  'Jonas: mein geld: *existiert*  walzen: "lass mal fix ändern" 🪦',
+  'Jonas: ich brauche emotional support nach diesem spin 😭💀',
+  'Jonas: legit dachte ich bin der main character... bin npc 💀',
+  'Jonas: ok letzte chance... ne warte... ok jetzt wirklich letzte... 😭',
+  'Jonas: ich kann nicht mehr, meine coins können nicht mehr, niemand kann mehr 🪦',
+  'Jonas: dieser spin war persönlich. ich nehm das persönlich. 💀😭'
+];
+
+const ASSETS = {
+  // Genuine portrait photographs. The browser requests the real Commons image directly;
+  // a local copy is used first when DOWNLOAD_PORTRAITS.bat has been run.
+  karl_marx: {
+    local:'assets/portraits/karl_marx.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/f/fc/Karl_Marx_001_%28cropped%29.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Karl_Marx_001_(cropped).jpg'
+  },
+  christian_lindner: {
+    local:'assets/portraits/christian_lindner.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Christian_Lindner.jpg/960px-Christian_Lindner.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Christian_Lindner.jpg'
+  },
+  alice_weidel: {
+    local:'assets/portraits/alice_weidel.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/5/58/Alice_Weidel_in_2025.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Alice_Weidel_in_2025.jpg'
+  },
+  friedrich_merz: {
+    local:'assets/portraits/friedrich_merz.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/c/cc/Friedrich_Merz_in_2026.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Friedrich_Merz_in_2026.jpg'
+  }
+};
+const COMMUNISM_TIKTOK_URL = 'https://www.tiktok.com/@anarchocom/video/7676791693307366689';
+const COMMUNISM_TIKTOK_PLAYER = 'https://www.tiktok.com/player/v1/7676791693307366689?autoplay=1&loop=0&controls=1&music_info=0&description=0';
+
+// Real, non-AI slot-symbol artwork by Ville Seppänen (CC BY 4.0).
+// The preview is a 4×4 sprite sheet; download it locally with DOWNLOAD_VISUAL_ASSETS.ps1.
+const SLOT_SPRITE = {
+  local: 'assets/symbols/slots_symbols_sheet.png',
+  remote: 'https://img.itch.zone/aW1nLzI1NDUwMDAyLnBuZw%3D%3D/original/CgpwoV.png'
+};
+// [column, row] in the 512×512 preview, each tile 128×128.
+const SLOT_SPRITES = {
+  diamond: [0,0], grape:[3,0], melon:[1,1], seven:[3,1],
+  bell:[0,2], clover:[1,2], cherry:[2,2], lemon:[2,3], bar:[0,3],
+  wild:[2,1], scatter:[3,3]
+};
+
+// Real photographs used in the Jonas cutscene. Local files are preferred;
+// verified Commons originals remain as browser fallback when assets are not downloaded.
+const JONAS_VISUALS = {
+  yacht: {
+    local:'assets/jonas/yacht.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Luxury_Yacht.jpg/1280px-Luxury_Yacht.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Luxury_Yacht.jpg'
+  },
+  porsche: {
+    local:'assets/jonas/porsche_911.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Porsche_911_992_1.jpg/1280px-Porsche_911_992_1.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Porsche_911_992_1.jpg'
+  },
+  villa: {
+    local:'assets/jonas/villa.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Villa_moderniste.jpg/1280px-Villa_moderniste.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Villa_moderniste.jpg'
+  },
+  money: {
+    local:'assets/jonas/coins.jpg',
+    remote:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Stacks_of_Coins.jpg/1280px-Stacks_of_Coins.jpg',
+    source:'https://commons.wikimedia.org/wiki/File:Stacks_of_Coins.jpg'
+  }
+};
+
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString('de-DE');
+const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
+const choose = (arr) => arr[Math.floor(Math.random()*arr.length)];
+
+let spinTimer = null;
+let toastTimer = null;
+let autoTimer = null;
+let reelAnimFrames = [];
+let finaleTimer = null;
+let finaleTimers = [];
+let commieEditTimer = null;
+let tiktokMessageHandler = null;
+let jonasSceneTimers = [];
+let lastFrame = performance.now();
+const audioCache = new Map();
+
+const DEFAULT_STATE = () => ({
+  balance: START_COINS,
+  betIndex: 3,
+  spins: 0,
+  freeSpins: 0,
+  freeMult: FREE_MULT,
+  lastWin: 0,
+  gameOver: false,
+  communist: false,
+  communistSpins: 0,
+  communistSpinsLeft: 0,
+  warningsSeen: [],
+  god: false,
+  admin: false,
+  player: '',
+  muted: false,
+  musicEnabled: true,
+  turbo: false,
+  auto: false,
+  spinning: false,
+  currentModal: null,
+  jonasEnabled: false,
+  jonasTimer: 180,
+  jonasNoticeTimer: 0,
+  jonasIntroSeen: false,
+  jonasChatHistory: [],
+  lastResult: 'Willkommen bei GambleSpaß. Viel Glück!',
+  forceJackpot: false,
+  musicStarted: false,
+  audioUnlocked: false,
+  grid: Array.from({length: COLS}, () => Array.from({length: ROWS}, () => 'cherry'))
+});
+
+let state = DEFAULT_STATE();
+
+function save() {
+  try {
+    const data = {
+      balance: state.balance,
+      betIndex: state.betIndex,
+      spins: state.spins,
+      freeSpins: state.freeSpins,
+      lastWin: state.lastWin,
+      gameOver: state.gameOver,
+      communist: state.communist,
+      communistSpins: state.communistSpins,
+      communistSpinsLeft: state.communistSpinsLeft,
+      warningsSeen: state.warningsSeen,
+      god: state.god,
+      admin: state.admin,
+      player: state.player,
+      muted: state.muted,
+      musicEnabled: state.musicEnabled,
+      turbo: state.turbo,
+      jonasEnabled: state.jonasEnabled,
+      jonasIntroSeen: state.jonasIntroSeen,
+      jonasChatHistory: Array.isArray(state.jonasChatHistory) ? state.jonasChatHistory.slice(-40) : [],
+      lastResult: state.lastResult,
+      grid: state.grid
+    };
+    localStorage.setItem('gamblespass_v16', JSON.stringify(data));
+  } catch (_) {}
+}
+
+function initSave() {
+  state = DEFAULT_STATE();
+  try {
+    const raw = localStorage.getItem('gamblespass_v16');
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && typeof d === 'object') {
+        if (Number.isFinite(d.balance)) state.balance = Math.max(0, Math.round(d.balance));
+        if (Number.isInteger(d.betIndex)) state.betIndex = clamp(d.betIndex, 0, BETS.length - 1);
+        if (Number.isFinite(d.spins)) state.spins = Math.max(0, Math.round(d.spins));
+        if (Number.isFinite(d.freeSpins)) state.freeSpins = Math.max(0, Math.round(d.freeSpins));
+        if (Number.isFinite(d.lastWin)) state.lastWin = Math.max(0, Math.round(d.lastWin));
+        state.gameOver = !!d.gameOver;
+        state.communist = !!d.communist;
+        if (Number.isFinite(d.communistSpins)) state.communistSpins = Math.max(0, Math.round(d.communistSpins));
+        if (Number.isFinite(d.communistSpinsLeft)) state.communistSpinsLeft = Math.max(0, Math.round(d.communistSpinsLeft));
+        if (Array.isArray(d.warningsSeen)) state.warningsSeen = d.warningsSeen.filter(Number.isFinite);
+        state.god = !!d.god;
+        state.admin = !!d.admin;
+        if (typeof d.player === 'string') state.player = d.player.slice(0, 24);
+        state.muted = !!d.muted;
+        state.musicEnabled = d.musicEnabled !== false;
+        state.turbo = !!d.turbo;
+        state.jonasEnabled = !!d.jonasEnabled;
+        state.jonasIntroSeen = !!d.jonasIntroSeen;
+        if (Array.isArray(d.jonasChatHistory)) state.jonasChatHistory = d.jonasChatHistory.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
+        if (typeof d.lastResult === 'string' && d.lastResult) state.lastResult = d.lastResult;
+        if (Array.isArray(d.grid) && d.grid.length === COLS && d.grid.every(col => Array.isArray(col) && col.length === ROWS)) {
+          state.grid = d.grid.map(col => col.map(s => (SYMBOL_NAMES[s] ? s : 'cherry')));
+        }
+      }
+    }
+  } catch (_) {}
+  // Always start safe on load
+  state.auto = false;
+  state.spinning = false;
+  state.currentModal = null;
+  state.forceJackpot = false;
+  state.musicStarted = false;
+  state.audioUnlocked = false;
+  state.jonasNoticeTimer = 0;
+  state.jonasTimer = state.jonasEnabled ? 15 : 180;
+  state.freeMult = FREE_MULT;
+  if (!state.grid || state.grid.length !== COLS) state.grid = randomGrid();
+}
+
+function buildSymbolPool(counts) {
+  const pool = [];
+  for (const [sym, n] of Object.entries(counts)) {
+    for (let i = 0; i < n; i++) pool.push(sym);
+  }
+  return pool;
+}
+
+const NORMAL_POOL = buildSymbolPool(NORMAL_COUNTS);
+const COMMUNIST_POOL = buildSymbolPool({
+  cherry: 6, lemon: 6, grape: 5, melon: 5, clover: 4, bell: 3, bar: 3,
+  seven: 2, diamond: 2, crown: 1, wild: 2, scatter: 2, hammer_sickle: 8
+});
+
+function randomGrid() {
+  const pool = state && state.communist ? COMMUNIST_POOL : NORMAL_POOL;
+  return Array.from({length: COLS}, () =>
+    Array.from({length: ROWS}, () => pool[Math.floor(Math.random() * pool.length)])
+  );
+}
+
+function evaluate(grid, bet, mult) {
+  const lineBet = Math.max(1, bet / 10);
+  const wins = [];
+  let total = 0;
+
+  for (let li = 0; li < PAYLINES.length; li++) {
+    const pattern = PAYLINES[li];
+    const lineSyms = pattern.map((row, col) => grid[col][row]);
+    let target = null;
+    for (const s of lineSyms) {
+      if (s !== 'wild') { target = s; break; }
+    }
+    if (!target) target = 'wild';
+    if (target === 'scatter') continue;
+
+    let count = 0;
+    const cells = [];
+    for (let col = 0; col < COLS; col++) {
+      const s = lineSyms[col];
+      if (s === target || s === 'wild') {
+        count++;
+        cells.push([col, pattern[col]]);
+      } else {
+        break;
+      }
+    }
+
+    const payTable = PAY[target];
+    if (payTable && payTable[count]) {
+      const payout = Math.round(payTable[count] * lineBet * mult);
+      if (payout > 0) {
+        wins.push({ line: li, symbol: target, count, payout, cells });
+        total += payout;
+      }
+    }
+  }
+
+  let scatterCount = 0;
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      if (grid[c][r] === 'scatter') scatterCount++;
+    }
+  }
+  let scatter = null;
+  if (scatterCount >= 3) {
+    const tier = scatterCount >= 5 ? 5 : scatterCount >= 4 ? 4 : 3;
+    const scatterPay = (SCATTER_PAY[tier] || 0) * lineBet * mult;
+    const fs = FS_AWARD[tier] || 0;
+    if (scatterPay > 0) total += Math.round(scatterPay);
+    scatter = { count: scatterCount, fs, pay: Math.round(scatterPay) };
+  }
+
+  return { total, wins, scatter };
+}
+
+function unlockAudio() {
+  if (state.audioUnlocked) return;
+  state.audioUnlocked = true;
+  try {
+    const a = $('sfxAudio');
+    if (a) {
+      a.muted = true;
+      const p = a.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+      } else {
+        a.muted = false;
+      }
+    }
+  } catch (_) {}
+}
+
+function audio(name, volume = 0.7) {
+  if (state.muted) return;
+  try {
+    const src = `assets/audio/${name}.wav`;
+    let base = audioCache.get(src);
+    if (!base) {
+      base = new Audio(src);
+      base.preload = 'auto';
+      audioCache.set(src, base);
+    }
+    const node = base.cloneNode(true);
+    node.volume = clamp(volume, 0, 1);
+    const p = node.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
+
+function startMusic(name) {
+  const music = $('musicAudio');
+  if (!music) return;
+  const src = `assets/audio/${name}.wav`;
+  try {
+    if (!state.musicEnabled) {
+      music.pause();
+      music.dataset.track = src;
+      return;
+    }
+    if (music.dataset.track === src && !music.paused) {
+      music.volume = 0.35;
+      music.muted = false;
+      return;
+    }
+    music.pause();
+    music.src = src;
+    music.dataset.track = src;
+    music.loop = true;
+    music.volume = 0.35;
+    music.muted = false;
+    state.musicStarted = true;
+    const p = music.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
+
+function setSound(unmuted) {
+  state.muted = !unmuted;
+  const btn = $('soundBtn');
+  const label = $('soundLabel');
+  if (btn) {
+    btn.classList.toggle('active', !state.muted);
+    btn.setAttribute('aria-pressed', String(!state.muted));
+  }
+  if (label) label.textContent = state.muted ? 'SFX AUS' : 'SFX AN';
+  save();
+  renderUI();
+}
+
+function setMusicEnabled(enabled) {
+  state.musicEnabled = !!enabled;
+  const btn = $('musicBtn');
+  const label = $('musicLabel');
+  if (btn) {
+    btn.classList.toggle('active', state.musicEnabled);
+    btn.setAttribute('aria-pressed', String(state.musicEnabled));
+  }
+  if (label) label.textContent = state.musicEnabled ? 'MUSIK AN' : 'MUSIK AUS';
+  const music = $('musicAudio');
+  if (music) {
+    if (!state.musicEnabled) {
+      music.pause();
+    } else {
+      const track = state.communist ? 'communist_theme' : 'capitalist_theme';
+      startMusic(track);
+    }
+  }
+  save();
+  renderUI();
+}
+
+function symbolSvg(key) {
+  const name = SYMBOL_NAMES[key] || key;
+  const uid = `sym-${key}-${Math.random().toString(36).slice(2,8)}`;
+  const base = (content, def='') => `<svg viewBox="0 0 128 128" role="img" aria-label="${name}" xmlns="http://www.w3.org/2000/svg"><defs>${def}<filter id="${uid}-sh" x="-18%" y="-18%" width="136%" height="145%"><feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000" flood-opacity=".35"/></filter></defs><g filter="url(#${uid}-sh)">${content}</g></svg>`;
+
+  if (key === 'cherry') return base(`
+    <path d="M50 78C54 50 70 35 90 25" stroke="#3d9a47" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M82 82C84 58 87 40 92 26" stroke="#348a3e" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+    <path d="M92 26c12-2 20 6 19 16-12 3-21-3-19-16Z" fill="#5fc462"/>
+    <ellipse cx="44" cy="86" rx="26" ry="27" fill="url(#${uid}-c)"/>
+    <ellipse cx="84" cy="90" rx="26" ry="27" fill="url(#${uid}-c)"/>
+    <ellipse cx="34" cy="76" rx="9" ry="6" fill="rgba(255,255,255,.7)" transform="rotate(-25 34 76)"/>
+    <ellipse cx="74" cy="80" rx="9" ry="6" fill="rgba(255,255,255,.7)" transform="rotate(-25 74 80)"/>
+    <path d="M26 90c6 8 14 12 22 10" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="4" stroke-linecap="round"/>`,
+    `<radialGradient id="${uid}-c" cx="36%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffb3bb"/><stop offset="35%" stop-color="#ff4d64"/><stop offset="70%" stop-color="#e01030"/><stop offset="100%" stop-color="#8a081c"/></radialGradient>`);
+
+  if (key === 'lemon') return base(`
+    <path d="M66 24c6-9 18-11 24-5-5 10-14 12-24 11Z" fill="#5cb85f"/>
+    <ellipse cx="64" cy="72" rx="44" ry="31" fill="url(#${uid}-l)"/>
+    <path d="M64 41c-22 0-38 14-42 31 4-10 18-17 42-17s38 7 42 17c-4-17-20-31-42-31Z" fill="rgba(255,255,255,.15)"/>
+    <ellipse cx="48" cy="60" rx="14" ry="7" fill="rgba(255,255,255,.55)" transform="rotate(-18 48 60)"/>
+    <path d="M20 72h-6c-3 0-5-2-5-4s2-4 5-4h6v8Zm96 0h6c3 0 5-2 5-4s-2-4-5-4h-6v8Z" fill="#e6b800"/>`,
+    `<radialGradient id="${uid}-l" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#fffde0"/><stop offset="30%" stop-color="#fff45a"/><stop offset="65%" stop-color="#ffd52a"/><stop offset="100%" stop-color="#d99400"/></radialGradient>`);
+
+  if (key === 'grape') return base(`
+    <path d="M64 16v14" stroke="#6b4423" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M64 18c12-10 30-6 30 6-12 6-22 3-30-4Z" fill="#57b85c"/>
+    <g fill="url(#${uid}-g)">
+      <circle cx="64" cy="38" r="12"/><circle cx="48" cy="52" r="12"/><circle cx="64" cy="54" r="12"/><circle cx="80" cy="52" r="12"/>
+      <circle cx="42" cy="68" r="12"/><circle cx="58" cy="70" r="12"/><circle cx="74" cy="70" r="12"/><circle cx="90" cy="68" r="12"/>
+      <circle cx="50" cy="86" r="11"/><circle cx="66" cy="88" r="11"/><circle cx="82" cy="86" r="11"/>
+    </g>
+    <g fill="rgba(255,255,255,.35)"><circle cx="60" cy="34" r="4"/><circle cx="44" cy="48" r="4"/><circle cx="54" cy="66" r="3.5"/></g>`,
+    `<radialGradient id="${uid}-g" cx="35%" cy="22%" r="78%"><stop offset="0%" stop-color="#e8c8ff"/><stop offset="40%" stop-color="#b45ef0"/><stop offset="80%" stop-color="#7a2fb8"/><stop offset="100%" stop-color="#4a1a72"/></radialGradient>`);
+
+  if (key === 'melon') return base(`
+    <path d="M12 48c20 40 84 40 104 0l8 12c-22 48-98 48-120 0l8-12Z" fill="#2d8a3e"/>
+    <path d="M20 50c18 36 70 36 88 0" fill="url(#${uid}-m)"/>
+    <g fill="#1a1a1a" opacity=".85">
+      <ellipse cx="38" cy="60" rx="3" ry="4.5" transform="rotate(-20 38 60)"/><ellipse cx="54" cy="56" rx="3" ry="4.5" transform="rotate(10 54 56)"/>
+      <ellipse cx="70" cy="56" rx="3" ry="4.5" transform="rotate(-10 70 56)"/><ellipse cx="86" cy="60" rx="3" ry="4.5" transform="rotate(20 86 60)"/>
+      <ellipse cx="46" cy="70" rx="3" ry="4.5" transform="rotate(15 46 70)"/><ellipse cx="64" cy="68" rx="3" ry="4.5" transform="rotate(-5 64 68)"/>
+      <ellipse cx="82" cy="70" rx="3" ry="4.5" transform="rotate(-15 82 70)"/><ellipse cx="56" cy="78" rx="2.8" ry="4.2" transform="rotate(18 56 78)"/>
+      <ellipse cx="74" cy="78" rx="2.8" ry="4.2" transform="rotate(-18 74 78)"/>
+    </g>
+    <ellipse cx="44" cy="54" rx="10" ry="5" fill="rgba(255,255,255,.25)" transform="rotate(-10 44 54)"/>`,
+    `<linearGradient id="${uid}-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7f8e"/><stop offset="50%" stop-color="#ff4d64"/><stop offset="100%" stop-color="#d61f3f"/></linearGradient>`);
+
+  if (key === 'clover') return base(`
+    <path d="M64 72v30" stroke="#2d8a3e" stroke-width="8" stroke-linecap="round"/>
+    <g fill="url(#${uid}-cl)">
+      <ellipse cx="46" cy="44" rx="20" ry="22"/><ellipse cx="82" cy="44" rx="20" ry="22"/>
+      <ellipse cx="48" cy="72" rx="20" ry="22"/><ellipse cx="80" cy="72" rx="20" ry="22"/>
+    </g>
+    <path d="M64 72c-8 8-16 16-22 26" stroke="#2d8a3e" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <ellipse cx="50" cy="42" rx="6" ry="8" fill="rgba(255,255,255,.3)" transform="rotate(-20 50 42)"/>`,
+    `<radialGradient id="${uid}-cl" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#a8f0aa"/><stop offset="40%" stop-color="#5dd460"/><stop offset="100%" stop-color="#2a8a2e"/></radialGradient>`);
+
+  if (key === 'bell') return base(`
+    <ellipse cx="64" cy="22" rx="8" ry="7" fill="#d4a017"/>
+    <path d="M64 28c-26 2-34 22-38 50l-12 18h100l-12-18c-4-28-12-48-38-50Z" fill="url(#${uid}-b)"/>
+    <path d="M28 96h72" stroke="rgba(0,0,0,.1)" stroke-width="3"/>
+    <ellipse cx="64" cy="104" rx="10" ry="8" fill="#c99010"/>
+    <ellipse cx="46" cy="50" rx="12" ry="18" fill="rgba(255,255,255,.3)" transform="rotate(-10 46 50)"/>`,
+    `<linearGradient id="${uid}-b" x1="30" y1="20" x2="90" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff6c8"/><stop offset="30%" stop-color="#ffe066"/><stop offset="70%" stop-color="#f0b830"/><stop offset="100%" stop-color="#b87a10"/></linearGradient>`);
+
+  if (key === 'bar') return base(`
+    <rect x="12" y="40" width="104" height="48" rx="12" fill="url(#${uid}-barbg)"/>
+    <rect x="18" y="46" width="92" height="36" rx="8" fill="none" stroke="#d4a84a" stroke-width="3"/>
+    <circle cx="26" cy="50" r="2.5" fill="#fff8d8"/><circle cx="102" cy="50" r="2.5" fill="#fff8d8"/>
+    <circle cx="26" cy="78" r="2.5" fill="#fff8d8"/><circle cx="102" cy="78" r="2.5" fill="#fff8d8"/>
+    <text x="64" y="74" text-anchor="middle" fill="url(#${uid}-bartxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="32" letter-spacing="2">BAR</text>`,
+    `<linearGradient id="${uid}-barbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a3a44"/><stop offset="100%" stop-color="#1a1a22"/></linearGradient><linearGradient id="${uid}-bartxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff0a8"/><stop offset="50%" stop-color="#e8b84a"/><stop offset="100%" stop-color="#c9922a"/></linearGradient>`);
+
+  if (key === 'seven') return base(`
+    <path d="M30 20h68v18L65 108H42l31-66H30V20Z" fill="url(#${uid}-7)"/>
+    <path d="M36 26h56L58 100" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="56" cy="40" rx="12" ry="6" fill="rgba(255,255,255,.25)" transform="rotate(-15 56 40)"/>`,
+    `<linearGradient id="${uid}-7" x1="20" y1="16" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff8a92"/><stop offset="35%" stop-color="#ff3d50"/><stop offset="70%" stop-color="#e01830"/><stop offset="100%" stop-color="#8a0818"/></linearGradient>`);
+
+  if (key === 'diamond') return base(`
+    <path d="M32 26h64l24 26-56 60L8 52l24-26Z" fill="url(#${uid}-d)"/>
+    <path d="M32 26l10 26-34 0 24-26Zm64 0 24 26-34 0 10-26Zm-32 0 10 26H54l10-26Z" fill="rgba(255,255,255,.5)"/>
+    <path d="M8 52h36l20 60L8 52Zm112 0-56 60 20-60h36Zm-72 0h48L64 112 40 52Z" fill="rgba(0,90,160,.18)"/>
+    <path d="M24 44l20 4" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linecap="round"/>`,
+    `<linearGradient id="${uid}-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f8ff"/><stop offset="30%" stop-color="#8ae0ff"/><stop offset="70%" stop-color="#40b8e8"/><stop offset="100%" stop-color="#1a78a8"/></linearGradient>`);
+
+  if (key === 'wild') return base(`
+    <rect x="8" y="34" width="112" height="60" rx="20" fill="url(#${uid}-wbg)"/>
+    <rect x="14" y="40" width="100" height="48" rx="16" fill="none" stroke="rgba(255,220,120,.3)" stroke-width="2"/>
+    <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="1.5">WILD</text>
+    <ellipse cx="40" cy="48" rx="16" ry="8" fill="rgba(255,255,255,.15)"/>`,
+    `<linearGradient id="${uid}-wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a4458"/><stop offset="100%" stop-color="#151a28"/></linearGradient><linearGradient id="${uid}-wtxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8c8"/><stop offset="45%" stop-color="#f0c858"/><stop offset="100%" stop-color="#c89020"/></linearGradient>`);
+
+  if (key === 'scatter') return base(`
+    <path d="M64 12l16 34 38 4-28 24 8 38-34-20-34 20 8-38-28-24 38-4 16-34Z" fill="url(#${uid}-sc)"/>
+    <path d="M64 28l10 22 24 2-18 16 5 24-21-12-21 12 5-24-18-16 24-2 10-22Z" fill="rgba(255,255,255,.25)"/>
+    <ellipse cx="50" cy="36" rx="10" ry="5" fill="rgba(255,255,255,.5)" transform="rotate(-20 50 36)"/>`,
+    `<radialGradient id="${uid}-sc" cx="40%" cy="30%" r="70%"><stop offset="0%" stop-color="#fffad0"/><stop offset="40%" stop-color="#ffe066"/><stop offset="80%" stop-color="#f0b020"/><stop offset="100%" stop-color="#c87800"/></radialGradient>`);
+
+  if (key === 'crown') return base(`
+    <path d="M18 94l-10-50 28 18 28-40 28 40 28-18-10 50H18Z" fill="url(#${uid}-cr)"/>
+    <rect x="22" y="88" width="84" height="16" rx="6" fill="url(#${uid}-crb)"/>
+    <circle cx="18" cy="44" r="6" fill="#fff4c4"/><circle cx="64" cy="22" r="7" fill="#fff4c4"/><circle cx="110" cy="44" r="6" fill="#fff4c4"/>
+    <circle cx="42" cy="76" r="5" fill="#e84040"/><circle cx="64" cy="70" r="6" fill="#4a90d9"/><circle cx="86" cy="76" r="5" fill="#40a840"/>
+    <ellipse cx="40" cy="50" rx="12" ry="6" fill="rgba(255,255,255,.25)"/>`,
+    `<linearGradient id="${uid}-cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8d8"/><stop offset="35%" stop-color="#f8d868"/><stop offset="70%" stop-color="#e8a830"/><stop offset="100%" stop-color="#b87018"/></linearGradient><linearGradient id="${uid}-crb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0cc60"/><stop offset="100%" stop-color="#c88828"/></linearGradient>`);
+
+  if (key === 'hammer_sickle') return base(`
+    <circle cx="64" cy="64" r="52" fill="url(#${uid}-bg)"/>
+    <!-- sickle -->
+    <path d="M82 26c15 4 26 18 26 34 0 22-18 40-40 40-10 0-19-4-26-10l5-5c6 5 13 8 21 8 18 0 33-15 33-33 0-13-8-24-20-29l1-5Z" fill="url(#${uid}-hs)"/>
+    <path d="M84 28c12 4 20 15 20 28 0 18-14 32-32 32-7 0-14-2-19-6" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-linecap="round"/>
+    <!-- hammer -->
+    <path d="M36 84 L73 47 L80 54 L43 91 Z" fill="url(#${uid}-hs2)"/>
+    <path d="M58 33 L88 33 L88 45 L58 45 Z" transform="rotate(-45 73 39)" fill="url(#${uid}-hs2)"/>
+    <path d="M34 82l6-6 14 14-6 6z" fill="url(#${uid}-hs2)"/>
+    <ellipse cx="64" cy="64" r="44" fill="none" stroke="rgba(255,230,170,.10)"/>`,
+    `<radialGradient id="${uid}-bg" cx="40%" cy="30%" r="72%"><stop offset="0%" stop-color="#c0403a"/><stop offset="60%" stop-color="#8a2020"/><stop offset="100%" stop-color="#4a1010"/></radialGradient><linearGradient id="${uid}-hs" x1="30" y1="20" x2="95" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff4c4"/><stop offset="55%" stop-color="#f0c840"/><stop offset="100%" stop-color="#cf9020"/></linearGradient><linearGradient id="${uid}-hs2" x1="20" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff0b8"/><stop offset="55%" stop-color="#eec040"/><stop offset="100%" stop-color="#c88818"/></linearGradient>`);
+
+  return `<span class="special-symbol-fallback" role="img" aria-label="${name}">${name}</span>`;
+}
+
+function renderPaytable() {
+  const rows=['cherry','lemon','grape','melon','clover','bell','bar','seven','diamond','crown','wild'];
+  $('paytableRows').innerHTML=rows.map(k=>{
+    const p=PAY[k]||{};return `<div class="pay-row"><div class="pay-symbol">${symbolSvg(k)}<span>${SYMBOL_NAMES[k]}</span></div><div class="pay-val">${p[3]||'–'}</div><div class="pay-val">${p[4]||'–'}</div><div class="pay-val best">${p[5]||'–'}</div></div>`;
+  }).join('');
+}
+function renderLineCards() {
+  $('lineCards').innerHTML=PAYLINES.map((line,i)=>{
+    const pts=line.map((r,c)=>`${c*22+5},${r*9+5}`).join(' ');
+    const dots=line.map((r,c)=>`<circle cx="${c*22+5}" cy="${r*9+5}" r="2.4"/>`).join('');
+    return `<div class="line-card" data-line="${i}"><small>L${i+1}</small><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#d5b17d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/> <g fill="#f0d7ae">${dots}</g></svg></div>`;
+  }).join('');
+}
+function renderGrid(highlights=[]) {
+  reelAnimFrames.forEach(id => cancelAnimationFrame(id));
+  reelAnimFrames = [];
+  const winMap = new Map();
+  let idx = 0;
+  highlights.forEach(w => (w.cells||[]).forEach(([c,r]) => { const k=`${c}-${r}`; if(!winMap.has(k)) winMap.set(k, idx++); }));
+  $('reels').innerHTML=Array.from({length:COLS},(_,c)=>`<div class="reel" data-reel="${c}"><div class="reel-track">${Array.from({length:ROWS},(_,r)=>{
+    const k=`${c}-${r}`; const wi=winMap.get(k); const isWin=wi!==undefined;
+    const delay=isWin?` style="animation-delay:${wi*55}ms,${.42+wi*0.055}s"`:'';
+    return `<div class="symbol-cell ${isWin?'winning':''}" data-cell="${c}-${r}"${delay}>${symbolSvg(state.grid[c][r])}</div>`;
+  }).join('')}</div></div>`).join('');
+}
+function renderRollingGrid(outcome, rollDuration, stagger) {
+  // Cancel any previous reel animations
+  reelAnimFrames.forEach(id => cancelAnimationFrame(id));
+  reelAnimFrames = [];
+
+  // Build initial DOM: enough buffer rows above visible area to allow wrap
+  const bufferRows = 4; // extra rows above viewport for seamless wrap
+  const visibleRows = ROWS;
+  $('reels').innerHTML = Array.from({length: COLS}, (_, c) => {
+    const cells = [];
+    for (let r = 0; r < visibleRows + bufferRows; r++) {
+      const sym = randomGrid()[c][r % ROWS];
+      cells.push(`<div class="symbol-cell">${symbolSvg(sym)}</div>`);
+    }
+    return `<div class="reel" data-reel="${c}"><div class="reel-track">${cells.join('')}</div></div>`;
+  }).join('');
+
+  const reels = [...document.querySelectorAll('.reel')];
+  const timings = [];
+  const now0 = performance.now();
+
+  reels.forEach((reel, i) => {
+    const track = reel.querySelector('.reel-track');
+    const reelHeight = reel.clientHeight;
+    const gap = parseFloat(getComputedStyle(track).rowGap || getComputedStyle(track).gap) || 0;
+    const cellHeight = (reelHeight - gap * (visibleRows - 1)) / visibleRows;
+    const step = cellHeight + gap;
+
+    // Size all cells
+    const allCells = [...track.children];
+    allCells.forEach(cell => { cell.style.height = `${cellHeight}px`; cell.style.flex = `0 0 ${cellHeight}px`; });
+    track.style.height = `${allCells.length * step - gap}px`;
+
+    const delay = i * stagger;
+    const spinDuration = rollDuration + i * (state.turbo ? 60 : 120); // full-speed spin time
+    const decelDuration = state.turbo ? 420 : 950; // deceleration to final stop
+    const totalDur = delay + spinDuration + decelDuration;
+    timings.push(totalDur);
+
+    let offset = 0; // positive = track moved upward
+    let started = false;
+    let stopping = false;
+    let stopStartTime = 0;
+    let stopStartOffset = 0;
+    let stopTargetOffset = 0;
+    let stopped = false;
+    let lastTick = 0;
+
+    // Speed: pixels per ms during full spin
+    const maxSpeed = state.turbo ? (step * 18) / 1000 : (step * 14) / 1000; // ~14 rows/sec
+
+    const fillRandom = () => {
+      // Replace all track cells with random symbols
+      const cellsNow = [...track.children];
+      cellsNow.forEach(cell => { cell.innerHTML = symbolSvg(randomGrid()[0][0]); });
+    };
+
+    const setTrackOffset = (y) => {
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(0, ${-y}px, 0)`;
+    };
+
+    // Pre-fill with random symbols
+    const cellsArr = [...track.children];
+    cellsArr.forEach(cell => { cell.innerHTML = symbolSvg(randomGrid()[i % COLS][Math.floor(Math.random()*ROWS)]); });
+    setTrackOffset(0);
+
+    const tick = (now) => {
+      if (stopped) return;
+      if (!started) {
+        if (now - now0 >= delay) {
+          started = true;
+          lastTick = now;
+          reel.classList.add('spinning');
+        } else {
+          reelAnimFrames.push(requestAnimationFrame(tick));
+          return;
+        }
+      }
+
+      const dt = Math.min(48, now - lastTick);
+      lastTick = now;
+      const elapsed = now - now0 - delay;
+
+      if (!stopping && elapsed >= spinDuration) {
+        stopping = true;
+        stopStartTime = now;
+        // Build a long decel strip: random rows + outcome rows
+        const decelRows = state.turbo ? 10 : 18;
+        const randRows = Array.from({length: decelRows}, () =>
+          `<div class="symbol-cell">${symbolSvg(NORMAL_POOL[Math.floor(Math.random()*NORMAL_POOL.length)])}</div>`
+        ).join('');
+        const outcomeCells = outcome[i].map(sym => `<div class="symbol-cell">${symbolSvg(sym)}</div>`).join('');
+        track.innerHTML = randRows + outcomeCells;
+        const newCells = [...track.children];
+        newCells.forEach(cell => { cell.style.height = `${cellHeight}px`; cell.style.flex = `0 0 ${cellHeight}px`; });
+        track.style.height = `${newCells.length * step - gap}px`;
+        stopStartOffset = 0;
+        stopTargetOffset = decelRows * step;
+        offset = 0;
+        setTrackOffset(0);
+      }
+
+      if (stopping) {
+        const t = Math.min(1, (now - stopStartTime) / decelDuration);
+        // Strong ease-out: fast at start of decel, smooth settle at end
+        const ease = 1 - Math.pow(1 - t, 4);
+        const y = stopStartOffset + (stopTargetOffset - stopStartOffset) * ease;
+        // Reduce blur as reel slows
+        const blur = (1 - ease) * 0.9;
+        track.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
+        setTrackOffset(y);
+        if (t >= 1) {
+          stopped = true;
+          track.style.filter = '';
+          reel.classList.remove('spinning');
+          reel.classList.add('landed');
+          setTimeout(() => reel.classList.remove('landed'), 260);
+          audio('land', .42);
+          return;
+        }
+      } else {
+        offset += maxSpeed * dt;
+        while (offset >= step) {
+          offset -= step;
+          const first = track.firstElementChild;
+          if (first) {
+            first.innerHTML = symbolSvg(NORMAL_POOL[Math.floor(Math.random()*NORMAL_POOL.length)]);
+            track.appendChild(first);
+          }
+        }
+        track.style.filter = 'blur(1px)';
+        setTrackOffset(offset);
+      }
+
+      reelAnimFrames.push(requestAnimationFrame(tick));
+    };
+
+    reelAnimFrames.push(requestAnimationFrame(tick));
+  });
+
+  return Math.max(...timings) + 80;
+}
+
+function renderLineHighlights(wins) {
+  const cards=[...document.querySelectorAll('.line-card')];
+  cards.forEach(c=>c.classList.toggle('active',wins.some(w=>w.line===Number(c.dataset.line))));
+}
+function renderUI() {
+  $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);$('winValue').textContent=fmt(state.lastWin);
+  $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE · ×${state.freeMult}`:'';
+  $('spinCountLabel').textContent=`SPINS ${String(state.spins).padStart(5,'0')}`;
+  $('playerLabel').textContent=state.player.toUpperCase()||'GAST';$('modeLabel').textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
+  $('turboBtn').classList.toggle('active',state.turbo);$('autoBtn').classList.toggle('active',state.auto);
+  const turboState=$('turboBtn').querySelector('.control-state');if(turboState)turboState.textContent=state.turbo?'AN':'AUS';
+  const autoState=$('autoBtn').querySelector('.control-state');if(autoState)autoState.textContent=state.auto?'AN':'AUS';
+  $('autoBtn').setAttribute('aria-pressed',String(state.auto));$('turboBtn').setAttribute('aria-pressed',String(state.turbo));
+  $('autoBtn').title=state.auto?'Autoplay ist aktiv':'Autoplay ist aus';
+  const soundBtn=$('soundBtn');
+  if(soundBtn){soundBtn.classList.toggle('active',!state.muted);soundBtn.setAttribute('aria-pressed',String(!state.muted));}
+  const soundLabel=$('soundLabel');
+  if(soundLabel)soundLabel.textContent=state.muted?'SFX AUS':'SFX AN';
+  const musicBtn=$('musicBtn');
+  if(musicBtn){musicBtn.classList.toggle('active',!!state.musicEnabled);musicBtn.setAttribute('aria-pressed',String(!!state.musicEnabled));}
+  const musicLabel=$('musicLabel');
+  if(musicLabel)musicLabel.textContent=state.musicEnabled?'MUSIK AN':'MUSIK AUS';
+  $('spinBtn').disabled=state.spinning||state.gameOver;
+  $('adminBalance').textContent=fmt(state.balance);$('adminPlayer').textContent=state.player||'GAST';$('adminSpins').textContent=state.spins;$('adminMode').textContent=state.communist?'KOMMUNISMUS':state.god?'GOD':'STANDARD';
+  $('messageText').textContent=state.lastResult||'Bereit für den nächsten Spin.';
+}
+function setMessage(msg){state.lastResult=msg;$('messageText').textContent=msg;}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
+let winAnimFrame=null;
+function showWinBanner(amount){
+  const el=$('winBanner'); if(!el) return;
+  el.innerHTML = `GEWINN!<small>+${fmt(amount)} COINS</small>`;
+  el.classList.add('show');
+  clearTimeout(showWinBanner._t);
+  showWinBanner._t = setTimeout(()=>el.classList.remove('show'), 1600);
+}
+function hideWinBanner(){ const el=$('winBanner'); if(el){ el.classList.remove('show'); clearTimeout(showWinBanner._t); } }
+function animateWinAmount(target){
+  if(winAnimFrame) cancelAnimationFrame(winAnimFrame);
+  const el=$('winValue'); const meter=document.querySelector('.win-meter');
+  if(!el){ state.lastWin=target; return; }
+  if(meter) meter.classList.remove('win-flash');
+  const start=performance.now(); const dur=Math.min(900, Math.max(350, target/30));
+  const from=0;
+  const step=(now)=>{
+    const t=Math.min(1,(now-start)/dur);
+    const ease=1-Math.pow(1-t,3);
+    el.textContent=fmt(Math.round(from + (target-from)*ease));
+    if(t<1){ winAnimFrame=requestAnimationFrame(step); }
+    else { el.textContent=fmt(target); if(meter){ void meter.offsetWidth; meter.classList.add('win-flash'); } winAnimFrame=null; }
+  };
+  winAnimFrame=requestAnimationFrame(step);
+}
+function imageWithFallback(key) {
+  const a=ASSETS[key];
+  const label=key.replaceAll('_',' ');
+  // Try the bundled copy first, then the verified Wikimedia original. If both are
+  // unavailable, show a clear photo-loading note instead of an illustrated stand-in.
+  return `<span class="portrait-frame"><img class="portrait-photo" src="${a.local}" data-remote="${a.remote}" alt="Echtes Foto: ${label}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('portrait-unavailable');}"><span class="portrait-missing-label">Foto nicht geladen · Internetverbindung prüfen</span></span>`;
+}
+function openModal(html,klass=''){$('modalContent').className=`modal ${klass}`;$('modalContent').innerHTML=html;$('modalBackdrop').classList.add('open');state.currentModal=klass;}
+function closeModal(){
+  const previous=state.currentModal;
+  jonasSceneTimers.forEach(clearTimeout); jonasSceneTimers=[];
+  const player=$('communistTikTokPlayer');
+  if(player){player.src='about:blank';}
+  if(commieEditTimer){clearInterval(commieEditTimer);commieEditTimer=null;}
+  if(finaleTimer){clearInterval(finaleTimer);finaleTimer=null;}
+  if(Array.isArray(finaleTimers)){finaleTimers.forEach(t=>{clearTimeout(t);clearInterval(t);}); finaleTimers=[];}
+  if(tiktokMessageHandler){window.removeEventListener('message',tiktokMessageHandler);tiktokMessageHandler=null;}
+  $('modalBackdrop').classList.remove('open');
+  state.currentModal=null;
+  // The TikTok player is removed before the game music resumes, avoiding two
+  // soundtracks fighting over one another.
+  if(previous==='commie-modal' && state.communist && state.musicEnabled && state.audioUnlocked){startMusic('communist_theme');}
+}
+
+function showLogin() {
+  openModal(`<div class="entry-panel">
+    <div class="entry-brand"><span class="entry-monogram">GS</span><span>GambleSpaß <i>·</i> Spielgeld</span></div>
+    <div class="entry-rule"></div>
+    <div class="entry-copy">
+      <p class="entry-kicker">ONLINE-CASINO ZUM SPASS</p>
+      <h2>Willkommen.</h2>
+      <p>Fünf Walzen, zehn Gewinnlinien und ein paar absurde Sonderrunden. Gespielt wird ausschließlich mit virtuellen Coins.</p>
+    </div>
+    <div class="entry-form">
+      <label for="loginName">Wie heißt du?</label>
+      <input id="loginName" maxlength="24" autocomplete="off" placeholder="Spielernamen eingeben">
+      <div id="loginError" class="login-error" role="alert"></div>
+      <button class="primary-btn login-submit" id="loginContinue">Spiel starten <span aria-hidden="true">→</span></button>
+      <small>Dein Spielstand wird lokal in diesem Browser gespeichert.</small>
+    </div>
+  </div>`, 'login-modal');
+  const input=$('loginName');input.focus();
+  $('loginContinue').onclick=submitLogin;input.addEventListener('keydown',e=>{if(e.key==='Enter')submitLogin();});
+}
+function submitLogin() {
+  const name=$('loginName')?.value.trim();const err=$('loginError');
+  if(!name){if(err)err.textContent='Bitte gib einen Namen ein.';return;}
+  if(name.toLowerCase()==='admin'){
+    closeModal();openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin-Zugang</h2><p>Bitte Admin-Passwort eingeben.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="adminPasswordInput" type="password" placeholder="Passwort" autocomplete="current-password"></div><div id="adminLoginError" style="color:#dc9382;font-size:11px;margin-top:8px;min-height:14px"></div><div class="modal-actions"><button class="ghost-btn" id="adminBack">ZURÜCK</button><button class="primary-btn" id="adminLoginGo">ENTSPERREN</button></div>`);
+    $('adminBack').onclick=showLogin;$('adminLoginGo').onclick=()=>{if($('adminPasswordInput').value===ADMIN_PASSWORD){state.player='admin';state.admin=true;state.balance=Math.max(state.balance,START_COINS);state.jonasEnabled=false;save();closeModal();renderUI();openAdminDrawer();}else $('adminLoginError').textContent='Passwort stimmt nicht.';};$('adminPasswordInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginGo').click();});setTimeout(()=>{try{$('adminPasswordInput').focus();}catch(_){}},50);return;
+  }
+  state.player=name.slice(0,24);state.jonasEnabled=state.player.toLowerCase()==='jonas';state.jonasTimer=state.jonasEnabled?15:180;state.jonasIntroSeen=false;save();closeModal();renderUI();if(state.jonasEnabled)showJonasIntro();
+}
+function jonasPhotoCard(key, label, value) {
+  const asset = JONAS_VISUALS[key];
+  const credit = ({yacht:'Thank You (23 Millions+) views · CC BY 2.0',porsche:'Calreyn88 · CC BY-SA 4.0',villa:'Mgaet · CC BY-SA 4.0',money:'Kevin Schneider · CC0'})[key] || 'Wikimedia Commons';
+  return `<article class="jonas-asset-card" data-asset-card="${key}">
+    <img class="jonas-asset-photo" src="${asset.local}" data-remote="${asset.remote}" alt="Originalfotografie: ${label}"
+      loading="eager" decoding="async" referrerpolicy="no-referrer"
+      onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('asset-photo-missing');}">
+    <span class="jonas-asset-shade"></span>
+    <span class="jonas-asset-topline"><span>JONAS' VERMÖGEN</span><a href="${asset.source}" target="_blank" rel="noopener noreferrer" tabindex="-1">FOTOQUELLE ↗</a></span>
+    <span class="jonas-asset-caption"><b>${label}</b><strong>${value}</strong><small>${credit}</small></span>
+    <span class="jonas-asset-destroyed">BESCHLAGNAHMT</span>
+    <span class="jonas-particle-field" aria-hidden="true"></span>
+    <span class="jonas-impact-flare" aria-hidden="true"></span>
+  </article>`;
+}
+function addJonasParticles(card) {
+  const field = card.querySelector('.jonas-particle-field');
+  if (!field) return;
+  field.innerHTML = '';
+  const palette = ['#fff0c4','#f5bd55','#eb7248','#d83b35','#d9dce1'];
+  for (let i=0;i<34;i++) {
+    const p=document.createElement('i');
+    const angle=(Math.PI*2*i)/34 + (i%3)*.07;
+    const distance=54+(i%6)*17;
+    p.style.setProperty('--dx',`${Math.cos(angle)*distance}px`);
+    p.style.setProperty('--dy',`${Math.sin(angle)*distance}px`);
+    p.style.setProperty('--rot',`${(i*53)%360}deg`);
+    p.style.setProperty('--particle-color',palette[i%palette.length]);
+    p.style.setProperty('--particle-size',`${3+(i%4)*1.5}px`);
+    field.appendChild(p);
+  }
+}
+function fireJonasCutscene() {
+  const stage=$('jonasScene'), marx=$('jonasMarxPhoto'), svg=$('jonasLaserLayer');
+  if(!stage||!marx||!svg) return;
+  const fireAt=(card,index)=>{
+    if(!stage.isConnected||!card.isConnected) return;
+    const sr=stage.getBoundingClientRect();
+    const eyes=[...marx.querySelectorAll('.jonas-eye')];
+    const tr=card.getBoundingClientRect();
+    svg.setAttribute('viewBox',`0 0 ${Math.max(1,sr.width)} ${Math.max(1,sr.height)}`);
+    const impactX=tr.left-sr.left+tr.width*.51;
+    const impactY=tr.top-sr.top+tr.height*.47;
+    eyes.forEach((eye,i)=>{
+      const er=eye.getBoundingClientRect();
+      const x=er.left-sr.left+er.width/2;
+      const y=er.top-sr.top+er.height/2;
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x);line.setAttribute('y1',y);
+      line.setAttribute('x2',impactX+(i?3:-3));line.setAttribute('y2',impactY);
+      line.setAttribute('class','jonas-laser-line');
+      svg.appendChild(line);
+    });
+    card.classList.add('target-locked');
+    marx.classList.add('eyes-charged');
+    stage.classList.add('screen-shake-light');
+    const beamDelay=setTimeout(()=>{
+      if(!card.isConnected)return;
+      card.classList.add('exploding');
+      if(!card.querySelector('.jonas-shockwave')){ const sw=document.createElement('span'); sw.className='jonas-shockwave'; card.appendChild(sw); }
+      const flash=$('jonasCutsceneFlash');
+      if(flash){
+        const fx=((tr.left-sr.left+tr.width*.5)/Math.max(1,sr.width))*100;
+        const fy=((tr.top-sr.top+tr.height*.45)/Math.max(1,sr.height))*100;
+        flash.style.setProperty('--fx', fx+'%'); flash.style.setProperty('--fy', fy+'%');
+        flash.classList.remove('hit'); void flash.offsetWidth; flash.classList.add('hit');
+      }
+      addJonasParticles(card);
+      audio('laser_sweep',.58);audio('laser',.95);audio('impact',.35);
+      setTimeout(()=>{if(card.isConnected){card.classList.add('destroyed');audio('impact',.85);}},420);
+      setTimeout(()=>{if(card.isConnected)card.classList.remove('exploding');},750);
+      setTimeout(()=>{stage.classList.remove('screen-shake-light');},320);
+      setTimeout(()=>{svg.querySelectorAll('.jonas-laser-line').forEach(n=>n.remove());},900);
+    },360);
+    jonasSceneTimers.push(beamDelay);
+  };
+  const cards=[...stage.querySelectorAll('[data-asset-card]')];
+  cards.forEach((card,index)=>jonasSceneTimers.push(setTimeout(()=>fireAt(card,index),620+index*900)));
+  jonasSceneTimers.push(setTimeout(showJonasGameOver,620+cards.length*900+980));
+}
+function showJonasGameOver(){
+  jonasSceneTimers.forEach(clearTimeout);jonasSceneTimers=[];
+  state.balance=1;state.lastWin=0;state.gameOver=true;state.auto=false;state.jonasIntroSeen=true;
+  save();renderUI();audio('wahh',.72);audio('error',.45);
+  openModal(`<div class="jonas-gameover-screen">
+    <div class="jonas-gameover-mark">VERMÖGENSSTEUER · 100%</div>
+    <div class="jonas-gameover-title">JONAS IST PLEITE.</div>
+    <p>Yacht weg. Porsche weg. Villa weg. Marx bedankt sich.</p>
+    <div class="jonas-last-coin"><span>RESTVERMÖGEN</span><strong>1</strong><small>COIN</small></div>
+    <div class="jonas-gameover-actions"><button class="primary-btn" id="jonasRestart">NEUES SPIEL · 10.000 COINS</button></div>
+  </div>`,'jonas-gameover-modal');
+  $('jonasRestart').onclick=()=>{state.balance=START_COINS;state.betIndex=3;state.lastWin=0;state.freeSpins=0;state.gameOver=false;state.spins=0;state.jonasTimer=15;closeModal();save();renderGrid();renderUI();setMessage('Neuer Versuch. Dieses Mal bleibt das Vermögen vielleicht erhalten.');};
+}
+function showJonasIntro(){
+  const marxSource=ASSETS.karl_marx.source;
+  const markup=`<div class="jonas-cutscene">
+    <header class="jonas-cutscene-header">
+      <div class="jonas-headline-block"><span class="jonas-kicker">SONDEREREIGNIS · SPIELERPROFIL JONAS</span><h2>ACHTUNG: REICHTUM ERKANNT</h2><p>Vermögensteuer aktiviert.</p></div>
+      <div class="jonas-seize-seal"><span>100%</span><b>ENTEIGNUNG</b></div>
+    </header>
+    <div class="jonas-cutscene-stage" id="jonasScene">
+      <section class="jonas-marx-column" aria-label="Karl Marx">
+        <div class="jonas-marx-photo" id="jonasMarxPhoto">
+          ${imageWithFallback('karl_marx')}
+          <i class="jonas-eye jonas-eye-left" aria-hidden="true"></i><i class="jonas-eye jonas-eye-right" aria-hidden="true"></i>
+          <span class="jonas-photo-vignette"></span>
+        </div>
+        <div class="jonas-marx-caption"><span>VORSITZENDER DER VERMÖGENSKOMMISSION</span><b>KARL MARX</b><a href="${marxSource}" target="_blank" rel="noopener noreferrer">HISTORISCHES ORIGINALFOTO ↗</a></div>
+      </section>
+      <section class="jonas-wealth-board" aria-label="Jonas Vermögen">
+        <div class="jonas-board-heading"><div><span>JONAS' VERMÖGEN</span><small>4 GEGENSTÄNDE · VOLLSTÄNDIGE BESCHLAGNAHME</small></div><b>€ 11.535.000</b></div>
+        <div class="jonas-assets-grid">
+          ${jonasPhotoCard('yacht','LUXUSYACHT','€ 8.500.000')}
+          ${jonasPhotoCard('porsche','PORSCHE 911','€ 185.000')}
+          ${jonasPhotoCard('villa','DESIGNERVILLA','€ 2.400.000')}
+          ${jonasPhotoCard('money','MÜNZVERMÖGEN','€ 450.000')}
+        </div>
+      </section>
+      <svg class="jonas-laser-layer" id="jonasLaserLayer" aria-hidden="true"></svg>
+      <div class="jonas-cutscene-flash" id="jonasCutsceneFlash"></div>
+      <div class="jonas-seize-toast jonas-alert-popup" id="jonasSeizeToast"><span class="alert-icon">!</span><span>REICHTUM ERKANNT</span><small>ENTEIGNUNG EINGELEITET</small></div>
+    </div>
+    <footer class="jonas-cutscene-footer"><span><i></i> STAATLICHER ZUGRIFF LÄUFT</span><span>JONAS' KONTO WIRD NEU BEWERTET</span></footer>
+  </div>`;
+  openModal(markup,'jonas-cinematic-modal');
+  state.jonasIntroSeen=false;save();
+  const alertT1=setTimeout(()=>{ const t=$('jonasSeizeToast'); if(t) t.classList.add('show'); audio('error',.45); }, 180);
+  const alertT2=setTimeout(()=>{ const t=$('jonasSeizeToast'); if(t) t.classList.remove('show'); }, 1900);
+  jonasSceneTimers.push(alertT1, alertT2);
+  // Wait for the real Marx portrait and all four real asset photos so the first
+  // laser never hits a blank card. A timeout protects offline/slow connections.
+  let launched=false;
+  let fallbackLaunch=null;
+  const launch=()=>{
+    if(launched || !$('jonasScene'))return;
+    launched=true;
+    if(fallbackLaunch)clearTimeout(fallbackLaunch);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const t=setTimeout(fireJonasCutscene,360);
+      jonasSceneTimers.push(t);
+    }));
+  };
+  const photoImages=[...$('jonasScene').querySelectorAll('img')];
+  const notLoaded=photoImages.filter(img=>!img.complete || img.naturalWidth===0);
+  if(notLoaded.length){
+    fallbackLaunch=setTimeout(launch,6500);
+    jonasSceneTimers.push(fallbackLaunch);
+    notLoaded.forEach(img=>img.addEventListener('load',()=>{
+      if(notLoaded.every(item=>item.naturalWidth>0))launch();
+    },{once:true}));
+  }else launch();
+  if(!state.muted) audio('jonas',.7);
+}
+function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funktioniert's</h2><p>Fünf Walzen mit drei Symbolen und zehn Gewinnlinien. Gewinne werden von links nach rechts gezählt. WILD ersetzt normale Symbole. Drei oder mehr Scatter geben Freispiele mit 2× Multiplikator.</p><div class="admin-stats" style="grid-template-columns:repeat(2,1fr)"><div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div><div><small>VOLLBILD</small><b>F11</b></div></div><p style="font-size:10px">Nur virtuelle Coins. Keine Echtgeldfunktion, keine Ein- oder Auszahlungen.</p><div class="modal-actions"><button class="ghost-btn" id="changeProfile">PROFIL WECHSELN</button><button class="primary-btn" id="infoClose">SCHLIESSEN</button></div>`, 'info-modal');$('infoClose').onclick=closeModal;$('changeProfile').onclick=()=>{closeModal();state.player='';state.admin=false;showLogin();};}
+
+function changeBet(delta){const next=clamp(state.betIndex+delta,0,BETS.length-1);if(next===state.betIndex)return;state.betIndex=next;renderUI();save();audio('click',.25);}
+function maxBet(){let i=BETS.length-1;while(i>0&&BETS[i]>state.balance&&!state.god)i--;state.betIndex=i;renderUI();save();toast('Maximal möglicher Einsatz gesetzt.');audio('click',.25);}
+function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird vom Browser nicht unterstützt.'));}else document.exitFullscreen?.();}
+function openAdminDrawer(){
+  if(!state.admin){
+    openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin Panel</h2><p>Passwort eingeben, um die Steuerzentrale zu öffnen.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="drawerPassword" type="password" placeholder="Admin-Passwort" autocomplete="current-password"></div><div id="drawerError" style="color:#dc9382;font-size:11px;min-height:14px;margin-top:8px"></div><div class="modal-actions"><button class="ghost-btn" id="drawerCancel">ABBRECHEN</button><button class="primary-btn" id="drawerUnlock">ENTSPERREN</button></div>`);
+    $('drawerCancel').onclick=closeModal;
+    $('drawerUnlock').onclick=()=>{if($('drawerPassword').value===ADMIN_PASSWORD){state.admin=true;closeModal();showAdmin();}else $('drawerError').textContent='Falsches Passwort.';};
+    $('drawerPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('drawerUnlock').click();});
+    setTimeout(()=>{ try{$('drawerPassword').focus();}catch(_){} }, 50);
+    return;
+  }
+  showAdmin();
+}
+function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');renderUI(); }
+function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); }
+function commandLog(message){$('commandLog').textContent=message;renderUI();}
+
+function toggleCommunism(){
+  if(state.communist){state.communist=false;state.communistSpinsLeft=0;state.communistSpins=0;startMusic('capitalist_theme');setMessage('Kommunismus Edit beendet.');toast('Modus beendet.');}
+  else{state.communist=true;state.communistSpins=0;state.communistSpinsLeft=10;state.warningsSeen=[];startMusic('communist_theme');audio('communist',.8);showCommunistIntro();setMessage('KOMMUNISMUS EDIT AKTIV · 10 SPINS BIS ZUM FINALE');}
+  renderUI();
+}
+function startNativeCommunistEdit(){
+  if(tiktokMessageHandler){window.removeEventListener('message',tiktokMessageHandler);tiktokMessageHandler=null;}
+  const player=$('communistTikTokPlayer');
+  if(player){player.src='about:blank';player.hidden=true;}
+  const native=$('communistNativeEdit');
+  if(!native)return;
+  native.hidden=false;
+  $('commiePlayerFrame').classList.add('native-edit-playing');
+  const captions=['DAS KAPITAL.','DIE GESCHICHTE ALLER BISHERIGEN GESELLSCHAFT.','ARBEITER DER WELT, VEREINIGT EUCH.','☭ REVOLUTION MODE ☭','ZEHN SPINS. EIN SYSTEM.'];
+  let idx=0;$('nativeEditCaption').textContent=captions[0];
+  if(!state.muted){audio('communist',.95);setTimeout(()=>audio('laser_sweep',.65),650);} setTimeout(()=>{if(state.currentModal==='commie-modal'&&state.musicEnabled)startMusic('communist_theme');},900);
+  if(commieEditTimer)clearInterval(commieEditTimer);
+  commieEditTimer=setInterval(()=>{
+    idx=(idx+1)%captions.length;
+    const el=$('nativeEditCaption');
+    if(el){el.classList.remove('caption-hit');void el.offsetWidth;el.textContent=captions[idx];el.classList.add('caption-hit');}
+    if(!state.muted&&idx!==0)audio(idx%2?'impact':'tick',.42);
+  },1150);
+}
+
+function showCommunistIntro(){
+  // Suspend the loop while the embedded TikTok edit plays its own soundtrack.
+  const theme=audioCache.get('communist_theme:loop');if(theme){theme.pause();theme.currentTime=0;}
+  const markup=`
+    <div class="commie-edit-shell">
+      <div class="commie-edit-heading">
+        <div><div class="eyebrow">SONDERSESSION · REVOLUTION CUT</div><h2>KOMMUNISMUS <em>EDIT</em></h2></div>
+        <span class="commie-live"><i></i> EDIT READY</span>
+      </div>
+      <div class="commie-edit-grid">
+        <div class="commie-player-column">
+          <div class="commie-player-frame" id="commiePlayerFrame">
+            <iframe id="communistTikTokPlayer" title="TikTok-Kommunismus-Edit von @anarchocom" src="${COMMUNISM_TIKTOK_PLAYER}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div class="commie-native-edit" id="communistNativeEdit" hidden>
+              <div class="native-edit-streak streak-a"></div><div class="native-edit-streak streak-b"></div>
+              <div class="native-edit-photo">${imageWithFallback('karl_marx')}</div>
+              <div class="native-edit-grain"></div>
+              <div class="native-edit-topline">GAMBLESPAẞ · RED EDIT</div>
+              <div class="native-edit-sigil">☭</div>
+              <div class="native-edit-caption" id="nativeEditCaption">DAS KAPITAL.</div>
+              <div class="native-edit-bottomline">WORKERS OF THE WORLD · UNITE</div>
+            </div>
+          </div>
+          <div class="commie-player-foot"><span>REFERENZ: @ANARCHOCOM</span><a href="${COMMUNISM_TIKTOK_URL}" target="_blank" rel="noopener">AUF TIKTOK ÖFFNEN ↗</a></div>
+        </div>
+        <div class="commie-edit-info">
+          <div class="commie-sigil-orbit"><span>☭</span></div>
+          <div class="eyebrow">REVOLUTION MODE ACTIVATED</div>
+          <h3>Die Walzen<br>werden rot.</h3>
+          <p>Der verlinkte Original-Edit wird direkt über den offiziellen TikTok-Player eingebunden. Wenn TikTok das Einbetten blockiert, startet die eigens gebaute Marx-Edit-Sequenz mit dem GambleSpaß-Soundtrack.</p>
+          <button class="native-edit-button" id="commieFallback">EIGENE EDIT ABSPIELEN</button>
+          <button class="primary-btn commie-start-button" id="commieStart">ZUM SPIEL · 10 SPINS →</button>
+          <div class="commie-audio-note"><span>♫</span> ORIGINALER GAMBLESPAẞ-SOUNDTRACK · AUDIO NACH KLICK</div>
+        </div>
+      </div>
+    </div>`;
+  openModal(markup,'commie-modal');
+  $('commieStart').onclick=closeModal;
+  $('commieFallback').onclick=startNativeCommunistEdit;
+  // TikTok's documented player error event automatically falls back to the
+  // self-contained edit if the post is unavailable, blocked, or cannot play.
+  const player=$('communistTikTokPlayer');
+  tiktokMessageHandler=(event)=>{
+    if(event.origin!=='https://www.tiktok.com' || !player || event.source!==player.contentWindow)return;
+    const data=event.data;
+    if(data && data['x-tiktok-player'] && data.type==='onPlayerError'){
+      const details=data.value||{};
+      const code=Number(details.errorCode);
+      if(code===3002 || details.errorType==='AUTOPLAY_ERROR'){
+        toast('Autoplay blockiert · bitte im TikTok-Player auf Play tippen.');
+      } else {
+        toast('TikTok-Player nicht verfügbar · eigene Edit startet.');
+        startNativeCommunistEdit();
+      }
+    }
+  };
+  window.addEventListener('message',tiktokMessageHandler);
+}
+function showJonasMessage(msg){
+  const notice=$('jonasNotice');
+  const img=notice?.querySelector('img');
+  if(img){
+    img.src='assets/portraits/jonas_avatar.jpg';
+    img.alt='Jonas';
+    img.onerror=()=>{img.onerror=null;img.src='assets/portraits/karl_marx.jpg';};
+  }
+  $('jonasMessage').textContent=msg;
+  notice.classList.remove('show'); void notice.offsetWidth; notice.classList.add('show');
+  audio('message',.75);
+  state.jonasNoticeTimer=5;
+  state.jonasTimer=120+Math.random()*120;
+  if(!Array.isArray(state.jonasChatHistory)) state.jonasChatHistory=[];
+  state.jonasChatHistory.push({msg, ts: Date.now()});
+  if(state.jonasChatHistory.length>40) state.jonasChatHistory = state.jonasChatHistory.slice(-40);
+}
+function toggleJonasMessages(){state.jonasEnabled=!state.jonasEnabled;state.jonasTimer=state.jonasEnabled?15:0;if(!state.jonasEnabled)$('jonasNotice').classList.remove('show');commandLog(`Jonas-Nachrichten ${state.jonasEnabled?'aktiviert':'deaktiviert'}.`);toast(`Jonas-Meldungen ${state.jonasEnabled?'AN':'AUS'}`);}
+function startCapitalistFinale(){
+  closeAdmin();closeModal();
+  state.auto=false;state.communist=false;state.communistSpinsLeft=0;state.gameOver=false;
+  startMusic('capitalist_theme'); audio('capitalist_reveal',.9);
+  if(Array.isArray(finaleTimers)){finaleTimers.forEach(t=>{clearTimeout(t);clearInterval(t);});}
+  finaleTimers=[];
+
+  const html = `
+  <div class="finale2-title">KAPITALISMUS vs. KOMMUNISMUS</div>
+  <div class="finale2-sub">FINALER ENDFIGHT</div>
+  <div class="finale2-hp-row">
+    <div class="finale2-hp"><div class="finale2-hp-name"><span>☭ KOMMUNISMUS</span><b id="hpLeftNum">100</b></div><div class="finale2-bar"><div class="finale2-fill left" id="hpLeftFill" style="width:100%"></div></div></div>
+    <div class="finale2-vs">VS</div>
+    <div class="finale2-hp right"><div class="finale2-hp-name"><b id="hpRightNum">100</b><span>KAPITALISMUS 💰</span></div><div class="finale2-bar"><div class="finale2-fill right" id="hpRightFill" style="width:100%"></div></div></div>
+  </div>
+  <div class="finale2-arena" id="finale2Arena">
+    <svg class="finale2-laser-svg" id="finale2LaserSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+    <div class="finale2-fighter left" id="fighterLeft">
+      <div class="finale2-portrait-wrap">${imageWithFallback('karl_marx')}<div class="finale2-eye finale2-eye-l"></div><div class="finale2-eye finale2-eye-r"></div></div>
+      <div class="finale2-fighter-name">KARL MARX</div>
+      <div class="finale2-fighter-tag">Laser-Augen aktiviert</div>
+    </div>
+    <div class="finale2-center-fx" id="finale2CenterFx">⚡</div>
+    <div class="finale2-fighter right" id="fighterRight">
+      <div class="finale2-team">
+        ${[['christian_lindner','LINDNER'],['alice_weidel','WEIDEL'],['friedrich_merz','MERZ']].map(([key,name])=>`<div class="finale2-leader" data-leader="${key}"><div class="finale2-portrait-wrap small">${imageWithFallback(key)}</div><span>${name}</span></div>`).join('')}
+      </div>
+      <div class="finale2-fighter-name">KAPITALISTISCHE ALLIANZ</div>
+      <div class="finale2-fighter-tag">Wirft mit Luxusgütern</div>
+    </div>
+  </div>
+  <div class="finale2-log" id="finale2Log">Der Kampf beginnt...</div>`;
+  openModal(html,'finale-screen');
+  finaleTimers.push(setTimeout(()=>{ const l=$('finale2Log'); if(l) l.textContent='⚔️ DER ENDFIGHT BEGINNT!'; audio('impact',.45); }, 500));
+
+  let hpL=100, hpR=100, ended=false;
+  const arena=$('finale2Arena'), log=$('finale2Log'), svg=$('finale2LaserSvg');
+  const leftFill=$('hpLeftFill'), rightFill=$('hpRightFill'), leftNum=$('hpLeftNum'), rightNum=$('hpRightNum');
+  const projectiles=['💵','💶','💎','⌚','💰','🪙','💳','👔'];
+  const marxHits=['Laser-Treffer!','Kritischer Strahl!','Marx zielt präzise!','Rote Laser!'];
+  const capHits=['Geldschein-Treffer!','Rolex ins Gesicht!','Diamant-Hagel!','Luxus-Angriff!'];
+
+  function setHP(){
+    hpL=Math.max(0,Math.min(100,hpL)); hpR=Math.max(0,Math.min(100,hpR));
+    leftFill.style.width=hpL+'%'; rightFill.style.width=hpR+'%';
+    leftNum.textContent=Math.round(hpL); rightNum.textContent=Math.round(hpR);
+  }
+  function addFloat(text, side, color){
+    if(!arena) return;
+    const el=document.createElement('div');
+    el.className='finale2-float';
+    el.textContent=text;
+    el.style.color=color;
+    el.style.left = side==='right' ? (60+Math.random()*25)+'%' : (15+Math.random()*20)+'%';
+    el.style.top = (25+Math.random()*35)+'%';
+    arena.appendChild(el);
+    setTimeout(()=>el.remove(), 900);
+  }
+  function shake(targetId){
+    const el=$(targetId); if(!el) return;
+    el.classList.remove('hit-shake'); void el.offsetWidth; el.classList.add('hit-shake');
+  }
+  function shootLaser(){
+    if(ended||!svg) return;
+    const y1 = 34 + Math.random()*12;
+    const y2 = 22 + Math.random()*50;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1','28'); line.setAttribute('y1',y1);
+    line.setAttribute('x2','74'); line.setAttribute('y2',y2);
+    line.setAttribute('class','finale2-laser-line');
+    line.style.strokeWidth = (0.9 + Math.random()*0.5).toFixed(2);
+    svg.appendChild(line);
+    audio('laser_sweep',.5);
+    setTimeout(()=>{
+      if(ended) return;
+      const dmg = 7 + Math.floor(Math.random()*8);
+      hpR -= dmg;
+      setHP();
+      addFloat('-'+dmg,'right','#ff6b6b');
+      shake('fighterRight');
+      const rightFighter=$('fighterRight'); if(rightFighter){rightFighter.classList.add('hit-flash'); setTimeout(()=>rightFighter.classList.remove('hit-flash'),220);} 
+      spawnImpact(72+Math.random()*8, y2);
+      if(log) log.textContent = marxHits[Math.floor(Math.random()*marxHits.length)] + ' Kapitalismus -'+dmg+' HP';
+      audio('impact',.4);
+    }, 160);
+    setTimeout(()=>line.remove(), 480);
+  }
+  function spawnImpact(xPct,yPct){
+    if(!arena) return;
+    const im=document.createElement('div');
+    im.className='finale2-impact';
+    im.style.left=xPct+'%'; im.style.top=yPct+'%';
+    arena.appendChild(im);
+    setTimeout(()=>im.remove(), 500);
+  }
+  function throwProjectile(){
+    if(ended||!arena) return;
+    const leaders = [...arena.querySelectorAll('.finale2-leader')];
+    const leader = leaders.length ? leaders[Math.floor(Math.random()*leaders.length)] : null;
+    if(leader){ leader.classList.remove('attacking'); void leader.offsetWidth; leader.classList.add('attacking'); setTimeout(()=>leader.classList.remove('attacking'),350); }
+    const count = 1 + (Math.random()>0.55 ? 1 : 0);
+    for(let i=0;i<count;i++){
+      setTimeout(()=>{
+        if(ended||!arena) return;
+        const p = document.createElement('div');
+        p.className='finale2-projectile';
+        p.textContent = projectiles[Math.floor(Math.random()*projectiles.length)];
+        const startTop = 28 + Math.random()*40;
+        p.style.right = (14+Math.random()*10)+'%';
+        p.style.top = startTop+'%';
+        p.style.setProperty('--tx', (-38-Math.random()*24)+'vw');
+        p.style.setProperty('--ty', (-15+Math.random()*30)+'px');
+        p.style.fontSize = (30+Math.random()*12)+'px';
+        arena.appendChild(p);
+        audio('coin',.25);
+        setTimeout(()=>{
+          if(ended) return;
+          const dmg = 5 + Math.floor(Math.random()*7);
+          hpL -= dmg;
+          setHP();
+          addFloat('-'+dmg,'left','#ffd36e');
+          shake('fighterLeft');
+          const leftFighter=$('fighterLeft'); if(leftFighter){leftFighter.classList.add('hit-flash'); setTimeout(()=>leftFighter.classList.remove('hit-flash'),220);} 
+          spawnImpact(22+Math.random()*10, 30+Math.random()*35);
+          if(log) log.textContent = capHits[Math.floor(Math.random()*capHits.length)] + ' Kommunismus -'+dmg+' HP';
+          audio('impact',.28);
+        }, 300);
+        setTimeout(()=>p.remove(), 750);
+      }, i*120);
+    }
+  }
+
+  function endFight(){
+    if(ended) return; ended=true;
+    finaleTimers.forEach(t=>{clearTimeout(t);clearInterval(t);}); finaleTimers=[];
+    setHP();
+    const capWon = hpR > 0 || hpL <= 0;
+    if(log) log.textContent = capWon ? 'KAPITALISMUS GEWINNT DEN ENDFIGHT!' : 'KOMMUNISMUS ÜBERRASCHT... NEIN, DOCH NICHT.';
+    audio('capitalist_edit',.7);
+    finaleTimers.push(setTimeout(()=>{
+      state.balance=1; state.lastWin=0; state.gameOver=true; save();
+      openModal(`<div class="eyebrow">FINALER SPIELSTAND</div><h2>${capWon?'DER KAPITALISMUS GEWINNT.':'UNENTSCHIEDEN? NEIN.'}</h2><p>Der Kontostand wurde auf 1 Coin zurückgesetzt. Karl Marx muss seine nächste Rede vorbereiten.</p><div class="modal-actions"><button class="primary-btn" id="finalRestart">NEUSTART</button></div>`);
+      $('finalRestart').onclick=()=>{state.balance=START_COINS;state.gameOver=false;state.communist=false;state.spins=0;state.lastWin=0;state.freeSpins=0;save();closeModal();renderUI();};
+    }, 1400));
+  }
+
+  finaleTimers.push(setInterval(()=>{
+    if(ended) return;
+    shootLaser();
+    if(Math.random()>0.4) setTimeout(()=>{ if(!ended) shootLaser(); }, 180);
+  }, 850));
+  finaleTimers.push(setInterval(()=>{
+    if(ended) return;
+    throwProjectile();
+    if(Math.random()>0.35) setTimeout(()=>{ if(!ended) throwProjectile(); }, 180);
+  }, 650));
+  finaleTimers.push(setInterval(()=>{
+    if(ended) return;
+    if(hpL<=0 || hpR<=0) endFight();
+    // Ensure capitalism wins eventually for story
+    if(hpL>25 && hpR<35) { hpR += 4; setHP(); }
+  }, 200));
+  // Hard cap: force end after ~13s with capitalism winning
+  finaleTimers.push(setTimeout(()=>{ if(!ended){ hpL=0; if(hpR<18) hpR=18; setHP(); endFight(); } }, 13000));
+}
+
+function adminAction(action){
+  unlockAudio();audio('click',.25);
+  switch(action){
+    case 'communism':toggleCommunism();commandLog('Kommunismus Edit geschaltet.');break;
+    case 'finale':startCapitalistFinale();commandLog('Kapitalismus-Finale gestartet.');break;
+    case 'jonas-toggle':toggleJonasMessages();break;
+    case 'jonas-test':state.jonasEnabled=true;showJonasMessage(choose(JONAS_MESSAGES));commandLog('Jonas-Nachricht getriggert.');break;
+    case 'million':state.balance+=1000000;save();renderUI();commandLog('1.000.000 Coins hinzugefügt.');break;
+    case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugefügt.');break;
+    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot für den nächsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
+    case 'reset':state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zurückgesetzt.';save();renderUI();commandLog('Spielstand zurückgesetzt.');break;
+  }
+}
+function runCommand(raw){
+  const parts=raw.trim().toLowerCase().split(/\s+/);const cmd=parts[0],n=Number(parts[1]||0);
+  if(!cmd){commandLog('Bitte einen Befehl eingeben.');return;}
+  switch(cmd){
+    case 'give': if(Number.isFinite(n)){state.balance=Math.max(0,state.balance+n);save();commandLog(`${fmt(n)} Coins hinzugefügt.`);}break;
+    case 'set':if(Number.isFinite(n)&&n>=0){state.balance=n;save();commandLog(`Kontostand auf ${fmt(n)} gesetzt.`);}break;
+    case 'bet':{const i=BETS.reduce((best,b,idx)=>Math.abs(b-n)<Math.abs(BETS[best]-n)?idx:best,0);state.betIndex=i;renderUI();commandLog(`Einsatz auf ${fmt(BETS[i])} gesetzt.`);break;}
+    case 'fs':state.freeSpins+=clamp(n,0,1000);renderUI();commandLog(`${fmt(n)} Freispiele hinzugefügt.`);break;
+    case 'god':state.god=!state.god;commandLog(`God Mode ${state.god?'AN':'AUS'}.`);break;
+    case 'luck':commandLog('Glücksboost ist in der Web Edition nicht aktiv.');break;
+    case 'win':state.balance+=Math.max(0,n);state.lastWin=Math.max(0,n);save();renderUI();commandLog(`${fmt(n)} Gewinn-Coins hinzugefügt.`);break;
+    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot für den nächsten Spin vorgemerkt.');break;
+    case 'kommunismus':case 'communism':adminAction('communism');break;
+    case 'kapitalismus':case 'finale':adminAction('finale');break;
+    case 'jonas':adminAction('jonas-toggle');break;
+    case 'jonas_test':case 'jonas-test':adminAction('jonas-test');break;
+    default:commandLog('Unbekannter Befehl. Verfügbar: give, set, bet, fs, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
+  }
+  $('adminCommand').value='';
+}
+
+function forcePattern(symbol='crown'){const g=randomGrid();for(let c=0;c<COLS;c++)g[c][1]=symbol;return g;}
+function startSpin(){
+  if(state.spinning||state.gameOver||state.currentModal==='jonas-intro'||state.currentModal==='jonas-cinematic-modal'||state.currentModal==='jonas-gameover-modal'||state.currentModal==='commie-modal'||state.currentModal==='finale-screen')return;
+  unlockAudio();if(state.musicEnabled && !state.musicStarted)startMusic(state.communist?'communist_theme':'capitalist_theme');
+  const bet=BETS[state.betIndex],isFree=state.freeSpins>0;
+  if(!isFree&&!state.god&&state.balance<bet){toast('Nicht genug Coins für diesen Einsatz.');audio('error',.5);if(state.balance<BETS[0]&&!state.admin)showGameOver('Keine Coins mehr.');return;}
+  if(!isFree&&!state.god)state.balance-=bet;if(isFree)state.freeSpins--;
+  hideWinBanner(); if(winAnimFrame){cancelAnimationFrame(winAnimFrame);winAnimFrame=null;}
+  state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.55);$('spinStatus').textContent=state.turbo?'TURBO':'DIE WALZEN LAUFEN';
+  let outcome;
+  if(state.forceJackpot){outcome=forcePattern('crown');state.forceJackpot=false;}
+  else if(state.communist&&((state.communistSpins+1)%2===0)){outcome=forcePattern('hammer_sickle');}
+  else outcome=randomGrid();
+  state.grid=outcome;
+  const rollDuration=state.turbo?520:980;
+  const stagger=state.turbo?40:110;
+  const totalDuration=renderRollingGrid(outcome,rollDuration,stagger);
+  clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcome,bet,isFree),totalDuration+80);
+}
+function finishSpin(grid,bet,isFree){
+  const mult=isFree?FREE_MULT:1;const result=evaluate(grid,bet,mult);
+  state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` · +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn – die nächste Runde wartet.';
+  if(result.scatter){state.freeSpins+=result.scatter.fs;audio('scatter',.82);setTimeout(()=>audio('fs',.72),300);}else if(result.total>=bet*20)audio('win2',.82);else if(result.total>0)audio('win1',.72);else audio('stop',.48);
+  state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS`:'Diesmal kein Treffer.';
+  renderGrid(result.wins);renderLineHighlights(result.wins);state.lastResult=result.scatter?`${state.lastResult} · +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
+  state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
+  if(result.total>0){ showWinBanner(result.total); animateWinAmount(result.total); }
+  if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE …`);audio('tick',.6);}
+    if(left===0){setTimeout(startCapitalistFinale,900);return;}}
+  if(state.balance<BETS[0]&&!state.freeSpins&&!state.admin&&!state.god){setTimeout(()=>showGameOver('Dein Kontostand ist aufgebraucht.'),700);return;}
+  if(state.auto&&!state.gameOver){clearTimeout(autoTimer);autoTimer=setTimeout(startSpin,state.turbo?240:620);}
+}
+function showGameOver(reason){state.gameOver=true;state.auto=false;openModal(`<div class="eyebrow">SPIELRUNDE BEENDET</div><h2>GAME OVER</h2><p>${reason}</p><p>Dein Kontostand: <strong>${fmt(state.balance)} Coins</strong></p><div class="modal-actions"><button class="primary-btn" id="gameRestart">NEUES SPIEL</button></div>`);$('gameRestart').onclick=()=>{state.balance=START_COINS;state.betIndex=3;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.spins=0;state.warningsSeen=[];save();renderGrid();renderUI();closeModal();};}
+function toggleAuto(){state.auto=!state.auto;if(state.auto&&!state.spinning)startSpin();if(!state.auto)clearTimeout(autoTimer);renderUI();audio('click',.25);}
+
+function tickJonas(dt){if(!state.jonasEnabled||state.player.toLowerCase()!=='jonas'||state.gameOver||state.currentModal||state.communist===null)return;if(state.jonasNoticeTimer>0){state.jonasNoticeTimer-=dt;if(state.jonasNoticeTimer<=0)$('jonasNotice').classList.remove('show');}state.jonasTimer-=dt;if(state.jonasTimer<=0)showJonasMessage(choose(JONAS_MESSAGES));}
+function renderLoop(now){const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;tickJonas(dt);requestAnimationFrame(renderLoop);}
+
+function setProfileAfterGame(){state.player='';state.admin=false;showLogin();}
+function handleKey(e){
+  if(e.key==='F11'){e.preventDefault();toggleFullscreen();return;}
+  if(e.key==='Escape'){if($('adminDrawer').classList.contains('open'))closeAdmin();else if(state.currentModal)closeModal();return;}
+  if(e.key==='F1'){e.preventDefault();openAdminDrawer();return;}
+  if(state.currentModal){if(e.key==='Enter'&&state.currentModal===''){closeModal();}return;}
+  if(e.code==='Space'||e.key==='Enter'){e.preventDefault();startSpin();}
+  else if(e.key==='ArrowUp')changeBet(1);else if(e.key==='ArrowDown')changeBet(-1);
+  else if(e.key.toLowerCase()==='a')toggleAuto();else if(e.key.toLowerCase()==='t'){state.turbo=!state.turbo;renderUI();}
+  else if(e.key.toLowerCase()==='m'){ if(state.balance <= 0 && !state.communist) toggleCommunism(); }
+}
+
+function showJonasProfileBig(){
+  openModal(`<div class="jonas-profile-big"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild groß" class="jonas-profile-big-img"><div class="modal-actions"><button class="primary-btn" id="closeJonasBig">ZURÜCK</button></div></div>`, 'jonas-profile-modal');
+  $('closeJonasBig').onclick = () => showJonasProfile();
+}
+
+function showJonasProfile(){
+  openModal(`<div class="eyebrow">SPIELERPROFIL</div>
+    <div class="jonas-profile-head">
+      <button class="jonas-profile-avatar-btn" id="jonasAvatarBig" aria-label="Profilbild groß anzeigen"><img src="assets/portraits/jonas_avatar.jpg" alt="Jonas Profilbild" class="jonas-profile-avatar"></button>
+      <div>
+        <h2 style="margin:0 0 4px">Jonas</h2>
+        <p style="margin:0;color:#d48b7b;font-weight:700">Ewiger Verlierer · offiziell hoffnungsloser Fall</p>
+      </div>
+    </div>
+    <div class="admin-stats jonas-stats-grid">
+      <div><small>KONTOSTAND</small><b>-∞ Coins</b></div>
+      <div><small>GRÖSSTER GEWINN</small><b>0,01 (aus Versehen)</b></div>
+      <div><small>VERLUSTE</small><b>Alle. Wirklich alle.</b></div>
+      <div><small>GLÜCK</small><b>404 nicht gefunden</b></div>
+      <div><small>LIEBLINGSSTRATEGIE</small><b>Noch ein Spin...</b></div>
+      <div><small>SELBSTVERTRAUEN</small><b>Historisch niedrig</b></div>
+      <div><small>LIEBLINGSPOLITIKER</small><b>Christian Lindner<br><span style="font-weight:500;color:#cfc8be">"FDP und Kapitalismus maxxing"</span></b></div>
+    </div>
+    <p style="font-size:12px;color:#b8b1aa">Status: Hat gerade wieder "nur noch einen Spin" gemacht. Das Casino schickt ihm schon Weihnachtskarten.</p>
+    <div class="modal-actions"><button class="primary-btn" id="closeJonasProfile">SCHLIESSEN</button></div>`, 'jonas-profile-modal');
+  $('jonasAvatarBig').onclick = showJonasProfileBig;
+  $('closeJonasProfile').onclick = closeModal;
+}
+
+function showJonasChat(){
+  const hist = Array.isArray(state.jonasChatHistory) ? state.jonasChatHistory : [];
+  const esc = (s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const msgs = hist.length ? hist.map(m=>{
+    const t = m.ts ? new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '';
+    const body = esc(String(m.msg||'').replace(/^Jonas:\s*/,''));
+    return `<div class="chat-msg"><img class="chat-avatar" src="assets/portraits/jonas_avatar.jpg" alt="Jonas"><div class="chat-bubble"><div class="chat-name">Jonas</div><div class="chat-text">${body}</div>${t?`<div class="chat-time">${esc(t)}</div>`:''}</div></div>`;
+  }).join('') : `<div class="chat-empty">Noch keine Nachrichten von Jonas. Spiel weiter als Jonas, dann meldet er sich sicher...</div>`;
+  openModal(`<div class="eyebrow">NACHRICHTEN</div>
+    <div class="jonas-profile-head" style="margin-bottom:10px">
+      <img src="assets/portraits/jonas_avatar.jpg" alt="Jonas" class="jonas-profile-avatar" style="width:52px;height:52px">
+      <div><h2 style="margin:0 0 2px">Jonas</h2><p style="margin:0;color:#9d97a3;font-size:12px">Letzte Nachrichten</p></div>
+    </div>
+    <div class="jonas-chat-list" id="jonasChatList">${msgs}</div>
+    <div class="modal-actions"><button class="ghost-btn" id="openJonasProfileFromChat">PROFIL</button><button class="primary-btn" id="closeJonasChat">SCHLIESSEN</button></div>`, 'jonas-chat-modal');
+  const list=$('jonasChatList'); if(list) list.scrollTop = list.scrollHeight;
+  $('closeJonasChat').onclick = closeModal;
+  $('openJonasProfileFromChat').onclick = () => { audio('click',.25); showJonasProfile(); };
+}
+
+function showProfile(key){
+  if (key === 'jonas') { showJonasProfile(); return; }
+  const p = (state.player || 'GAST').trim();
+  const pl = p.toLowerCase();
+  const esc = (s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  let profile;
+  if (key === 'silas') {
+    profile = {
+      name:'Silas', subtitle:'Solider Grinder · immer im Plus (angeblich)', color:'#7fcf93',
+      stats:[
+        ['KONTOSTAND','24.780 Coins'],['GRÖSSTER GEWINN','3.420 Coins'],['SPINS','1.284'],
+        ['LIEBLINGSSTRATEGIE','Langsam, aber sicher'],['GLÜCK','Stabil'],['RISIKOLEVEL','Mittel']
+      ], note:'Status: Grindt seit Stunden und nennt es "Investmentstrategie".'
+    };
+  } else if (key === 'julian') {
+    profile = {
+      name:'Julian', subtitle:'Vorsichtig reich · Cashout im Herzen', color:'#86b7ff',
+      stats:[
+        ['KONTOSTAND','18.420 Coins'],['GRÖSSTER GEWINN','2.150 Coins'],['SPINS','842'],
+        ['LIEBLINGSSTRATEGIE','Klein einsetzen, groß fühlen'],['GLÜCK','Überraschend gut'],['RISIKOLEVEL','Niedrig']
+      ], note:'Status: Hat schon 3x überlegt, ob er überhaupt spinnen soll.'
+    };
+  } else {
+    const isYou = pl === String(key).toLowerCase() || key === '__player';
+    const name = key === '__player' ? p : String(key);
+    profile = {
+      name, subtitle: isYou ? 'Das bist du · echte Stats' : 'Spielerprofil', color:'#e0b85c',
+      stats:[
+        ['KONTOSTAND', `${fmt(Math.max(0, Math.round(state.balance)))} Coins`],
+        ['LETZTER GEWINN', `${fmt(Math.max(0, Math.round(state.lastWin||0)))} Coins`],
+        ['SPINS', String(state.spins||0)],
+        ['FREISPIELE', String(state.freeSpins||0)],
+        ['MODUS', state.communist ? 'Kommunismus' : (state.god ? 'God Mode' : 'Standard')],
+        ['STATUS', state.gameOver ? 'Game Over' : 'Im Spiel']
+      ], note: isYou ? 'Status: Deine echten Live-Stats aus dieser Session.' : 'Status: Spielerprofil.'
+    };
+  }
+  const initial = esc((profile.name||'?').trim().charAt(0).toUpperCase() || '?');
+  const statsHtml = profile.stats.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+  openModal(`<div class="eyebrow">SPIELERPROFIL</div>
+    <div class="jonas-profile-head">
+      <div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>
+      <div>
+        <h2 style="margin:0 0 4px">${esc(profile.name)}</h2>
+        <p style="margin:0;color:#cfc8be;font-weight:700">${esc(profile.subtitle)}</p>
+      </div>
+    </div>
+    <div class="admin-stats jonas-stats-grid">${statsHtml}</div>
+    <p style="font-size:12px;color:#b8b1aa">${esc(profile.note)}</p>
+    <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">SCHLIESSEN</button></div>`, 'profile-modal');
+  $('closeProfileModal').onclick = closeModal;
+}
+
+function showLeaderboard(){
+  const p = (state.player || 'GAST').trim();
+  const pl = p.toLowerCase();
+  const fixedKeys = ['jonas','silas','julian'];
+  const isFixed = fixedKeys.includes(pl);
+
+  const base = [
+    { key:'silas', name:'Silas', tag:'Solider Grinder', balance:24780 },
+    { key:'julian', name:'Julian', tag:'Vorsichtig reich', balance:18420 },
+  ];
+  if (!isFixed) {
+    base.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+  }
+  base.sort((a,b)=>b.balance - a.balance);
+  const rows = base.map((e,i)=>{
+    const isYou = e.you || pl === e.key;
+    const cls = `leaderboard-row lb-clickable${isYou ? ' lb-you' : ''}`;
+    const name = isYou ? `${e.name} (Du)` : e.name;
+    return `<div class="${cls}" data-profile="${e.key}" role="button" tabindex="0" aria-label="Profil von ${e.name} öffnen"><span class="lb-rank">#${i+1}</span><span class="lb-name">${name}</span><span class="lb-tag">${e.tag}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
+  });
+
+  const jonasIsYou = pl === 'jonas';
+  const jonasCls = `leaderboard-row lb-last lb-clickable${jonasIsYou ? ' lb-you' : ''}`;
+  const jonasName = jonasIsYou ? 'Jonas (Du)' : 'Jonas';
+  rows.push(`<div class="${jonasCls}" data-profile="jonas" role="button" tabindex="0" aria-label="Jonas Profil öffnen"><span class="lb-rank">#∞</span><span class="lb-name">${jonasName}</span><span class="lb-tag">Ewiger Verlierer</span><span class="lb-balance">-∞ Coins</span></div>`);
+
+  openModal(`<div class="eyebrow">RANGLISTE</div>
+    <h2>Leaderboard</h2>
+    <div class="leaderboard-list">
+      ${rows.join('')}
+    </div>
+    <p style="font-size:11px;color:#9a959d;margin-top:10px">Jonas ist aus Tradition immer ganz unten. Selbst wenn es nur einen Platz gibt.</p>
+    <div class="modal-actions"><button class="primary-btn" id="closeLeaderboard">SCHLIESSEN</button></div>`, 'leaderboard-modal');
+  $('closeLeaderboard').onclick = closeModal;
+  document.querySelectorAll('#modalBackdrop [data-profile]').forEach(row=>{
+    const open = ()=>{ audio('click',.25); showProfile(row.getAttribute('data-profile')); };
+    row.onclick = open;
+    row.onkeydown = (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
+  });
+}
+
+function setupEvents(){
+  $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
+  $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
+  const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
+  const jonasNotice=$('jonasNotice');
+  if(jonasNotice){
+    jonasNotice.addEventListener('click', ()=>{ audio('click',.25); showJonasChat(); });
+    jonasNotice.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); audio('click',.25); showJonasChat(); } });
+  }
+  $('soundBtn').addEventListener('click',()=>setSound(state.muted));
+  const musicBtn=$('musicBtn'); if(musicBtn) musicBtn.addEventListener('click',()=>setMusicEnabled(!state.musicEnabled));
+  $('fullscreenBtn').addEventListener('click',toggleFullscreen);$('adminToggle').addEventListener('click',openAdminDrawer);
+  $('closeAdmin').addEventListener('click',closeAdmin);$('drawerBackdrop').addEventListener('click',closeAdmin);
+  $('runCommand').addEventListener('click',()=>runCommand($('adminCommand').value));$('adminCommand').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand($('adminCommand').value);});
+  document.querySelectorAll('[data-admin]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.admin)));
+  document.addEventListener('keydown',handleKey);document.addEventListener('pointerdown',unlockAudio,{once:true});
+  document.addEventListener('fullscreenchange',()=>{
+    const isFs = !!document.fullscreenElement;
+    $('fullscreenBtn').innerHTML = isFs
+      ? '<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6"/><path d="M15 3h6v6"/><path d="M21 15v6h-6"/><path d="M3 15v6h6"/></svg></span> FENSTER'
+      : '<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M21 16v5h-5"/><path d="M3 16v5h5"/></svg></span> VOLLBILD';
+  });
+}
+
+function boot(){
+  renderPaytable();renderLineCards();initSave();renderGrid();renderUI();setupEvents();
+  if(!state.player){showLogin();}else{if(state.player.toLowerCase()==='jonas'&&!state.jonasIntroSeen)showJonasIntro();}
+  // Safety: every page load always starts with manual spins only.
+  state.auto=false;
+  clearTimeout(autoTimer);
+  renderUI();
+  requestAnimationFrame(renderLoop);
+  setMessage('Willkommen zurück. Die Walzen sind bereit.');
+}
+boot();

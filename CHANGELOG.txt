@@ -1,0 +1,18 @@
+GambleSpaß Web Edition v16 — Real Art & Jonas Cutscene
+
+- Ersetzt die bisherigen handgemachten Clipart-SVGs für neun normale Slot-Symbole durch das einheitliche, nicht KI-generierte Slot-Symbol-Set von Ville Seppänen (CC BY 4.0).
+- WILD verwendet das Hufeisen aus demselben Set; SCATTER verwendet den Goldcoin.
+- Krone und Hammer/Sichel wurden auf den gleichen reduzierten Vektor-Stil gebracht.
+- Jonas-Easter-Egg neu strukturiert: Karl-Marx-Originalfoto links, vier echte Fotokarten rechts.
+- Laserstrahlen starten direkt an den sichtbaren Augenmarkern und treffen nacheinander Yacht, Porsche, Villa und Münzvermögen.
+- Einzel-Explosionen, Lichtblitz, Partikelfragmente, Beschlagnahmungs-Overlay und 1-Coin-Game-Over-Sequenz ergänzt.
+- Echte Bildquellen, Fotografen und Lizenzen in assets/PHOTO_CREDITS.txt dokumentiert.
+- DOWNLOAD_VISUAL_ASSETS.ps1 und automatischer Erststart-Download ergänzt.
+- Slot-Auswertung, Gewinnwerte und übrige Spielmechanik unverändert.
+
+
+V16 FINAL POLISH
+- Crown and hammer/sickle special SVGs redrawn with a more coherent metallic finish.
+- Jonas cutscene starts after the Marx photo loads, but has a 6.5-second safety fallback so it never waits indefinitely.
+- Complete attributions added for the three politician photos used in the capitalist finale.
+- First-run setup enables TLS 1.2 and checks the full portrait set before starting the game.

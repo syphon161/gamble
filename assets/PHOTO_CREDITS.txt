@@ -1,0 +1,73 @@
+GambleSpaß Web Edition v16 — Bild- und Assetnachweise
+====================================================
+
+SLOT-SYMBOLE (16-Symbol-Sprite-Vorschau, 4×4 Ausschnitte)
+Künstler: Ville Seppänen
+Projekt: Slots Symbols - Free Game Asset Pack
+Quelle: https://villesep.itch.io/slots-symbols-free-game-asset-pack
+Website: https://www.villeseppanen.com
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Der Künstler erklärt auf der Asset-Seite ausdrücklich: “No generative AI was used.”
+Die Vorschau ist ein 512×512-Sprite-Sheet; die App schneidet die 16 Kacheln
+für einzelne Slot-Symbole aus.
+Direktdatei:
+https://img.itch.zone/aW1nLzI1NDUwMDAyLnBuZw%3D%3D/original/CgpwoV.png
+Attribution: UI assets by Ville Seppänen — https://www.villeseppanen.com
+Lizenztext: https://creativecommons.org/licenses/by/4.0/
+
+KARL MARX — historisches Porträt
+Fotograf: John Jabez Edwin Mayall (1813–1901), vor 24. August 1875.
+Quelle: https://commons.wikimedia.org/wiki/File:Karl_Marx_001_(cropped).jpg
+Status: Public Domain (historische Aufnahme; Urheber 1901 verstorben).
+Direktdatei:
+https://upload.wikimedia.org/wikipedia/commons/f/fc/Karl_Marx_001_%28cropped%29.jpg
+
+LUXUSYACHT — echte Fotografie
+Fotograf: Thank You (23 Millions+) views; ursprünglich Flickr.
+Quelle: https://commons.wikimedia.org/wiki/File:Luxury_Yacht.jpg
+Lizenz: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+Lizenztext: https://creativecommons.org/licenses/by/2.0/
+Direktdatei:
+https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Luxury_Yacht.jpg/1280px-Luxury_Yacht.jpg
+
+PORSCHE 911 (992) — echte Fotografie
+Fotograf: Calreyn88.
+Quelle: https://commons.wikimedia.org/wiki/File:Porsche_911_992_1.jpg
+Lizenz: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+Lizenztext: https://creativecommons.org/licenses/by-sa/4.0/
+Direktdatei:
+https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Porsche_911_992_1.jpg/1280px-Porsche_911_992_1.jpg
+
+VILLA — echte Fotografie
+Fotograf: Mgaet.
+Quelle: https://commons.wikimedia.org/wiki/File:Villa_moderniste.jpg
+Lizenz: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+Lizenztext: https://creativecommons.org/licenses/by-sa/4.0/
+Direktdatei:
+https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Villa_moderniste.jpg/1280px-Villa_moderniste.jpg
+
+MÜNZSTAPEL — echte Fotografie
+Fotograf: Kevin Schneider; ursprüngliche Veröffentlichung über Pixabay.
+Quelle: https://commons.wikimedia.org/wiki/File:Stacks_of_Coins.jpg
+Lizenz: CC0 1.0 Universal Public Domain Dedication.
+Lizenztext: https://creativecommons.org/publicdomain/zero/1.0/
+Direktdatei:
+https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Stacks_of_Coins.jpg/1280px-Stacks_of_Coins.jpg
+
+POLITIKERPORTRÄTS FÜR DAS KAPITALISMUS-FINALE
+Karl Marx: John Jabez Edwin Mayall, Public Domain (siehe oben).
+Christian Lindner: Fotograf Smokeonthewater2; CC BY 2.0.
+Quelle: https://commons.wikimedia.org/wiki/File:Christian_Lindner.jpg
+Alice Weidel: Fotograf Elekes Andor; CC BY 4.0.
+Quelle: https://commons.wikimedia.org/wiki/File:Alice_Weidel_in_2025.jpg
+Friedrich Merz: Aufnahme von Gatis Rozenfelds; Crop/Upload Stenbocki maja; CC BY 4.0.
+Quelle: https://commons.wikimedia.org/wiki/File:Friedrich_Merz_in_2026.jpg
+Bei den Fotokarten werden die Bilder per CSS zugeschnitten und mit UI-Text überlagert.
+Die App behauptet keine Unterstützung oder Beteiligung der abgebildeten Personen.
+
+LOKALE KOPIEN
+START_GambleSpass_Web.bat ruft beim ersten Start DOWNLOAD_VISUAL_ASSETS.ps1 auf.
+Dieses Skript lädt das Sprite-Sheet sowie die echten Fotos in assets/symbols,
+assets/jonas und assets/portraits. Nach erfolgreichem Download werden lokale
+Kopien verwendet. Internet wird nur für die erstmalige Einrichtung benötigt.
+Wenn der Download scheitert, versucht die Web-App die hinterlegten Original-URLs.
