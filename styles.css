@@ -2355,3 +2355,128 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
   .top-actions{ padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; bottom:0 !important; left:0 !important; right:0 !important; border-radius:18px 18px 0 0 !important; }
   body{ padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
 }
+
+
+/* ==========================================================
+   WIN ANIMATION SYSTEM (visual only)
+   ========================================================== */
+.cabinet-inner{ position:relative; }
+.win-line-overlay{
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; z-index:7;
+  overflow:visible;
+}
+.win-line-group{
+  opacity:0;
+  animation: winLineFade .9s ease forwards;
+}
+.win-line-path{
+  fill:none;
+  stroke-width: 4.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray: 180 420;
+  stroke-dashoffset: 180;
+  animation: winLineDraw .75s cubic-bezier(.2,.8,.2,1) forwards, winLinePulse 1.4s ease-in-out .75s infinite;
+}
+.win-line-shadow{
+  fill:none;
+  stroke: rgba(0,0,0,.35);
+  stroke-width: 8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter: blur(1px);
+}
+.win-line-dot{
+  fill:#fff6cf;
+  stroke: rgba(216,184,106,.65);
+  stroke-width:1.2;
+  opacity:.95;
+  filter: drop-shadow(0 0 6px rgba(243,217,141,.45));
+}
+.win-line-overlay.tier-big .win-line-path{ stroke-width:5.2; }
+.win-line-overlay.tier-mega .win-line-path{ stroke-width:5.8; stroke-dasharray: 220 520; }
+.win-line-overlay.tier-mega .win-line-dot{ fill:#f4fff9; }
+
+@keyframes winLineDraw{
+  to { stroke-dashoffset: 0; }
+}
+@keyframes winLineFade{
+  0%{ opacity:0; }
+  15%{ opacity:1; }
+  100%{ opacity:1; }
+}
+@keyframes winLinePulse{
+  0%,100%{ opacity:.72; filter: drop-shadow(0 0 4px rgba(243,217,141,.25)); }
+  50%{ opacity:1; filter: drop-shadow(0 0 10px rgba(243,217,141,.55)); }
+}
+
+/* Win tier symbol emphasis */
+.symbol-cell.winning.win-tier-small svg{
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 8px rgba(243,217,141,.20)) saturate(1.04) brightness(1.02) !important;
+}
+.symbol-cell.winning.win-tier-medium{
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255,236,180,.22) 0%, rgba(232,190,98,.10) 55%, rgba(0,0,0,0) 82%),
+    linear-gradient(180deg, rgba(255,248,220,0.05), rgba(0,0,0,0)) !important;
+  border-color: rgba(232,191,111,0.55) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,242,210,0.10), 0 0 14px rgba(232,190,98,.14) !important;
+}
+.symbol-cell.winning.win-tier-medium svg{
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(243,217,141,.28)) saturate(1.08) brightness(1.04) !important;
+}
+.symbol-cell.winning.win-tier-big svg{
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 16px rgba(245,214,130,.42)) saturate(1.12) brightness(1.06) !important;
+}
+.symbol-cell.winning.win-tier-mega svg{
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 18px rgba(245,214,130,.52)) drop-shadow(0 0 30px rgba(167,139,250,.18)) saturate(1.14) brightness(1.08) !important;
+}
+
+/* Banner tiers */
+.win-banner.tier-small{
+  font-size: clamp(24px, 3.2vw, 38px);
+  padding: 10px 22px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 20px rgba(240,207,135,.10);
+}
+.win-banner.tier-medium{
+  font-size: clamp(30px, 4vw, 46px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.4), 0 0 28px rgba(240,207,135,.16);
+}
+.win-banner.tier-big{
+  font-size: clamp(36px, 4.8vw, 58px);
+  border-color: rgba(243,217,141,.55);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 40px rgba(240,207,135,.22), 0 0 70px rgba(139,92,246,.10);
+}
+.win-banner.tier-mega{
+  font-size: clamp(42px, 5.6vw, 68px);
+  border-color: rgba(255,242,190,.72);
+  background: rgba(18,15,12,0.78);
+  box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 50px rgba(240,207,135,.28), 0 0 90px rgba(124,247,212,.10);
+  animation: megaBannerPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes megaBannerPulse{
+  from{ transform: translate(-50%, -50%) scale(1); }
+  to{ transform: translate(-50%, -50%) scale(1.03); }
+}
+
+/* Meter flash tiers */
+.win-meter.win-flash.tier-medium strong{ animation: winMeterPop .6s cubic-bezier(.18,1.2,.25,1); }
+.win-meter.win-flash.tier-big strong{ animation: winMeterPopBig .8s cubic-bezier(.18,1.2,.25,1); }
+.win-meter.win-flash.tier-mega strong{ animation: winMeterPopBig 1s cubic-bezier(.18,1.2,.25,1); }
+@keyframes winMeterPopBig { 0%{transform:scale(1)} 25%{transform:scale(1.28); color:#fff4c6; text-shadow:0 0 20px rgba(243,217,141,.35);} 60%{transform:scale(1.06)} 100%{transform:scale(1)} }
+
+/* Line card glow */
+.line-card.win-glow{
+  border-color: rgba(243,217,141,.55) !important;
+  box-shadow: 0 0 0 1px rgba(243,217,141,.12), 0 0 16px rgba(216,184,106,.12);
+}
+.line-card.win-glow[data-win-tier="big"],
+.line-card.win-glow[data-win-tier="mega"]{
+  box-shadow: 0 0 0 1px rgba(243,217,141,.18), 0 0 22px rgba(216,184,106,.18), 0 0 34px rgba(139,92,246,.10);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .win-line-group, .win-line-path, .win-banner.tier-mega{ animation: none !important; }
+  .win-line-group{ opacity:1; }
+  .win-line-path{ stroke-dasharray:none; stroke-dashoffset:0; }
+}

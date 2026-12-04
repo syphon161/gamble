@@ -1296,19 +1296,21 @@ function renderLineCards() {
 function renderGrid(highlights=[], opts={}) {
   reelAnimFrames.forEach(id => cancelAnimationFrame(id));
   reelAnimFrames = [];
+  clearWinLineOverlay();
   const winMap = new Map();
   let idx = 0;
   highlights.forEach(w => (w.cells||[]).forEach(([c,r]) => { const k=`${c}-${r}`; if(!winMap.has(k)) winMap.set(k, idx++); }));
   const bigWin = !!opts.bigWin;
   const megaWin = !!opts.megaWin;
+  const winTier = opts.winTier || (megaWin ? 'mega' : bigWin ? 'big' : (highlights.length ? 'small' : 'none'));
   $('reels').innerHTML=Array.from({length:COLS},(_,c)=>`<div class="reel" data-reel="${c}"><div class="reel-track">${Array.from({length:ROWS},(_,r)=>{
     const k=`${c}-${r}`; const wi=winMap.get(k); const isWin=wi!==undefined;
     const delay=isWin?` style="animation-delay:${wi*55}ms,${.42+wi*0.055}s"`:'';
-    const cls = `symbol-cell ${isWin?'winning':''} ${(isWin&&bigWin)?'big-win':''} ${(isWin&&megaWin)?'mega-win':''}`.trim();
+    const cls = `symbol-cell ${isWin?'winning':''} ${(isWin&&winTier!=='none')?('win-tier-'+winTier):''} ${(isWin&&bigWin)?'big-win':''} ${(isWin&&megaWin)?'mega-win':''}`.trim();
     return `<div class="${cls}" data-cell="${c}-${r}"${delay}>${symbolSvg(state.grid[c][r])}</div>`;
   }).join('')}</div></div>`).join('');
   const cab = document.querySelector('.cabinet-frame');
-  if (cab) { cab.classList.toggle('big-win-frame', bigWin && highlights.length>0); cab.classList.toggle('mega-win-frame', megaWin && highlights.length>0); }
+  if (cab) { cab.classList.toggle('big-win-frame', bigWin && highlights.length>0); cab.classList.toggle('mega-win-frame', megaWin && highlights.length>0); cab.dataset.winTier = (highlights.length ? winTier : 'none'); }
 }
 function renderRollingGrid(outcome, rollDuration, stagger) {
   // Cancel any previous reel animations
@@ -1460,9 +1462,94 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
   return Math.max(...timings) + 80;
 }
 
-function renderLineHighlights(wins) {
+function renderLineHighlights(wins, winTier='small') {
   const cards=[...document.querySelectorAll('.line-card')];
-  cards.forEach(c=>c.classList.toggle('active',wins.some(w=>w.line===Number(c.dataset.line))));
+  cards.forEach(c=>{
+    const on = wins.some(w=>w.line===Number(c.dataset.line));
+    c.classList.toggle('active', on);
+    c.classList.toggle('win-glow', on);
+    c.dataset.winTier = on ? winTier : '';
+  });
+}
+
+function clearWinLineOverlay(){
+  const old = document.getElementById('winLineOverlay');
+  if(old) old.remove();
+}
+
+function renderWinLineOverlay(wins, winTier='small'){
+  clearWinLineOverlay();
+  if(!wins || !wins.length) return;
+  const host = document.querySelector('.cabinet-inner');
+  const reels = host ? host.querySelector('.reels') : null;
+  if(!host || !reels) return;
+  const hostRect = host.getBoundingClientRect();
+  const reelEls = [...reels.querySelectorAll('.reel')];
+  if(reelEls.length < 5) return;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('id','winLineOverlay');
+  svg.setAttribute('class',`win-line-overlay tier-${winTier}`);
+  svg.setAttribute('viewBox',`0 0 ${Math.max(1,host.clientWidth)} ${Math.max(1,host.clientHeight)}`);
+  svg.setAttribute('preserveAspectRatio','none');
+
+  const defs = document.createElementNS(ns,'defs');
+  const grad = document.createElementNS(ns,'linearGradient');
+  const gid = 'wlg';
+  grad.setAttribute('id', gid); grad.setAttribute('x1','0%'); grad.setAttribute('y1','0%'); grad.setAttribute('x2','100%'); grad.setAttribute('y2','0%');
+  const stops = winTier==='mega'
+    ? [['0%','#fff7cf'],['45%','#ffd978'],['100%','#b8ffea']]
+    : winTier==='big'
+    ? [['0%','#fff2c0'],['50%','#f0c96e'],['100%','#d9b5ff']]
+    : [['0%','#ffe9a8'],['100%','#d8b86a']];
+  stops.forEach(([o,c])=>{ const st=document.createElementNS(ns,'stop'); st.setAttribute('offset',o); st.setAttribute('stop-color',c); grad.appendChild(st); });
+  const filter = document.createElementNS(ns,'filter');
+  filter.setAttribute('id','wlgGlow');
+  const blur = document.createElementNS(ns,'feGaussianBlur'); blur.setAttribute('stdDeviation', winTier==='mega'?'3.5':winTier==='big'?'2.8':'2'); blur.setAttribute('result','b');
+  const merge = document.createElementNS(ns,'feMerge');
+  const mn1=document.createElementNS(ns,'feMergeNode'); mn1.setAttribute('in','b');
+  const mn2=document.createElementNS(ns,'feMergeNode'); mn2.setAttribute('in','SourceGraphic');
+  merge.appendChild(mn1); merge.appendChild(mn2); filter.appendChild(blur); filter.appendChild(merge);
+  defs.appendChild(grad); defs.appendChild(filter); svg.appendChild(defs);
+
+  const seen = new Set();
+  wins.forEach((w, wi)=>{
+    if(!w || seen.has(w.line)) return; seen.add(w.line);
+    const pattern = PAYLINES[(w.line||1)-1];
+    if(!pattern) return;
+    const pts = [];
+    for(let c=0;c<5;c++){
+      const r = pattern[c];
+      const cell = host.querySelector(`.symbol-cell[data-cell="${c}-${r}"]`);
+      if(!cell) continue;
+      const cr = cell.getBoundingClientRect();
+      pts.push([cr.left - hostRect.left + cr.width/2, cr.top - hostRect.top + cr.height/2]);
+    }
+    if(pts.length < 2) return;
+    const d = pts.map((p,i)=> (i===0?`M ${p[0].toFixed(1)} ${p[1].toFixed(1)}`:`L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`)).join(' ');
+    const g = document.createElementNS(ns,'g');
+    g.setAttribute('class','win-line-group');
+    g.style.animationDelay = `${wi*90}ms`;
+    const shadow = document.createElementNS(ns,'path');
+    shadow.setAttribute('d',d); shadow.setAttribute('class','win-line-shadow');
+    const line = document.createElementNS(ns,'path');
+    line.setAttribute('d',d); line.setAttribute('class','win-line-path');
+    line.setAttribute('stroke',`url(#${gid})`);
+    line.setAttribute('filter','url(#wlgGlow)');
+    g.appendChild(shadow); g.appendChild(line);
+
+    // endpoints
+    [pts[0], pts[pts.length-1]].forEach((p,pi)=>{
+      const dot=document.createElementNS(ns,'circle');
+      dot.setAttribute('cx',p[0]); dot.setAttribute('cy',p[1]); dot.setAttribute('r', winTier==='mega'?5.5:4.5);
+      dot.setAttribute('class','win-line-dot');
+      g.appendChild(dot);
+    });
+    svg.appendChild(g);
+  });
+
+  host.appendChild(svg);
 }
 function renderUI() {
   $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);$('winValue').textContent=fmt(state.lastWin);
@@ -1492,27 +1579,31 @@ function renderUI() {
 function setMessage(msg){state.lastResult=msg;$('messageText').textContent=msg;}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
 let winAnimFrame=null;
-function showWinBanner(amount){
+function showWinBanner(amount, tier='small'){
   const el=$('winBanner'); if(!el) return;
-  el.innerHTML = `GEWINN!<small>+${fmt(amount)} COINS</small>`;
-  el.classList.add('show');
+  const label = tier==='mega' ? 'MEGA GEWINN!' : tier==='big' ? 'GROSSER GEWINN!' : tier==='medium' ? 'STARKER GEWINN!' : 'GEWINN!';
+  el.className = `win-banner show tier-${tier}`;
+  el.innerHTML = `${label}<small>+${fmt(amount)} COINS</small>`;
   clearTimeout(showWinBanner._t);
-  showWinBanner._t = setTimeout(()=>el.classList.remove('show'), 1600);
+  const ms = tier==='mega' ? 2400 : tier==='big' ? 2000 : tier==='medium' ? 1700 : 1300;
+  showWinBanner._t = setTimeout(()=>{ el.classList.remove('show'); }, ms);
 }
-function hideWinBanner(){ const el=$('winBanner'); if(el){ el.classList.remove('show'); clearTimeout(showWinBanner._t); } }
-function animateWinAmount(target){
+function hideWinBanner(){ const el=$('winBanner'); if(el){ el.classList.remove('show','tier-small','tier-medium','tier-big','tier-mega'); clearTimeout(showWinBanner._t); } }
+function animateWinAmount(target, tier='small'){
   if(winAnimFrame) cancelAnimationFrame(winAnimFrame);
   const el=$('winValue'); const meter=document.querySelector('.win-meter');
   if(!el){ state.lastWin=target; return; }
-  if(meter) meter.classList.remove('win-flash');
-  const start=performance.now(); const dur=Math.min(900, Math.max(350, target/30));
+  if(meter) meter.classList.remove('win-flash','tier-small','tier-medium','tier-big','tier-mega');
+  const start=performance.now();
+  const base = tier==='mega' ? 1800 : tier==='big' ? 1400 : tier==='medium' ? 950 : 550;
+  const dur=Math.min(2200, Math.max(450, base));
   const from=0;
   const step=(now)=>{
     const t=Math.min(1,(now-start)/dur);
     const ease=1-Math.pow(1-t,3);
     el.textContent=fmt(Math.round(from + (target-from)*ease));
     if(t<1){ winAnimFrame=requestAnimationFrame(step); }
-    else { el.textContent=fmt(target); if(meter){ void meter.offsetWidth; meter.classList.add('win-flash'); } winAnimFrame=null; }
+    else { el.textContent=fmt(target); if(meter){ void meter.offsetWidth; meter.classList.add('win-flash', `tier-${tier}`); } winAnimFrame=null; }
   };
   winAnimFrame=requestAnimationFrame(step);
 }
@@ -2244,7 +2335,7 @@ function startSpin(){
   const bet=BETS[state.betIndex],isFree=state.freeSpins>0;
   if(!isFree&&!state.god&&state.balance<bet){toast('Nicht genug Coins für diesen Einsatz.');audio('error',.5);if(state.balance<BETS[0]&&!state.admin)showGameOver('Keine Coins mehr.');return;}
   if(!isFree&&!state.god)state.balance-=bet;if(isFree)state.freeSpins--;
-  hideWinBanner(); if(winAnimFrame){cancelAnimationFrame(winAnimFrame);winAnimFrame=null;}
+  hideWinBanner(); clearWinLineOverlay(); if(winAnimFrame){cancelAnimationFrame(winAnimFrame);winAnimFrame=null;}
   state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.55);$('spinStatus').textContent=state.turbo?'TURBO':'DIE WALZEN LAUFEN';
   let outcome;
   if(state.forceJackpot){outcome=forcePattern('crown');state.forceJackpot=false;}
@@ -2267,19 +2358,45 @@ function startSpin(){
   const totalDuration=renderRollingGrid(outcome,rollDuration,stagger);
   clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcome,bet,isFree),totalDuration+90);
 }
+function getWinTier(total, bet){
+  if(!total || total <= 0) return 'none';
+  const r = total / Math.max(1, bet);
+  if(r >= 50) return 'mega';
+  if(r >= 20) return 'big';
+  if(r >= 5) return 'medium';
+  return 'small';
+}
+
+function playWinSfx(tier, hasScatter){
+  if(hasScatter){ audio('scatter',.82); setTimeout(()=>audio('fs',.72),260); }
+  if(tier==='mega'){
+    audio('win2',.9); setTimeout(()=>audio('win1',.75),120); setTimeout(()=>audio('win2',.7),260);
+  } else if(tier==='big'){
+    audio('win2',.86); setTimeout(()=>audio('win1',.55),140);
+  } else if(tier==='medium'){
+    if(!hasScatter) audio('win1',.78);
+  } else if(tier==='small'){
+    if(!hasScatter) audio('win1',.58);
+  } else {
+    audio('stop',.48);
+  }
+}
+
 function finishSpin(grid,bet,isFree){
   const mult=isFree?FREE_MULT:1;const result=evaluate(grid,bet,mult);
   const luck = (state.admin && Number.isFinite(Number(state.luckMult))) ? Math.max(0.1, Math.min(25, Number(state.luckMult))) : 1;
   result.total = Math.round(result.total * luck);
-  state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` · +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn – die nächste Runde wartet.';
-  if(result.scatter){state.freeSpins+=result.scatter.fs;audio('scatter',.82);setTimeout(()=>audio('fs',.72),300);}else if(result.total>=bet*20)audio('win2',.82);else if(result.total>0)audio('win1',.72);else audio('stop',.48);
+  const winTier = getWinTier(result.total, bet);
+  state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn - die nächste Runde wartet.';
+  if(result.scatter){state.freeSpins+=result.scatter.fs;}
+  playWinSfx(winTier, !!result.scatter);
   state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS`:'Diesmal kein Treffer.';
-  const bigWin = result.total >= bet*20;
-  const megaWin = result.total >= bet*50;
-  renderGrid(result.wins, {bigWin, megaWin});renderLineHighlights(result.wins);state.lastResult=result.scatter?`${state.lastResult} · +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
+  const bigWin = winTier==='big' || winTier==='mega';
+  const megaWin = winTier==='mega';
+  renderGrid(result.wins, {bigWin, megaWin, winTier});renderLineHighlights(result.wins, winTier);renderWinLineOverlay(result.wins, winTier);state.lastResult=result.scatter?`${state.lastResult} +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
   state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
-  if(result.total>0){ showWinBanner(result.total); animateWinAmount(result.total); }
-  if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE â€¦`);audio('tick',.6);}
+  if(result.total>0){ showWinBanner(result.total, winTier); animateWinAmount(result.total, winTier); }
+  if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE!`);audio('tick',.6);}
     if(left===0){setTimeout(startCapitalistFinale,900);return;}}
   if(state.balance<BETS[0]&&!state.freeSpins&&!state.admin&&!state.god){setTimeout(()=>showGameOver('Dein Kontostand ist aufgebraucht.'),700);return;}
   if(state.auto&&!state.gameOver){clearTimeout(autoTimer);autoTimer=setTimeout(startSpin,state.turbo?240:620);}
