@@ -1,0 +1,1009 @@
+{
+  "viewport": {
+    "name": "1920x1080",
+    "width": 1920,
+    "height": 1080
+  },
+  "mainReport": {
+    "vw": 1920,
+    "vh": 1080,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [],
+    "blocked": [],
+    "clickableCount": 14
+  },
+  "settingsReport": {
+    "vw": 1920,
+    "vh": 1080,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "autoBtn",
+        "classes": "soft-button",
+        "text": "AUTO\nAUS",
+        "rect": {
+          "x": 1403.8,
+          "y": 793,
+          "w": 187.2,
+          "h": 38
+        },
+        "with": {
+          "id": "settingsClose",
+          "classes": "primary-btn",
+          "text": "ZURÜCK"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 34,
+          "y": 11,
+          "w": 232.5,
+          "h": 42
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 848.3,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1474.2,
+          "y": 10,
+          "w": 99.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1583.5,
+          "y": 10,
+          "w": 76.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1669.8,
+          "y": 10,
+          "w": 119.9,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1799.7,
+          "y": 10,
+          "w": 86.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "betDown",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "modal-actions"
+        },
+        "rect": {
+          "x": 566.6,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "betUp",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "modal-actions"
+        },
+        "rect": {
+          "x": 823.1,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "turboBtn",
+        "text": "TURBO\nAUS",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "modal-actions"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 793,
+          "w": 187.1,
+          "h": 38
+        }
+      },
+      {
+        "id": "autoBtn",
+        "text": "AUTO\nAUS",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 1403.8,
+          "y": 793,
+          "w": 187.2,
+          "h": 38
+        }
+      },
+      {
+        "id": "maxBetBtn",
+        "text": "MAX\nMAXIMALER EINSATZ",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 839,
+          "w": 382.3,
+          "h": 38
+        }
+      },
+      {
+        "id": "spinBtn",
+        "text": "SPIN\nSPACE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1601,
+          "y": 787,
+          "w": 96,
+          "h": 96
+        }
+      },
+      {
+        "id": "levelsBtn",
+        "text": "LEVELS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1581.8,
+          "y": 994,
+          "w": 56.8,
+          "h": 32
+        }
+      },
+      {
+        "id": "dailyRewardBtn",
+        "text": "DAILY",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1648.6,
+          "y": 994,
+          "w": 52.4,
+          "h": 32
+        }
+      }
+    ],
+    "clickableCount": 28
+  },
+  "chatReport": {
+    "vw": 1920,
+    "vh": 1080,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "turboBtn",
+        "classes": "soft-button",
+        "text": "TURBO\nAUS",
+        "rect": {
+          "x": 1208.7,
+          "y": 793,
+          "w": 187.1,
+          "h": 38
+        },
+        "with": {
+          "id": "closeGlobalChat",
+          "classes": "ghost-btn",
+          "text": "ZURÜCK"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "modalXClose",
+        "classes": "modal-x",
+        "text": "",
+        "rect": {
+          "x": 1319,
+          "y": 280.2,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "chatJonasToggle",
+          "classes": "ghost-btn",
+          "text": "JONAS: AN"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 34,
+          "y": 11,
+          "w": 232.5,
+          "h": 42
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 848.3,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1474.2,
+          "y": 10,
+          "w": 99.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1583.5,
+          "y": 10,
+          "w": 76.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1669.8,
+          "y": 10,
+          "w": 119.9,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1799.7,
+          "y": 10,
+          "w": 86.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "betDown",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 566.6,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "betUp",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 823.1,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "turboBtn",
+        "text": "TURBO\nAUS",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 793,
+          "w": 187.1,
+          "h": 38
+        }
+      },
+      {
+        "id": "autoBtn",
+        "text": "AUTO\nAUS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1403.8,
+          "y": 793,
+          "w": 187.2,
+          "h": 38
+        }
+      },
+      {
+        "id": "maxBetBtn",
+        "text": "MAX\nMAXIMALER EINSATZ",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 839,
+          "w": 382.3,
+          "h": 38
+        }
+      },
+      {
+        "id": "spinBtn",
+        "text": "SPIN\nSPACE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1601,
+          "y": 787,
+          "w": 96,
+          "h": 96
+        }
+      },
+      {
+        "id": "levelsBtn",
+        "text": "LEVELS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1581.8,
+          "y": 994,
+          "w": 56.8,
+          "h": 32
+        }
+      },
+      {
+        "id": "dailyRewardBtn",
+        "text": "DAILY",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1648.6,
+          "y": 994,
+          "w": 52.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "chatJonasToggle",
+        "text": "JONAS: AN",
+        "coveredBy": {
+          "tag": "button",
+          "id": "modalXClose",
+          "classes": "modal-x"
+        },
+        "rect": {
+          "x": 1288,
+          "y": 292.2,
+          "w": 75,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 21
+  },
+  "lbReport": {
+    "vw": 1920,
+    "vh": 1080,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 34,
+          "y": 11,
+          "w": 232.5,
+          "h": 42
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 848.3,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1474.2,
+          "y": 10,
+          "w": 99.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1583.5,
+          "y": 10,
+          "w": 76.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1669.8,
+          "y": 10,
+          "w": 119.9,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1799.7,
+          "y": 10,
+          "w": 86.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "betDown",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 566.6,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "betUp",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "modal-actions"
+        },
+        "rect": {
+          "x": 823.1,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "turboBtn",
+        "text": "TURBO\nAUS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 793,
+          "w": 187.1,
+          "h": 38
+        }
+      },
+      {
+        "id": "autoBtn",
+        "text": "AUTO\nAUS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1403.8,
+          "y": 793,
+          "w": 187.2,
+          "h": 38
+        }
+      },
+      {
+        "id": "maxBetBtn",
+        "text": "MAX\nMAXIMALER EINSATZ",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 839,
+          "w": 382.3,
+          "h": 38
+        }
+      },
+      {
+        "id": "spinBtn",
+        "text": "SPIN\nSPACE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1601,
+          "y": 787,
+          "w": 96,
+          "h": 96
+        }
+      },
+      {
+        "id": "levelsBtn",
+        "text": "LEVELS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1581.8,
+          "y": 994,
+          "w": 56.8,
+          "h": 32
+        }
+      },
+      {
+        "id": "dailyRewardBtn",
+        "text": "DAILY",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 1648.6,
+          "y": 994,
+          "w": 52.4,
+          "h": 32
+        }
+      }
+    ],
+    "clickableCount": 21
+  },
+  "adminReport": {
+    "vw": 1920,
+    "vh": 1080,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "chatBtn",
+        "classes": "top-button nav-btn",
+        "text": "Chat",
+        "rect": {
+          "x": 1583.5,
+          "y": 10,
+          "w": 76.3,
+          "h": 44
+        },
+        "with": {
+          "id": "closeAdmin",
+          "classes": "icon-close",
+          "text": ""
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "section",
+          "id": "adminDrawer",
+          "classes": "admin-drawer open"
+        },
+        "rect": {
+          "x": 34,
+          "y": 11,
+          "w": 232.5,
+          "h": 42
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 848.3,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 1474.2,
+          "y": 10,
+          "w": 99.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "section",
+          "id": "adminDrawer",
+          "classes": "admin-drawer open"
+        },
+        "rect": {
+          "x": 1583.5,
+          "y": 10,
+          "w": 76.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "section",
+          "id": "adminDrawer",
+          "classes": "admin-drawer open"
+        },
+        "rect": {
+          "x": 1669.8,
+          "y": 10,
+          "w": 119.9,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "section",
+          "id": "adminDrawer",
+          "classes": "admin-drawer open"
+        },
+        "rect": {
+          "x": 1799.7,
+          "y": 10,
+          "w": 86.3,
+          "h": 44
+        }
+      },
+      {
+        "id": "betDown",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 566.6,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "betUp",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 823.1,
+          "y": 813.5,
+          "w": 32,
+          "h": 44
+        }
+      },
+      {
+        "id": "turboBtn",
+        "text": "TURBO\nAUS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 793,
+          "w": 187.1,
+          "h": 38
+        }
+      },
+      {
+        "id": "autoBtn",
+        "text": "AUTO\nAUS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 1403.8,
+          "y": 793,
+          "w": 187.2,
+          "h": 38
+        }
+      },
+      {
+        "id": "maxBetBtn",
+        "text": "MAX\nMAXIMALER EINSATZ",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 1208.7,
+          "y": 839,
+          "w": 382.3,
+          "h": 38
+        }
+      },
+      {
+        "id": "spinBtn",
+        "text": "SPIN\nSPACE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 1601,
+          "y": 787,
+          "w": 96,
+          "h": 96
+        }
+      },
+      {
+        "id": "levelsBtn",
+        "text": "LEVELS",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 1581.8,
+          "y": 994,
+          "w": 56.8,
+          "h": 32
+        }
+      },
+      {
+        "id": "dailyRewardBtn",
+        "text": "DAILY",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 1648.6,
+          "y": 994,
+          "w": 52.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "refreshAuditBtn",
+        "text": "AUDIT-LOG LADEN",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 311,
+          "y": 804.5,
+          "w": 130.8,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 30
+  },
+  "consoleErrors": [],
+  "screenshots": {
+    "mainShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\1920x1080-main.png",
+    "settingsShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\1920x1080-settings.png",
+    "settingsAfterShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\1920x1080-settings-after-interaction.png",
+    "chatShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\1920x1080-chat.png",
+    "lbShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\1920x1080-leaderboard.png"
+  }
+}

@@ -1470,15 +1470,38 @@ function symbolSvg(key) {
 function renderPaytable() {
   const rows=['cherry','lemon','grape','melon','clover','bell','bar','seven','diamond','crown','wild'];
   $('paytableRows').innerHTML=rows.map(k=>{
-    const p=PAY[k]||{};return `<div class="pay-row"><div class="pay-symbol">${symbolSvg(k)}<span>${SYMBOL_NAMES[k]}</span></div><div class="pay-val">${p[3]||'–'}</div><div class="pay-val">${p[4]||'–'}</div><div class="pay-val best">${p[5]||'–'}</div></div>`;
+    const p=PAY[k]||{};
+    return `<div class="pay-row">
+      <div class="pay-symbol">
+        <span class="pay-symbol-icon">${symbolSvg(k)}</span>
+        <span class="pay-symbol-name">${SYMBOL_NAMES[k]}</span>
+      </div>
+      <div class="pay-val"><span class="pay-val-num">${p[3]||'-'}</span></div>
+      <div class="pay-val"><span class="pay-val-num">${p[4]||'-'}</span></div>
+      <div class="pay-val best"><span class="pay-val-num">${p[5]||'-'}</span></div>
+    </div>`;
   }).join('');
 }
 function renderLineCards() {
+  const total = PAYLINES.length;
   $('lineCards').innerHTML=PAYLINES.map((line,i)=>{
     const pts=line.map((r,c)=>`${c*22+5},${r*9+5}`).join(' ');
     const dots=line.map((r,c)=>`<circle cx="${c*22+5}" cy="${r*9+5}" r="2.4"/>`).join('');
-    return `<div class="line-card" data-line="${i}"><small>L${i+1}</small><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#d5b17d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/> <g fill="#f0d7ae">${dots}</g></svg></div>`;
+    return `<div class="line-card active" data-line="${i}" aria-label="Linie ${i+1} aktiv">
+      <span class="line-id">L${i+1}</span>
+      <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="line-dots" fill="currentColor">${dots}</g>
+      </svg>
+      <span class="line-state-dot" aria-hidden="true"></span>
+    </div>`;
   }).join('');
+  const kicker = $('linesActiveKicker');
+  const summary = $('linesSummaryText');
+  const summaryWrap = $('linesSummary');
+  if (kicker) kicker.textContent = `${total}/${total} AKTIV`;
+  if (summary) summary.textContent = `Alle ${total} Linien aktiv`;
+  if (summaryWrap) summaryWrap.classList.toggle('all-active', true);
 }
 function renderGrid(highlights=[], opts={}) {
   reelAnimFrames.forEach(id => cancelAnimationFrame(id));
@@ -2204,7 +2227,7 @@ async function loadAdminAuditLog(){
 }
 
 function openAdminDrawer(){ showAdmin(); }
-function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI();
+function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); initRangeVisuals(document);
   const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts;
   const ab=$('refreshAuditBtn'); if(ab) ab.onclick=loadAdminAuditLog;
   const saveJonas=$('saveJonasGlobalSettingsBtn'); if(saveJonas) saveJonas.onclick = async ()=>{
@@ -3531,8 +3554,16 @@ function renderChatMessages(items){
     const date = dt ? dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) : '';
     const canMod = isHeadAdmin() && !!m.id;
     const modBtns = canMod ? `<div class="chat-mod-actions">
-        <button class="chat-mod-btn" data-chat-del="${esc(String(m.id))}" title="Nachricht löschen">Löschen</button>
-        ${(!isJonas && !isSystem && m.user_id && !(getHeadAdminId() && m.user_id === getHeadAdminId())) ? `<button class="chat-mod-btn warn" data-chat-timeout="${esc(String(m.user_id))}" data-chat-timeout-name="${name}" title="User timeouten">Timeout</button>` : ''}
+        <button class="chat-mod-btn chat-mod-btn-icon danger" data-chat-del="${esc(String(m.id))}" title="Nachricht löschen" aria-label="Nachricht löschen">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+          </svg>
+        </button>
+        ${(!isJonas && !isSystem && m.user_id && !(getHeadAdminId() && m.user_id === getHeadAdminId())) ? `<button class="chat-mod-btn chat-mod-btn-icon warn" data-chat-timeout="${esc(String(m.user_id))}" data-chat-timeout-name="${name}" title="Spieler timeouten" aria-label="Spieler timeouten">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>
+          </svg>
+        </button>` : ''}
       </div>` : '';
     const typeBadge = isJonas ? '<span class="chat-type-badge jonas">JONAS</span>' : isSystem ? '<span class="chat-type-badge system">SYSTEM</span>' : '';
     const levelBadge = (!isSystem) ? `<span class="chat-level-badge">LVL ${level}</span>` : '';
@@ -3607,12 +3638,12 @@ async function loadChatMessages(opts = {}){
     const items = Array.isArray(data) ? data.slice().reverse() : [];
     handleIncomingChatMessages(items, {silent});
     if (state.currentModal === 'chat-modal') renderChatMessages(items);
-    const st = $('chatConnStatus'); if (st) st.textContent = 'Verbunden';
+    const st = $('chatConnStatus'); if (st) { const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbunden'; else st.textContent='Verbunden'; st.classList.toggle('is-online',true); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',false); }
     return items;
   } catch (e) {
     console.warn('Chat load failed', e);
     cloud.lastError = (e && (e.message || e.details)) ? String(e.message || e.details) : cloud.lastError;
-    const st = $('chatConnStatus'); if (st) st.textContent = 'Fehler';
+    const st = $('chatConnStatus'); if (st) { const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Fehler'; else st.textContent='Fehler'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',true); st.classList.toggle('is-connecting',false); }
     const box = $('globalChatMessages');
     if (box && state.currentModal === 'chat-modal' && !silent) box.innerHTML = `<div class=\"chat-empty\">Chat konnte nicht geladen werden.<br><small>${esc(String((e && (e.message||e.details)) || 'Unbekannter Fehler'))}</small></div>`;
     scheduleCloudReconnect(4000);
@@ -3920,30 +3951,64 @@ function showGlobalChat(){
   audio('click', .25);
   _chatRenderSig = '';
   const jonasChatOn = state.jonasChatEnabled !== false;
-    openModal(`<div class="eyebrow">GLOBALER CHAT</div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <h2 style="margin:0">Chat</h2>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <span id="chatConnStatus" style="font-size:10px;color:#bcb6ae;padding:6px 8px;border:1px solid rgba(255,255,255,.1);border-radius:999px">${cloud.enabled && cloud.user ? 'Verbunden' : 'Verbinde...'}</span>
-        <button class="ghost-btn" id="chatRetryBtn" type="button" style="padding:8px 10px;font-size:10px">RETRY</button>
-        <button class="ghost-btn" id="chatJonasToggle" type="button" style="padding:8px 10px;font-size:10px">${jonasChatOn ? 'JONAS: AN' : 'JONAS: AUS'}</button>
+    openModal(`
+    <div class="chat-shell">
+      <div class="chat-topbar">
+        <div class="chat-title-wrap">
+          <div class="eyebrow">COMMUNITY</div>
+          <div class="chat-title-row">
+            <h2 class="chat-title">Chat</h2>
+            <span class="chat-conn-pill ${cloud.enabled && cloud.user ? 'is-online' : 'is-connecting'}" id="chatConnStatus">
+              <span class="chat-conn-dot" aria-hidden="true"></span>
+              <span class="chat-conn-text">${cloud.enabled && cloud.user ? 'Verbunden' : 'Verbinde...'}</span>
+            </span>
+          </div>
+          <p class="chat-subtitle">Echte Nachrichten von echten Accounts. Avatare, Level-Badges & Moderation aktiv.</p>
+        </div>
+        <div class="chat-topbar-actions">
+          <div class="chat-jonas-toggle-wrap">
+            <span class="chat-jonas-label">Jonas</span>
+            <button class="chat-toggle ${jonasChatOn ? 'is-on' : ''}" id="chatJonasToggle" type="button" role="switch" aria-checked="${jonasChatOn ? 'true' : 'false'}" aria-label="Jonas Nachrichten umschalten">
+              <span class="chat-toggle-knob" aria-hidden="true"></span>
+              <span class="chat-toggle-text">${jonasChatOn ? 'AN' : 'AUS'}</span>
+            </button>
+          </div>
+          <button class="ghost-btn chat-retry-btn" id="chatRetryBtn" type="button" aria-label="Verbindung neu versuchen">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15"/></svg>
+            <span>Retry</span>
+          </button>
+          <button class="chat-close-btn" id="chatCloseTop" type="button" aria-label="Chat schließen" title="Schließen">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
       </div>
-    </div>
-    <p style="margin:6px 0 10px;color:#bcb6ae;font-size:12px">Echte Nachrichten von echten Accounts. Avatare, Level-Badges & Moderation aktiv.</p>
-    <div class="chat-mod-status" id="chatModStatus">Moderationsstatus wird geprüft...</div>
-    <div class="chat-messages" id="globalChatMessages"><div class="chat-empty">Lade Chat...</div></div>
-    <div class="chat-compose">
-      <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="Emoji">😊</button>
-      <input id="globalChatInput" class="chat-input" type="text" maxlength="500" placeholder="Nachricht schreiben..." autocomplete="off">
-      <button class="primary-btn chat-send" id="globalChatSend" type="button">SENDEN</button>
-    </div>
-    <div class="chat-emoji-panel" id="chatEmojiPanel" style="display:none"></div>
-    <div class="chat-footnote" style="margin-top:8px;font-size:10px;color:#9a959d">Regeln: kein Spam, kein Hass. Rate-Limit & Timeout werden serverseitig geprüft.</div>
-    <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">ZURÜCK</button></div>`, 'chat-modal');
-  $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
+
+      <div class="chat-mod-status" id="chatModStatus">Moderationsstatus wird geprüft...</div>
+
+      <div class="chat-messages" id="globalChatMessages"><div class="chat-empty">Lade Chat...</div></div>
+
+      <div class="chat-compose">
+        <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="Emoji auswählen" title="Emoji">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>
+          </svg>
+        </button>
+        <input id="globalChatInput" class="chat-input" type="text" maxlength="500" placeholder="Nachricht schreiben..." autocomplete="off">
+        <button class="primary-btn chat-send" id="globalChatSend" type="button">
+          <span>Senden</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+        </button>
+      </div>
+      <div class="chat-emoji-panel" id="chatEmojiPanel" style="display:none"></div>
+      <div class="chat-footnote">Regeln: kein Spam, kein Hass. Rate-Limit & Timeout werden serverseitig geprüft.</div>
+      <div class="modal-actions chat-modal-actions"><button class="ghost-btn" id="closeGlobalChat">Zurück</button></div>
+    </div>`, 'chat-modal');
+  const closeChat = () => { stopChatPolling(); closeModal(); };
+  $('closeGlobalChat').onclick = closeChat;
+  const chatCloseTop = $('chatCloseTop'); if (chatCloseTop) chatCloseTop.onclick = closeChat;
   $('globalChatSend').onclick = sendChatMessage;
   const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
-  const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st) st.textContent='Verbinde...'; await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };
+  const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbinde...'; else st.textContent='Verbinde...'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',true); } await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };
   const inp = $('globalChatInput');
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
   setupChatEmojiPicker();
@@ -4121,7 +4186,7 @@ async function showLeaderboard(opts = {}){
     </div>
     <div class="podium-grid">${podium}</div>
     <div class="leaderboard-list lb-list-modern">
-      ${rows.join('') || `<div class="chat-empty">Noch keine Daten für ${periodLabel.toLowerCase()}.</div>`}
+      ${rows || `<div class="chat-empty">Noch keine Daten für ${periodLabel.toLowerCase()}.</div>`}
       ${jonasRow}
     </div>
     <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Serverseitig geladen/sanitisiert (SQL v10). Automatische Aktualisierung aktiv.' : 'Cloud noch nicht verbunden - lokale Anzeige.'}</p>
@@ -4266,6 +4331,20 @@ function applySettings(opts = {}){
   if (rerender) renderUI();
 }
 
+function syncRangeVisual(el){
+  if(!el || el.type !== 'range') return;
+  const min = Number(el.min || 0);
+  const max = Number(el.max || 100);
+  const val = Number(el.value || 0);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--range-pct', pct.toFixed(2) + '%');
+}
+function initRangeVisuals(root=document){
+  root.querySelectorAll('input[type="range"]').forEach(syncRangeVisual);
+}
+document.addEventListener('input', (e)=>{ const t=e.target; if(t && t.matches && t.matches('input[type="range"]')) syncRangeVisual(t); }, true);
+document.addEventListener('change', (e)=>{ const t=e.target; if(t && t.matches && t.matches('input[type="range"]')) syncRangeVisual(t); }, true);
+
 function showSettings(){
   setActiveNav('settings');
   audio('click', .25);
@@ -4279,12 +4358,12 @@ function showSettings(){
     <div class="settings-layout">
       <div class="settings-card">
         <div class="settings-card-title">AUDIO</div>
-        <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="settings-pill ${sfxOn?'on':''}" id="settingsSfxState">${sfxOn?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="ui-switch ${sfxOn ? 'is-on' : ''}" id="settingsSfxState" role="switch" aria-checked="${sfxOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
         <div class="settings-row settings-row-static">
           <span><b>SFX Lautstärke</b><small>Spin, Gewinne, Buttons, Jackpot</small></span>
           <div class="settings-volume"><input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}"><span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span></div>
         </div>
-        <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="settings-pill ${musicOn?'on':''}" id="settingsMusicState">${musicOn?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="ui-switch ${musicOn ? 'is-on' : ''}" id="settingsMusicState" role="switch" aria-checked="${musicOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
         <div class="settings-row settings-row-static">
           <span><b>Musik Lautstärke</b><small>Lautstärke der Hintergrundmusik</small></span>
           <div class="settings-volume"><input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}"><span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span></div>
@@ -4293,9 +4372,9 @@ function showSettings(){
 
       <div class="settings-card">
         <div class="settings-card-title">VISUELL</div>
-        <button class="settings-row" id="settingsAnimations"><span><b>Animationen</b><small>UI- und Gewinnanimationen</small></span><span class="settings-pill ${state.animationsEnabled!==false?'on':''}" id="settingsAnimationsState">${state.animationsEnabled!==false?'AN':'AUS'}</span></button>
-        <button class="settings-row" id="settingsParticles"><span><b>Partikeleffekte</b><small>Hintergrund-Partikel</small></span><span class="settings-pill ${state.particlesEnabled!==false?'on':''}" id="settingsParticlesState">${state.particlesEnabled!==false?'AN':'AUS'}</span></button>
-        <button class="settings-row" id="settingsReducedMotion"><span><b>Reduzierte Bewegung</b><small>Weniger Bewegung/Animation</small></span><span class="settings-pill ${state.reducedMotion?'on':''}" id="settingsReducedMotionState">${state.reducedMotion?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsAnimations"><span><b>Animationen</b><small>UI- und Gewinnanimationen</small></span><span class="ui-switch ${state.animationsEnabled!==false ? 'is-on' : ''}" id="settingsAnimationsState" role="switch" aria-checked="${state.animationsEnabled!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+        <button class="settings-row" id="settingsParticles"><span><b>Partikeleffekte</b><small>Hintergrund-Partikel</small></span><span class="ui-switch ${state.particlesEnabled!==false ? 'is-on' : ''}" id="settingsParticlesState" role="switch" aria-checked="${state.particlesEnabled!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+        <button class="settings-row" id="settingsReducedMotion"><span><b>Reduzierte Bewegung</b><small>Weniger Bewegung/Animation</small></span><span class="ui-switch ${state.reducedMotion ? 'is-on' : ''}" id="settingsReducedMotionState" role="switch" aria-checked="${state.reducedMotion ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
         <div class="settings-row settings-row-static">
           <span><b>Theme</b><small>Visueller Stil</small></span>
           <select id="settingsTheme" class="settings-select">
@@ -4308,9 +4387,9 @@ function showSettings(){
 
       <div class="settings-card">
         <div class="settings-card-title">INTERFACE</div>
-        <button class="settings-row" id="settingsCompactUi"><span><b>Kompaktes UI</b><small>Etwas dichtere Darstellung</small></span><span class="settings-pill ${state.compactUi?'on':''}" id="settingsCompactUiState">${state.compactUi?'AN':'AUS'}</span></button>
-        <button class="settings-row" id="settingsXpRail"><span><b>XP-Leiste anzeigen</b><small>Level/XP Leiste im Spiel</small></span><span class="settings-pill ${state.showXpRail!==false?'on':''}" id="settingsXpRailState">${state.showXpRail!==false?'AN':'AUS'}</span></button>
-        <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="settings-pill ${jonasOn?'on':''}" id="settingsJonasState">${jonasOn?'AN':'AUS'}</span></button>
+        <button class="settings-row" id="settingsCompactUi"><span><b>Kompaktes UI</b><small>Etwas dichtere Darstellung</small></span><span class="ui-switch ${state.compactUi ? 'is-on' : ''}" id="settingsCompactUiState" role="switch" aria-checked="${state.compactUi ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+        <button class="settings-row" id="settingsXpRail"><span><b>XP-Leiste anzeigen</b><small>Level/XP Leiste im Spiel</small></span><span class="ui-switch ${state.showXpRail!==false ? 'is-on' : ''}" id="settingsXpRailState" role="switch" aria-checked="${state.showXpRail!==false ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
+        <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="ui-switch ${jonasOn ? 'is-on' : ''}" id="settingsJonasState" role="switch" aria-checked="${jonasOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
       </div>
     </div>
 
@@ -4331,6 +4410,7 @@ function showSettings(){
   if(sfxRange) sfxRange.addEventListener('change', ()=>{ applySettings({persist:true, rerender:false}); unlockAudio(); audio('click', .35); });
   if(musicRange) musicRange.addEventListener('input', (e)=>{ state.musicVolume = clamp(Number(e.target.value)/100,0,1); const v=$('musicVolumeValue'); if(v) v.textContent=`${Math.round(state.musicVolume*100)}%`; applySettings({persist:false, rerender:false}); saveSoon(300); });
   if(musicRange) musicRange.addEventListener('change', ()=>{ applySettings({persist:true, rerender:false}); });
+  initRangeVisuals(document);
 
   $('settingsAnimations').onclick = ()=>{ state.animationsEnabled = !(state.animationsEnabled !== false); applySettings(); showSettings(); };
   $('settingsParticles').onclick = ()=>{ state.particlesEnabled = !(state.particlesEnabled !== false); applySettings(); showSettings(); };
@@ -4349,6 +4429,16 @@ function setupEvents(){
   const levelsBtn=$('levelsBtn'); if(levelsBtn) levelsBtn.addEventListener('click', ()=>{ audio('click',.25); showLevelsOverview(); });
   const dailyBtn=$('dailyRewardBtn'); if(dailyBtn) dailyBtn.addEventListener('click', openDailyReward);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
+  document.querySelectorAll('[data-admin-jump]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = btn.getAttribute('data-admin-jump');
+      if (target === 'chat') { showGlobalChat(); return; }
+      if (target === 'leaderboard') { showLeaderboard(); return; }
+      const map = { accounts:'#adminAccountsSection', config:'#adminConfigSection', jackpot:'#adminConfigSection', stats:'#adminStatsSection', system:'#adminStatsSection' };
+      const sel = map[target];
+      if (sel) { const el = document.querySelector(sel); if (el) { el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('admin-flash'); setTimeout(()=>el.classList.remove('admin-flash'), 900); } }
+    });
+  });
   const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
   const chatBtn=$('chatBtn'); if(chatBtn) chatBtn.addEventListener('click', showGlobalChat);
   const playerProfileBtn=$('playerProfileBtn'); if(playerProfileBtn) playerProfileBtn.addEventListener('click', ()=>{ audio('click',.25); showProfile('__player'); });
@@ -4548,3 +4638,6 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 
 
+
+// init range visuals
+try{ initRangeVisuals(document); }catch(_){ }

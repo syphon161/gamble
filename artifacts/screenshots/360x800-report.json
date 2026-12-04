@@ -1,0 +1,793 @@
+{
+  "viewport": {
+    "name": "360x800",
+    "width": 360,
+    "height": 800
+  },
+  "mainReport": {
+    "vw": 360,
+    "vh": 800,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "leaderboardBtn",
+          "classes": "top-button nav-btn",
+          "text": "Rangliste"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "chatBtn",
+          "classes": "top-button nav-btn",
+          "text": "Chat"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "infoBtn",
+        "classes": "help-button",
+        "text": "?",
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "adminToggle",
+          "classes": "top-button nav-btn",
+          "text": "Admin"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß",
+        "coveredBy": {
+          "tag": "button",
+          "id": "chatBtn",
+          "classes": "top-button nav-btn"
+        },
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "nav",
+          "id": null,
+          "classes": "top-actions"
+        },
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 6
+  },
+  "settingsReport": {
+    "vw": 360,
+    "vh": 800,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "leaderboardBtn",
+          "classes": "top-button nav-btn",
+          "text": "Rangliste"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "chatBtn",
+          "classes": "top-button nav-btn",
+          "text": "Chat"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "infoBtn",
+        "classes": "help-button",
+        "text": "?",
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "adminToggle",
+          "classes": "top-button nav-btn",
+          "text": "Admin"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 9,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 97,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 185,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal settings-modal"
+        },
+        "rect": {
+          "x": 273,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "settingsReducedMotion",
+        "reason": "outside-viewport",
+        "rect": {
+          "x": 52,
+          "y": 769.3,
+          "w": 256,
+          "h": 66
+        }
+      }
+    ],
+    "clickableCount": 14
+  },
+  "chatReport": {
+    "vw": 360,
+    "vh": 800,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "leaderboardBtn",
+          "classes": "top-button nav-btn",
+          "text": "Rangliste"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "chatBtn",
+          "classes": "top-button nav-btn active",
+          "text": "Chat"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "infoBtn",
+        "classes": "help-button",
+        "text": "?",
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "adminToggle",
+          "classes": "top-button nav-btn",
+          "text": "Admin"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 9,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 97,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 185,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal chat-modal"
+        },
+        "rect": {
+          "x": 273,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      }
+    ],
+    "clickableCount": 12
+  },
+  "lbReport": {
+    "vw": 360,
+    "vh": 800,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "leaderboardBtn",
+          "classes": "top-button nav-btn active",
+          "text": "Rangliste"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "chatBtn",
+          "classes": "top-button nav-btn",
+          "text": "Chat"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "infoBtn",
+        "classes": "help-button",
+        "text": "?",
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "adminToggle",
+          "classes": "top-button nav-btn",
+          "text": "Admin"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal leaderboard-modal"
+        },
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal leaderboard-modal"
+        },
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal leaderboard-modal"
+        },
+        "rect": {
+          "x": 9,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal leaderboard-modal"
+        },
+        "rect": {
+          "x": 97,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal leaderboard-modal"
+        },
+        "rect": {
+          "x": 185,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "section",
+          "id": "modalContent",
+          "classes": "modal leaderboard-modal"
+        },
+        "rect": {
+          "x": 273,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": null,
+        "reason": "outside-viewport",
+        "rect": {
+          "x": 37,
+          "y": 789.4,
+          "w": 286,
+          "h": 96
+        }
+      }
+    ],
+    "clickableCount": 12
+  },
+  "adminReport": {
+    "vw": 360,
+    "vh": 800,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "leaderboardBtn",
+          "classes": "top-button nav-btn",
+          "text": "Rangliste"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "a",
+        "id": null,
+        "classes": "brand-lockup",
+        "text": "Gamble\nSpaß",
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        },
+        "with": {
+          "id": "chatBtn",
+          "classes": "top-button nav-btn",
+          "text": "Chat"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "infoBtn",
+        "classes": "help-button",
+        "text": "?",
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "adminToggle",
+          "classes": "top-button nav-btn active",
+          "text": "Admin"
+        }
+      },
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "infoBtn",
+        "classes": "help-button",
+        "text": "?",
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "closeAdmin",
+          "classes": "icon-close",
+          "text": ""
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß",
+        "coveredBy": {
+          "tag": "h2",
+          "id": null,
+          "classes": ""
+        },
+        "rect": {
+          "x": 14,
+          "y": 16,
+          "w": 176.4,
+          "h": 32
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "button",
+          "id": "closeAdmin",
+          "classes": "icon-close"
+        },
+        "rect": {
+          "x": 302,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "Rangliste",
+        "coveredBy": {
+          "tag": "h2",
+          "id": null,
+          "classes": ""
+        },
+        "rect": {
+          "x": 9,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "Chat",
+        "coveredBy": {
+          "tag": "h2",
+          "id": null,
+          "classes": ""
+        },
+        "rect": {
+          "x": 97,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "Einstellungen",
+        "coveredBy": {
+          "tag": "h2",
+          "id": null,
+          "classes": ""
+        },
+        "rect": {
+          "x": 185,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "Admin",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 273,
+          "y": 6,
+          "w": 42,
+          "h": 49
+        }
+      },
+      {
+        "id": null,
+        "text": "KOMMUNISMUS EDIT\nModus aktivie",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 29,
+          "y": 708.5,
+          "w": 302,
+          "h": 56
+        }
+      },
+      {
+        "id": null,
+        "reason": "outside-viewport",
+        "rect": {
+          "x": 29,
+          "y": 834.5,
+          "w": 302,
+          "h": 56
+        }
+      }
+    ],
+    "clickableCount": 13
+  },
+  "consoleErrors": [],
+  "screenshots": {
+    "mainShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\360x800-main.png",
+    "settingsShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\360x800-settings.png",
+    "settingsAfterShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\360x800-settings-after-interaction.png",
+    "chatShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\360x800-chat.png",
+    "lbShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\360x800-leaderboard.png"
+  }
+}

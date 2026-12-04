@@ -1,0 +1,567 @@
+{
+  "viewport": {
+    "name": "768x1024",
+    "width": 768,
+    "height": 1024
+  },
+  "mainReport": {
+    "vw": 768,
+    "vh": 1024,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [],
+    "blocked": [],
+    "clickableCount": 6
+  },
+  "settingsReport": {
+    "vw": 768,
+    "vh": 1024,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 16.9,
+          "y": 13,
+          "w": 172.4,
+          "h": 38
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 347.2,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 549.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 602.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 655.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 708.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 20
+  },
+  "chatReport": {
+    "vw": 768,
+    "vh": 1024,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "modalXClose",
+        "classes": "modal-x",
+        "text": "",
+        "rect": {
+          "x": 679,
+          "y": 252.2,
+          "w": 44,
+          "h": 44
+        },
+        "with": {
+          "id": "chatJonasToggle",
+          "classes": "ghost-btn",
+          "text": "JONAS: AN"
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 16.9,
+          "y": 13,
+          "w": 172.4,
+          "h": 38
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 347.2,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 549.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 602.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 655.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 708.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatJonasToggle",
+        "text": "JONAS: AN",
+        "coveredBy": {
+          "tag": "button",
+          "id": "modalXClose",
+          "classes": "modal-x"
+        },
+        "rect": {
+          "x": 648,
+          "y": 264.2,
+          "w": 75,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 13
+  },
+  "lbReport": {
+    "vw": 768,
+    "vh": 1024,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 16.9,
+          "y": 13,
+          "w": 172.4,
+          "h": 38
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 347.2,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 549.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 602.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 655.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": "modalBackdrop",
+          "classes": "modal-backdrop open"
+        },
+        "rect": {
+          "x": 708.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 13
+  },
+  "adminReport": {
+    "vw": 768,
+    "vh": 1024,
+    "docOverflow": 0,
+    "bodyOverflow": 0,
+    "issues": [
+      {
+        "type": "overlap-clickables",
+        "tag": "button",
+        "id": "adminToggle",
+        "classes": "top-button nav-btn active",
+        "text": "",
+        "rect": {
+          "x": 708.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        },
+        "with": {
+          "id": "closeAdmin",
+          "classes": "icon-close",
+          "text": ""
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "id": null,
+        "text": "Gamble\nSpaß\nCASINO LOUNGE",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "eyebrow"
+        },
+        "rect": {
+          "x": 16.9,
+          "y": 13,
+          "w": 172.4,
+          "h": 38
+        }
+      },
+      {
+        "id": "infoBtn",
+        "text": "?",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 347.2,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        }
+      },
+      {
+        "id": "leaderboardBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 549.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "chatBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 602.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "settingsBtn",
+        "text": "",
+        "coveredBy": {
+          "tag": "div",
+          "id": null,
+          "classes": "drawer-head"
+        },
+        "rect": {
+          "x": 655.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": "adminToggle",
+        "text": "",
+        "coveredBy": {
+          "tag": "button",
+          "id": "closeAdmin",
+          "classes": "icon-close"
+        },
+        "rect": {
+          "x": 708.1,
+          "y": 10,
+          "w": 43,
+          "h": 44
+        }
+      },
+      {
+        "id": null,
+        "text": "JONAS NACHRICHT\nZufällige Nach",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 39,
+          "y": 732.5,
+          "w": 341.5,
+          "h": 56
+        }
+      },
+      {
+        "id": null,
+        "text": "1.000.000 COINS\nSpielguthaben ",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 387.5,
+          "y": 732.5,
+          "w": 341.5,
+          "h": 56
+        }
+      },
+      {
+        "id": null,
+        "text": "10 FREISPIELE\nBonus-Runden hin",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 39,
+          "y": 795.5,
+          "w": 341.5,
+          "h": 56
+        }
+      },
+      {
+        "id": null,
+        "text": "JACKPOT TEST\nFünf Kronen beim ",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 387.5,
+          "y": 795.5,
+          "w": 341.5,
+          "h": 56
+        }
+      },
+      {
+        "id": null,
+        "text": "SPIEL NEU STARTEN\nGuthaben und",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 39,
+          "y": 858.5,
+          "w": 341.5,
+          "h": 56
+        }
+      },
+      {
+        "id": "refreshAccountsBtn",
+        "text": "ACCOUNTS LADEN",
+        "coveredBy": {
+          "tag": "div",
+          "id": "drawerBackdrop",
+          "classes": "drawer-backdrop open"
+        },
+        "rect": {
+          "x": 23,
+          "y": 978.5,
+          "w": 129.7,
+          "h": 44
+        }
+      }
+    ],
+    "clickableCount": 18
+  },
+  "consoleErrors": [],
+  "screenshots": {
+    "mainShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\768x1024-main.png",
+    "settingsShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\768x1024-settings.png",
+    "settingsAfterShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\768x1024-settings-after-interaction.png",
+    "chatShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\768x1024-chat.png",
+    "lbShot": "C:\\Users\\Syphon\\Downloads\\GambleSpass_WebEdition_v16_fixed\\artifacts\\screenshots\\768x1024-leaderboard.png"
+  }
+}

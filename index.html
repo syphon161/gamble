@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#120d24">
   <title>GambleSpaß</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='%231b1a17'/%3E%3Crect x='6.75' y='6.75' width='50.5' height='50.5' rx='15.25' stroke='%23d4a84e' stroke-width='1.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23e0b85c'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f6e7a8'/%3E%3Cstop offset='100%25' stop-color='%23c89a43'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='8' width='48' height='48' rx='14' fill='%2316131d' stroke='%23d8b86a' stroke-width='1.5'/%3E%3Cpath d='M32 18l3.2 8.8L44 30l-8.8 3.2L32 42l-3.2-8.8L20 30l8.8-3.2L32 18z' fill='url(%23g)'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,52 +22,39 @@
 
   <header class="topbar">
     <a class="brand-lockup" href="#top" aria-label="GambleSpaß Startseite">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="g-bg" x1="12" y1="10" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#262522"/>
-              <stop offset="1" stop-color="#151412"/>
-            </linearGradient>
-            <linearGradient id="g-gold" x1="18" y1="16" x2="46" y2="48" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#FFF1C4"/>
-              <stop offset="0.55" stop-color="#DEB45C"/>
-              <stop offset="1" stop-color="#A87426"/>
-            </linearGradient>
-          </defs>
-          <rect x="6" y="6" width="52" height="52" rx="16" fill="url(#g-bg)"/>
-          <rect x="6.75" y="6.75" width="50.5" height="50.5" rx="15.25" stroke="url(#g-gold)" stroke-width="1.5"/>
-          <text x="32" y="40" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="url(#g-gold)">G</text>
-        </svg>
+      <span class="brand-name">
+        <span class="brand-wordmark-gamble">Gamble</span><span class="brand-wordmark-spass">Spaß</span>
       </span>
-      <div class="brand-copy">
-        <div class="brand-name">Gamble<span class="brand-brand-accent">Spaß</span><span class="brand-period">.</span></div>
-      </div>
     </a>
 
     <div class="top-meta">
-      <span class="live-dot"></span>
-      <button class="top-profile-link" id="playerProfileBtn" type="button" title="Dein Profil"><span id="playerLabel">GAST</span></button>
-      <span class="top-divider"></span>
-      <span id="modeLabel">STANDARD</span>
+      <span class="live-dot" aria-hidden="true"></span>
+      <button class="top-profile-link" id="playerProfileBtn" type="button" title="Dein Profil">
+        <span class="top-profile-label">SPIELER</span>
+        <span id="playerLabel">GAST</span>
+      </button>
+      <span class="top-divider" aria-hidden="true"></span>
+      <span class="top-mode" id="modeLabel">STANDARD</span>
     </div>
 
-    <button class="help-button" id="infoBtn" title="Spielregeln anzeigen" aria-label="Hilfe und Spielregeln">?</button>
-    <nav class="top-actions" aria-label="Spieloptionen">
-      <button class="top-button nav-btn" id="leaderboardBtn" title="Rangliste" data-nav="leaderboard">
+    <nav class="top-actions" aria-label="Navigation">
+      <button class="top-button nav-btn" id="leaderboardBtn" title="Rangliste" data-nav="leaderboard" aria-label="Rangliste">
         <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M17 6h1a2 2 0 0 1 0 4h-1"/><path d="M7 6H6a2 2 0 0 0 0 4h1"/></svg></span>
         <span class="nav-label">Rangliste</span>
       </button>
-      <button class="top-button nav-btn" id="chatBtn" title="Chat" data-nav="chat">
+      <button class="top-button nav-btn" id="chatBtn" title="Chat" data-nav="chat" aria-label="Chat">
         <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
         <span class="nav-label">Chat</span>
-        <span class="chat-unread-badge" id="chatUnreadBadge" style="display:none">0</span>
       </button>
-      <button class="top-button nav-btn" id="settingsBtn" title="Einstellungen" data-nav="settings">
-        <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.01-.02l-.16-.1a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.18a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.16-.1a2 2 0 0 1 2.01-.02l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.01.02l.16.1a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.18a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.16.1a2 2 0 0 1-2.01.02l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <button class="top-button nav-btn" id="settingsBtn" title="Einstellungen" data-nav="settings" aria-label="Einstellungen">
+        <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.8-3.1-2.5 1a7.2 7.2 0 0 0-1.8-1L14.6 3h-3.2L11 6.3c-.7.2-1.3.5-1.8 1l-2.5-1L4.9 9.4 7 11a7 7 0 0 0 0 2l-2.1 1.6 1.8 3.1 2.5-1c.5.4 1.1.8 1.8 1l.4 3.3h3.2l.4-3.3c.7-.2 1.3-.6 1.8-1l2.5 1 1.8-3.1L19 13c.1-.3.1-.7.1-1Z"/></svg></span>
         <span class="nav-label">Einstellungen</span>
       </button>
-      <button class="top-button nav-btn" id="adminToggle" title="Admin" data-nav="admin">
+      <button class="top-button nav-btn nav-btn-icon" id="infoBtn" title="Info" aria-label="Info">
+        <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+        <span class="nav-label">Info</span>
+      </button>
+      <button class="top-button nav-btn" id="adminToggle" title="Admin" data-nav="admin" aria-label="Admin">
         <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.7-4"/></svg></span>
         <span class="nav-label">Admin</span>
       </button>
@@ -75,12 +65,32 @@
     <section class="machine-layout" aria-label="Spielautomat">
       <aside class="side-panel paytable-panel">
         <div class="panel-head">
-          <div><h2>Auszahlung</h2></div>
+          <div>
+            <h2>AUSZAHLUNGEN</h2>
+            <p class="panel-sub">Multiplikatoren pro Einsatz</p>
+          </div>
           <span class="panel-kicker">× EINSATZ</span>
         </div>
         <div class="pay-head"><span>SYMBOL</span><span>3×</span><span>4×</span><span>5×</span></div>
         <div id="paytableRows" class="paytable-rows"></div>
-        <div class="scatter-note"><span class="scatter-mini" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="#d5ab59" stroke="#79551f" stroke-width="5"/><path d="M50 25L57 43L76 45L61 57L66 76L50 65L34 76L39 57L24 45L43 43Z" fill="#fff0c6" stroke="#805a24" stroke-width="2"/></svg></span><div><b>SCATTER BONUS</b><small>Ab 3 Symbolen · Freispiele ×2</small></div></div>
+        <div class="pay-footnote" id="scatterPayNote">
+          <div class="pay-footnote-title">SCATTER-BONUS</div>
+          <div class="pay-footnote-row"><span>3× Scatter</span><b>2×</b><span>+ Freispiele</span></div>
+          <div class="pay-footnote-row"><span>4× Scatter</span><b>10×</b><span>+ Freispiele</span></div>
+          <div class="pay-footnote-row"><span>5× Scatter</span><b>50×</b><span>+ Freispiele</span></div>
+        </div>
+        <div class="scatter-note" id="scatterNote">
+          <span class="scatter-mini" aria-hidden="true">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="41" fill="#d5ab59" stroke="#79551f" stroke-width="5"/>
+              <path d="M50 25L57 43L76 45L61 57L66 76L50 65L34 76L39 57L24 45L43 43Z" fill="#fff0c6" stroke="#805a24" stroke-width="2"/>
+            </svg>
+          </span>
+          <div class="scatter-note-copy">
+            <b>SCATTER BONUS</b>
+            <small>Ab 3 Symbolen · Freispiele ×2</small>
+          </div>
+        </div>
       </aside>
 
       <section class="cabinet-wrap" aria-label="Walzen">
@@ -105,9 +115,18 @@
       </section>
 
       <aside class="side-panel lines-panel">
-        <div class="panel-head"><div><h2>Gewinnlinien</h2></div><span class="panel-kicker">10 AKTIV</span></div>
+        <div class="panel-head">
+          <div>
+            <h2>Gewinnlinien</h2>
+            <p class="panel-sub">Linienmuster & Status</p>
+          </div>
+          <span class="panel-kicker lines-kicker" id="linesActiveKicker">10/10 AKTIV</span>
+        </div>
+        <div class="lines-summary" id="linesSummary">
+          <span class="lines-summary-dot" aria-hidden="true"></span>
+          <span class="lines-summary-text" id="linesSummaryText">Alle 10 Linien aktiv</span>
+        </div>
         <div class="line-cards" id="lineCards"></div>
-        <div class="line-legend"><span class="legend-dot"></span> Alle Linien sind aktiv</div>
       </aside>
     </section>
 
@@ -121,12 +140,31 @@
       <div class="meter win-meter"><span class="meter-label">LETZTER GEWINN</span><strong id="winValue">0</strong><small>SPIELCOINS</small></div>
       <div class="action-deck">
         <div class="secondary-actions">
-          <button id="turboBtn" class="soft-button" aria-pressed="false"><span class="mode-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6l0-8Z"/></svg></span><span class="mode-copy"><b>TURBO</b><small class="control-state">AUS</small></span><span class="toggle-dot"></span></button>
-          <button id="autoBtn" class="soft-button" aria-pressed="false"><span class="mode-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg></span><span class="mode-copy"><b>AUTO</b><small class="control-state">AUS</small></span><span class="toggle-dot"></span></button>
+          <button id="turboBtn" class="soft-button ui-switch-btn" aria-pressed="false">
+            <span class="mode-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6l0-8Z"/></svg></span>
+            <span class="mode-copy"><b>TURBO</b><small class="control-state sr-only">AUS</small></span>
+            <span class="toggle-switch" aria-hidden="true"><span class="toggle-dot"></span></span>
+          </button>
+          <button id="autoBtn" class="soft-button ui-switch-btn" aria-pressed="false">
+            <span class="mode-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg></span>
+            <span class="mode-copy"><b>AUTO</b><small class="control-state sr-only">AUS</small></span>
+            <span class="toggle-switch" aria-hidden="true"><span class="toggle-dot"></span></span>
+          </button>
         </div>
         <button id="maxBetBtn" class="max-button"><span>MAX</span><small>MAXIMALER EINSATZ</small></button>
       </div>
-      <button id="spinBtn" class="spin-button"><span class="spin-ring"></span><b>SPIN</b><small>SPACE</small></button>
+      <button id="spinBtn" class="spin-button" aria-label="Spin starten">
+        <span class="spin-ring" aria-hidden="true"></span>
+        <span class="spin-inner" aria-hidden="true">
+          <svg class="spin-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 7v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="spin-label">SPIN</span>
+        <span class="spin-sub">SPACE</span>
+      </button>
     </section>
 
     <section class="xp-rail" id="xpRail" aria-label="Level und Erfahrung">
@@ -141,34 +179,56 @@
   </main>
 
   <section class="admin-drawer" id="adminDrawer" aria-hidden="true">
-    <div class="drawer-head">
-      <div>
+    <div class="drawer-head admin-head">
+      <div class="admin-head-left">
         <div class="eyebrow">CONTROL ROOM</div>
         <h2>Admin Dashboard</h2>
         <div class="admin-subline">Übersicht · Moderation · Konfiguration · Audit</div>
       </div>
-      <button class="icon-close" id="closeAdmin" aria-label="Admin Panel schließen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="admin-head-right">
+        <span class="admin-head-pill"><span class="admin-head-pill-dot"></span>System aktiv</span>
+        <button class="icon-close" id="closeAdmin" aria-label="Admin Panel schließen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+
+    <div class="admin-quickbar admin-card">
+      <div class="admin-card-title-row">
+        <div class="admin-card-title">SCHNELLAKTIONEN</div>
+        <div class="admin-card-sub">Nur vorhandene Funktionen</div>
+      </div>
+      <div class="admin-quick-actions">
+        <button class="admin-quick-btn" type="button" data-admin-jump="accounts"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Spielerübersicht</span></button>
+        <button class="admin-quick-btn" type="button" data-admin-jump="chat"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chat-Moderation</span></button>
+        <button class="admin-quick-btn" type="button" data-admin-jump="config"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.01-.02l-.16-.1a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.18a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.16-.1a2 2 0 0 1 2.01-.02l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.01.02l.16.1a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.18a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.16.1a2 2 0 0 1-2.01.02l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Spielkonfiguration</span></button>
+        <button class="admin-quick-btn" type="button" data-admin-jump="jackpot"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h14"/><path d="M7 16 5.5 7 9 9l3-5 3 5 3.5-2L17 16Z"/><path d="M9.5 12.5h5"/></svg></span><span>Jackpot-Übersicht</span></button>
+        <button class="admin-quick-btn" type="button" data-admin-jump="stats"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><span>Statistiken</span></button>
+        <button class="admin-quick-btn" type="button" data-admin-jump="leaderboard"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M17 6h1a2 2 0 0 1 0 4h-1"/><path d="M7 6H6a2 2 0 0 0 0 4h1"/></svg></span><span>Ranglistenverwaltung</span></button>
+        <button class="admin-quick-btn" type="button" data-admin-jump="system"><span class="admin-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.7-4"/></svg></span><span>Systemstatus</span></button>
+      </div>
     </div>
 
     <div class="admin-grid">
-      <div class="admin-console admin-card">
-        <div class="admin-card-title">ÜBERSICHT / SESSION</div>
+      <div class="admin-console admin-card" id="adminStatsSection">
+        <div class="admin-card-title-row">
+          <div class="admin-card-title">ÜBERSICHT / SESSION</div>
+          <div class="admin-card-sub">Live-Status</div>
+        </div>
         <div class="admin-stats">
-          <div><small>GUTHABEN</small><b id="adminBalance">10.000</b></div>
-          <div><small>SPIELER</small><b id="adminPlayer">GAST</b></div>
-          <div><small>SPINS</small><b id="adminSpins">0</b></div>
-          <div><small>MODUS</small><b id="adminMode">STANDARD</b></div>
+          <div class="admin-stat-card"><small>GUTHABEN</small><b id="adminBalance">10.000</b></div>
+          <div class="admin-stat-card"><small>SPIELER</small><b id="adminPlayer">GAST</b></div>
+          <div class="admin-stat-card"><small>SPINS</small><b id="adminSpins">0</b></div>
+          <div class="admin-stat-card"><small>MODUS</small><b id="adminMode">STANDARD</b></div>
         </div>
         <div class="admin-stats admin-stats-secondary">
-          <div><small>LEVEL</small><b id="adminLevel">1</b></div>
-          <div><small>XP</small><b id="adminXp">0</b></div>
-          <div><small>SESSION</small><b id="adminSessionState">LIVE</b></div>
-          <div><small>CLOUD</small><b id="adminCloudState">-</b></div>
+          <div class="admin-stat-card"><small>LEVEL</small><b id="adminLevel">1</b></div>
+          <div class="admin-stat-card"><small>XP</small><b id="adminXp">0</b></div>
+          <div class="admin-stat-card"><small>SESSION</small><b id="adminSessionState">LIVE</b></div>
+          <div class="admin-stat-card"><small>CLOUD</small><b id="adminCloudState">-</b></div>
         </div>
         <label class="command-label" for="adminCommand">BEFEHLSZEILE</label>
         <div class="command-row"><input id="adminCommand" placeholder="z. B. give 50000, fs 10, luck 100"><button id="runCommand">AUSFÜHREN</button></div>
-        <div class="command-log" id="commandLog">Control Room bereit. Schnellaktionen rechts verwenden.</div>
-        <div class="luck-panel">
+        <div class="command-log" id="commandLog">Control Room bereit. Schnellaktionen oben verwenden.</div>
+        <div class="luck-panel" id="adminConfigSection">
           <label class="command-label" for="luckMultSlider">LUCK MULTIPLIKATOR <b id="luckMultValue">1.0x</b></label>
           <input id="luckMultSlider" type="range" min="0.1" max="10" step="0.1" value="1">
           <div class="luck-panel-note">Multipliziert Gewinne (nur wenn Admin aktiv). 1.0x = normal.</div>
@@ -176,7 +236,10 @@
       </div>
 
       <div class="admin-actions admin-card">
-        <div class="admin-card-title">SCHNELLAKTIONEN / SPIELKONFIG</div>
+        <div class="admin-card-title-row">
+          <div class="admin-card-title">SCHNELLAKTIONEN / SPIELKONFIG</div>
+          <div class="admin-card-sub">Bestehende Admin-Aktionen</div>
+        </div>
         <div class="admin-button-grid">
           <button data-admin="communism"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M5.5 7.5 8 10"/><path d="M18.5 7.5 16 10"/><path d="M7 20h10"/><path d="M9 20v-5a3 3 0 0 1 6 0v5"/><path d="M12 7l1.8 3.7 4.2.6-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.2-.6Z"/></svg></span><span>KOMMUNISMUS EDIT<small>Modus aktivieren / beenden</small></span></button>
           <button data-admin="finale"><span class="admin-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 16l3-9 3 4 3-4 3 9"/><path d="M8 11l-2 2"/><path d="M16 11l2 2"/></svg></span><span>KAPITALISMUS-FINALE<small>Finale sofort starten</small></span></button>
@@ -190,7 +253,10 @@
     </div>
 
     <div class="admin-accounts admin-card" id="adminAccountsSection">
-      <div class="admin-card-title">ACCOUNT-VERWALTUNG / SPIELERAKTIVITÄT</div>
+      <div class="admin-card-title-row">
+        <div class="admin-card-title">ACCOUNT-VERWALTUNG / SPIELERAKTIVITÄT</div>
+        <div class="admin-card-sub">Nur vorhandene Admin-Funktionen</div>
+      </div>
       <div class="admin-accounts-actions">
         <button class="ghost-btn" id="refreshAccountsBtn" type="button">ACCOUNTS LADEN</button>
         <span class="admin-accounts-note" id="adminAccountsNote">Nur Head Admin kann löschen.</span>
@@ -199,10 +265,15 @@
     </div>
 
     <div class="admin-accounts admin-card" id="adminJonasSettingsSection">
-      <div class="admin-card-title">JONAS AUTO-CHAT (GLOBAL)</div>
+      <div class="admin-card-title-row">
+        <div class="admin-card-title">JONAS AUTO-CHAT (GLOBAL)</div>
+        <div class="admin-card-sub">Globale Einstellung</div>
+      </div>
       <div class="admin-accounts-actions" style="gap:10px;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#ece6fb">
-          <input type="checkbox" id="adminJonasGlobalToggle"> Aktiv für alle
+        <label class="admin-switch-label">
+          <input type="checkbox" id="adminJonasGlobalToggle" class="ui-switch-input">
+          <span class="ui-switch-track" aria-hidden="true"><span class="ui-switch-thumb"></span></span>
+          <span class="admin-switch-text">Aktiv für alle</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#ece6fb">
           Intervall (Min):
@@ -215,7 +286,10 @@
     </div>
 
     <div class="admin-accounts admin-card" id="adminAuditSection">
-      <div class="admin-card-title">AUDIT-LOG / KRITISCHE ADMIN-AKTIONEN</div>
+      <div class="admin-card-title-row">
+        <div class="admin-card-title">AUDIT-LOG / KRITISCHE ADMIN-AKTIONEN</div>
+        <div class="admin-card-sub">Serverseitig protokolliert</div>
+      </div>
       <div class="admin-accounts-actions">
         <button class="ghost-btn" id="refreshAuditBtn" type="button">AUDIT-LOG LADEN</button>
         <span class="admin-accounts-note" id="adminAuditNote">Serverseitig protokolliert (RPC).</span>
