@@ -4268,15 +4268,18 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .admin-account-stats{ display:flex; gap:10px; flex-wrap:wrap; }
 .admin-account-actions{ display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:0 0 auto; }
 .admin-account-del{
-  min-height:34px !important;
-  padding:0 12px !important;
-  border-radius:10px !important;
-  border:1px solid rgba(255,120,120,.28) !important;
-  background:rgba(255,120,120,.06) !important;
-  color:#ffd6d2 !important;
-  font-size:11px !important;
+  min-height:30px !important;
+  padding:0 10px !important;
+  width:auto !important;
+  flex:0 0 auto !important;
+  border-radius:8px !important;
+  border:1px solid rgba(255,120,120,.35) !important;
+  background:transparent !important;
+  color:#e8a8a8 !important;
+  font-size:10px !important;
   font-weight:700 !important;
+  letter-spacing:.3px !important;
   cursor:pointer;
   white-space:nowrap;
 }
-.admin-account-del:hover{ background:rgba(255,120,120,.12) !important; border-color:rgba(255,120,120,.40) !important; }
+.admin-account-del:hover{ background:rgba(255,120,120,.08) !important; border-color:rgba(255,120,120,.55) !important; color:#ffcdcd !important; }
