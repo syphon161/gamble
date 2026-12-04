@@ -1523,6 +1523,14 @@ function imageWithFallback(key) {
   // unavailable, show a clear photo-loading note instead of an illustrated stand-in.
   return `<span class="portrait-frame"><img class="portrait-photo" src="${a.local}" data-remote="${a.remote}" alt="Echtes Foto: ${label}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.remote){const u=this.dataset.remote;this.dataset.remote='';this.src=u;}else{this.hidden=true;this.parentElement.classList.add('portrait-unavailable');}"><span class="portrait-missing-label">Foto nicht geladen · Internetverbindung prüfen</span></span>`;
 }
+function setActiveNav(name){
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    const on = !!name && btn.getAttribute('data-nav') === name;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-current', on ? 'page' : 'false');
+  });
+}
+
 function openModal(html,klass='',opts={}){
   $('modalContent').className=`modal ${klass}`;
   const x = `<button class="modal-x" id="modalXClose" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
@@ -1536,6 +1544,9 @@ function closeModal(){
   const previous=state.currentModal;
   state.modalBack = null;
   if (previous === 'chat-modal') stopChatPolling();
+  if (previous === 'leaderboard-modal') setActiveNav(null);
+  if (previous === 'chat-modal') setActiveNav(null);
+  if (previous === 'settings-modal') setActiveNav(null);
   jonasSceneTimers.forEach(clearTimeout); jonasSceneTimers=[];
   const player=$('communistTikTokPlayer');
   if(player){player.src='about:blank';}
@@ -1861,8 +1872,8 @@ async function loadAdminAccounts(){
   }
 }
 
-function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');renderUI(); const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts; if(isHeadAdmin()) loadAdminAccounts(); }
-function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); }
+function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts; if(isHeadAdmin()) loadAdminAccounts(); }
+function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); setActiveNav(null); }
 function commandLog(message){$('commandLog').textContent=message;renderUI();}
 
 function toggleCommunism(){
@@ -2838,6 +2849,7 @@ function markChatSeen(){
 }
 
 function showGlobalChat(){
+  setActiveNav('chat');
   stopChatPolling();
   openModal(`<div class="eyebrow">GLOBALER CHAT</div>
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-right:44px">
@@ -2863,6 +2875,7 @@ function showGlobalChat(){
 }
 
 async function showLeaderboard(){
+  setActiveNav('leaderboard');
   const p = (state.player || 'GAST').trim();
   const pl = p.toLowerCase();
   const isFixed = (pl === 'jonas');
@@ -2984,6 +2997,7 @@ async function doLogout(){
 
 
 function showSettings(){
+  setActiveNav('settings');
   audio('click', .25);
   const sfxOn = !state.muted;
   const musicOn = !!state.musicEnabled;

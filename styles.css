@@ -2083,3 +2083,96 @@ body::before{
   .symbol-cell svg{ width:84% !important; height:84% !important; }
   .top-meta{ display:none !important; }
 }
+
+/* ==========================================================
+   NAVIGATION OVERHAUL (visual/UX only)
+   ========================================================== */
+.top-actions{
+  gap:10px !important;
+}
+.nav-btn{
+  min-width:44px;
+  padding:0 14px !important;
+  border-radius:14px !important;
+  position:relative;
+}
+.nav-label{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+.nav-btn .btn-icon svg{ width:17px; height:17px; }
+.nav-btn:hover .btn-icon,
+.nav-btn.active .btn-icon{
+  color:#ffe7a6 !important;
+  transform:translateY(-1px);
+}
+.nav-btn .btn-icon{ transition: transform .16s ease, color .16s ease; }
+.nav-btn.active{
+  background:linear-gradient(180deg, rgba(216,184,106,.20), rgba(139,92,246,.14)) !important;
+  border-color:rgba(216,184,106,.46) !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.2), 0 0 0 1px rgba(216,184,106,.10), 0 0 18px rgba(139,92,246,.12) !important;
+}
+.nav-btn.active::after{
+  content:"";
+  position:absolute;
+  left:14px; right:14px; bottom:5px;
+  height:2px; border-radius:999px;
+  background:linear-gradient(90deg, rgba(124,247,212,.0), rgba(243,217,141,.95), rgba(167,139,250,.0));
+}
+.help-button{ width:40px !important; height:40px !important; border-radius:14px !important; }
+
+/* Compact desktop */
+@media (max-width: 1100px){
+  .nav-label{ display:none; }
+  .nav-btn{ padding:0 12px !important; min-width:42px; }
+  .nav-btn.active::after{ left:10px; right:10px; }
+}
+
+/* Desktop header layout with help button */
+.topbar{
+  grid-template-columns: auto 1fr auto auto !important;
+}
+#infoBtn{ justify-self:end; }
+
+/* Mobile bottom navigation */
+@media (max-width: 760px){
+  body{ padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .topbar{
+    grid-template-columns: 1fr auto !important;
+    gap:10px !important;
+  }
+  .top-meta{ display:none !important; }
+  #infoBtn{ margin-left:auto; }
+  .top-actions{
+    position:fixed;
+    left:12px; right:12px; bottom:10px;
+    z-index:80;
+    display:grid !important;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap:8px;
+    padding:8px;
+    border-radius:20px;
+    background:rgba(18,15,34,.86) !important;
+    border:1px solid rgba(216,184,106,.18);
+    box-shadow:0 16px 36px rgba(0,0,0,.38), 0 0 0 1px rgba(139,92,246,.10), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+  }
+  .nav-btn{
+    min-height:52px;
+    flex-direction:column;
+    gap:5px !important;
+    padding:8px 4px !important;
+    border-radius:14px !important;
+    justify-content:center;
+  }
+  .nav-label{ display:block !important; font-size:9px; line-height:1; }
+  .nav-btn.active::after{
+    left:22%; right:22%; bottom:5px;
+  }
+  .app-shell{ padding-bottom: 16px !important; }
+  .toast{ bottom: 92px !important; }
+  .jonas-notice{ bottom: 96px !important; right: 12px !important; left: 12px !important; width:auto !important; }
+}
