@@ -5400,3 +5400,36 @@ body.animations-off .reel.spinning .reel-track {
   color:var(--gold-bright) !important;
   text-shadow:0 0 18px rgba(232,194,106,.10) !important;
 }
+
+
+/* Bet stepper */
+.bet-control{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:10px !important;
+  padding:4px 8px !important;
+  border:1px solid var(--hairline) !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.03) !important;
+  width:auto !important;
+  max-width:100%;
+  box-sizing:border-box !important;
+}
+.bet-control button{
+  width:36px !important;
+  height:36px !important;
+  min-width:36px !important;
+  border-radius:999px !important;
+  padding:0 !important;
+  display:inline-grid !important;
+  place-items:center !important;
+}
+.control-deck .bet-control strong,
+.control-deck #betValue{
+  font-size:22px !important;
+  min-width:52px !important;
+  text-align:center !important;
+  line-height:1 !important;
+  font-weight:600 !important;
+}

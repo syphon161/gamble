@@ -1779,6 +1779,9 @@ function renderWinLineOverlay(wins, winTier='small'){
 }
 function renderUI() {
   $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);
+  const betDownBtn=$('betDown'), betUpBtn=$('betUp');
+  if(betDownBtn){ betDownBtn.style.opacity = state.betIndex <= 0 ? '0.4' : ''; betDownBtn.setAttribute('aria-disabled', state.betIndex <= 0 ? 'true':'false'); }
+  if(betUpBtn){ betUpBtn.style.opacity = state.betIndex >= BETS.length-1 ? '0.4' : ''; betUpBtn.setAttribute('aria-disabled', state.betIndex >= BETS.length-1 ? 'true':'false'); }
   const winEl = $('winValue');
   const winMeter = document.querySelector('.win-meter');
   const winTarget = Math.max(0, Math.round(Number(state.lastWin)||0));
@@ -2725,6 +2728,19 @@ async function runCommand(raw){
 function forcePattern(symbol='crown'){const g=randomGrid();for(let c=0;c<COLS;c++)g[c][1]=symbol;return g;}
 function changeBet(delta){const next=clamp(state.betIndex+delta,0,BETS.length-1);if(next===state.betIndex)return;state.betIndex=next;renderUI();save();audio('click',.25);}
 function maxBet(){let i=BETS.length-1;while(i>0&&BETS[i]>state.balance&&!state.god)i--;state.betIndex=i;renderUI();save();toast('Maximal möglicher Einsatz gesetzt.');audio('click',.25);}
+
+function bindHoldRepeat(btn, fn){
+  if(!btn) return;
+  let t=null, i=null, fired=false;
+  const clear=()=>{ clearTimeout(t); clearInterval(i); t=null; i=null; };
+  const start=(e)=>{ if(e.button!==undefined && e.button!==0) return; e.preventDefault(); fired=true; fn(); clear(); t=setTimeout(()=>{ i=setInterval(fn, 90); }, 320); };
+  const end=()=>{ clear(); };
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointerleave', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('click', (e)=>{ if(fired){ e.preventDefault(); e.stopPropagation(); fired=false; } });
+}
 
 function startSpin(){
   if(state.spinning||state.gameOver||state.currentModal==='jonas-intro'||state.currentModal==='jonas-cinematic-modal'||state.currentModal==='jonas-gameover-modal'||state.currentModal==='commie-modal'||state.currentModal==='finale-screen')return;
@@ -4568,7 +4584,10 @@ function setupEvents(){
   const unlockOnce = () => { unlockAudio(); window.removeEventListener('pointerdown', unlockOnce); window.removeEventListener('keydown', unlockOnce); };
   window.addEventListener('pointerdown', unlockOnce, {passive:true});
   window.addEventListener('keydown', unlockOnce);
-  $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
+  $('spinBtn').addEventListener('click',startSpin);
+  bindHoldRepeat($('betDown'), ()=>changeBet(-1));
+  bindHoldRepeat($('betUp'), ()=>changeBet(1));
+  $('maxBetBtn').addEventListener('click',maxBet);
   const levelsBtn=$('levelsBtn'); if(levelsBtn) levelsBtn.addEventListener('click', ()=>{ audio('click',.25); showLevelsOverview(); });
   const dailyBtn=$('dailyRewardBtn'); if(dailyBtn) dailyBtn.addEventListener('click', openDailyReward);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
