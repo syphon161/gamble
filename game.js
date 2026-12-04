@@ -1504,11 +1504,13 @@ function renderLineCards() {
   const total = PAYLINES.length;
   $('lineCards').innerHTML=PAYLINES.map((line,i)=>{
     const pts=line.map((r,c)=>`${c*22+5},${r*9+5}`).join(' ');
-    const dots=line.map((r,c)=>`<circle cx="${c*22+5}" cy="${r*9+5}" r="2.4"/>`).join('');
+    const dots=line.map((r,c)=>`<circle cx="${c*22+5}" cy="${r*9+5}" r="2"/>`).join('');
+    const guides=[5,14,23].map(y=>`<line x1="5" y1="${y}" x2="93" y2="${y}" />`).join('');
     return `<div class="line-card active" data-line="${i}" aria-label="Linie ${i+1} aktiv">
       <span class="line-id">L${i+1}</span>
       <svg viewBox="0 0 100 28" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="line-guides" stroke="currentColor" stroke-opacity=".10" stroke-width="1">${guides}</g>
+        <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         <g class="line-dots" fill="currentColor">${dots}</g>
       </svg>
     </div>`;

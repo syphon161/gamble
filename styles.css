@@ -5299,3 +5299,19 @@ body.animations-off .reel.spinning .reel-track {
   font-size:11px !important;
   line-height:1.45 !important;
 }
+
+
+/* Line pattern icons */
+.line-card{
+  align-items:center !important;
+}
+.line-card svg{
+  align-self:center !important;
+  display:block !important;
+}
+.line-card:hover{
+  color:var(--gold-bright) !important;
+  border-color:rgba(232,194,106,.30) !important;
+}
+.line-card:hover .line-guides{ stroke-opacity:.18 !important; }
+.line-card.active:hover{ color:var(--gold-bright) !important; }
