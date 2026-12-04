@@ -3066,8 +3066,92 @@ async function cloudBoot(){
   startChatBackgroundPolling();
 }
 
+function initBackgroundFx(){
+  const canvas = document.getElementById('bgParticles');
+  if (!canvas) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  let w=0,h=0,dpr=1,particles=[],raf=0,last=0,running=false;
+  const MAX = Math.min(28, Math.max(16, Math.floor((window.innerWidth||1200)/70)));
+  const colors = ['rgba(243,217,141,', 'rgba(167,139,250,', 'rgba(124,247,212,', 'rgba(255,255,255,'];
+
+  function resize(){
+    w = Math.max(1, window.innerWidth || 1);
+    h = Math.max(1, window.innerHeight || 1);
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+  function makeParticle(){
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    return {
+      x: rand(0,w), y: rand(0,h),
+      r: rand(0.8, 2.4),
+      vx: rand(-0.08, 0.08),
+      vy: rand(-0.12, -0.02),
+      a: rand(0.10, 0.35),
+      tw: rand(0.4, 1.2),
+      ph: rand(0, Math.PI*2),
+      c
+    };
+  }
+  function resetParticles(){
+    particles = Array.from({length: MAX}, makeParticle);
+  }
+  function draw(ts){
+    if (!running) return;
+    if (document.hidden) { raf = requestAnimationFrame(draw); last = ts; return; }
+    if (!last) last = ts;
+    const dt = Math.min(40, ts - last);
+    last = ts;
+    ctx.clearRect(0,0,w,h);
+    for (const p of particles){
+      p.x += p.vx * dt * 0.6;
+      p.y += p.vy * dt * 0.6;
+      p.ph += dt * 0.001 * p.tw;
+      if (p.y < -10) { p.y = h + 10; p.x = rand(0,w); }
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      const alpha = p.a + Math.sin(p.ph) * 0.08;
+      ctx.beginPath();
+      ctx.fillStyle = p.c + Math.max(0.03, alpha).toFixed(3) + ')';
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  function start(){
+    if (running) return;
+    running = true;
+    last = 0;
+    raf = requestAnimationFrame(draw);
+  }
+  function stop(){
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  resize();
+  resetParticles();
+  start();
+  window.addEventListener('resize', () => { resize(); resetParticles(); }, {passive:true});
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { /* loop will idle */ }
+    else { last = 0; }
+  });
+}
+
 function boot(){
   renderPaytable();renderLineCards();initSave();renderGrid();renderUI();setupEvents();
+  initBackgroundFx();
   if(!state.player){showLogin();}else{if(state.player.toLowerCase()==='jonas'&&!state.jonasIntroSeen)showJonasIntro();}
   // Safety: every page load always starts with manual spins only.
   state.auto=false;
