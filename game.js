@@ -237,6 +237,9 @@ const DEFAULT_STATE = () => ({
   forceJackpot: false,
   musicStarted: false,
   audioUnlocked: false,
+  jackpots: {mini:5000, major:25000, grand:100000},
+  jackpotSpinSeq: 0,
+  jackpotLastResult: null,
   grid: Array.from({length: COLS}, () => Array.from({length: ROWS}, () => 'cherry'))
 });
 
@@ -2358,6 +2361,122 @@ function startSpin(){
   const totalDuration=renderRollingGrid(outcome,rollDuration,stagger);
   clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcome,bet,isFree),totalDuration+90);
 }
+function formatCoinsShort(n){
+  const v = Math.max(0, Math.floor(Number(n)||0));
+  return v.toLocaleString('de-DE');
+}
+
+function syncJackpotsToUI(j){
+  if(!j) return;
+  if(j.mini != null) state.jackpots.mini = Number(j.mini);
+  if(j.major != null) state.jackpots.major = Number(j.major);
+  if(j.grand != null) state.jackpots.grand = Number(j.grand);
+  const m=$('jackpotMini'), ma=$('jackpotMajor'), g=$('jackpotGrand');
+  if(m) m.textContent = formatCoinsShort(state.jackpots.mini);
+  if(ma) ma.textContent = formatCoinsShort(state.jackpots.major);
+  if(g) g.textContent = formatCoinsShort(state.jackpots.grand);
+}
+
+function pulseJackpotCard(tier){
+  const id = tier==='grand'?'jackpotGrand':tier==='major'?'jackpotMajor':'jackpotMini';
+  const el=$(id); if(!el) return;
+  el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+}
+
+async function loadJackpots(){
+  if(!supabaseClient) return;
+  try{
+    const { data, error } = await supabaseClient.rpc('get_jackpots');
+    if(error) throw error;
+    if(data) syncJackpotsToUI(data);
+  }catch(_){
+    // fallback: direct select (if RPC not installed yet)
+    try{
+      const { data } = await supabaseClient.from('jackpots').select('id,amount');
+      if(Array.isArray(data)){
+        const j={};
+        data.forEach(r=>{ j[r.id]=Number(r.amount); });
+        syncJackpotsToUI(j);
+      }
+    }catch(__){}
+  }
+}
+
+function ensureJackpotOverlay(){
+  let el = document.getElementById('jackpotWinOverlay');
+  if(el) return el;
+  el = document.createElement('div');
+  el.id='jackpotWinOverlay';
+  el.className='jackpot-win-overlay';
+  el.innerHTML = `
+    <div class="jackpot-win-card" role="dialog" aria-modal="true" aria-label="Jackpot gewonnen">
+      <div class="jackpot-win-kicker">JACKPOT GEWONNEN</div>
+      <h2 class="jackpot-win-tier" id="jackpotWinTier">MINI JACKPOT</h2>
+      <div class="jackpot-win-amount" id="jackpotWinAmount">+0 COINS</div>
+      <div class="jackpot-win-note">Serverseitig berechnet · Nur virtuelle Spielcoins</div>
+      <div class="jackpot-win-actions"><button class="primary-btn" id="jackpotWinClose" type="button">WEITER</button></div>
+    </div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e)=>{ if(e.target===el) hideJackpotWin(); });
+  el.querySelector('#jackpotWinClose').addEventListener('click', hideJackpotWin);
+  return el;
+}
+
+let jackpotWinTimer = 0;
+function showJackpotWin(tier, amount){
+  const el = ensureJackpotOverlay();
+  const t = (tier||'mini').toLowerCase();
+  const label = t==='grand' ? 'GRAND JACKPOT' : t==='major' ? 'MAJOR JACKPOT' : 'MINI JACKPOT';
+  $('jackpotWinTier').textContent = label;
+  $('jackpotWinAmount').textContent = `+${formatCoinsShort(amount)} COINS`;
+  el.classList.add('show');
+  audio('win2', .95);
+  setTimeout(()=>audio('win1', .75), 140);
+  setTimeout(()=>audio('fs', .65), 320);
+  clearTimeout(jackpotWinTimer);
+  jackpotWinTimer = setTimeout(hideJackpotWin, 4200);
+}
+function hideJackpotWin(){
+  const el=document.getElementById('jackpotWinOverlay');
+  if(el) el.classList.remove('show');
+  clearTimeout(jackpotWinTimer);
+}
+
+async function rollJackpotServerSide(){
+  if(!supabaseClient) return null;
+  // Nur für echte angemeldete Session (anonymous auth zählt als authenticated)
+  try{
+    const seq = (state.spins||0);
+    const { data, error } = await supabaseClient.rpc('roll_jackpot', { p_spin_seq: seq });
+    if(error) throw error;
+    if(!data) return null;
+    syncJackpotsToUI(data);
+    if(data.hit){
+      const tier = String(data.tier||'mini');
+      const amount = Number(data.amount||0);
+      if(Number.isFinite(Number(data.balance))){
+        state.balance = Number(data.balance);
+      } else {
+        state.balance += amount;
+      }
+      state.lastWin = (Number(state.lastWin)||0) + amount;
+      state.lastResult = `JACKPOT! ${tier.toUpperCase()} +${formatCoinsShort(amount)} COINS`;
+      pulseJackpotCard(tier);
+      showJackpotWin(tier, amount);
+      renderUI(); save();
+    } else {
+      // pools changed (contribution) - reflect subtly
+      ['mini','major','grand'].forEach(pulseJackpotCard);
+      renderUI();
+    }
+    return data;
+  }catch(err){
+    // Kein Client-seitiger Fallback für Jackpot-Berechnung (serverseitig erforderlich)
+    console.warn('Jackpot RPC unavailable:', err?.message || err);
+    return null;
+  }
+}
+
 function getWinTier(total, bet){
   if(!total || total <= 0) return 'none';
   const r = total / Math.max(1, bet);
@@ -2398,8 +2517,13 @@ function finishSpin(grid,bet,isFree){
   if(result.total>0){ showWinBanner(result.total, winTier); animateWinAmount(result.total, winTier); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE!`);audio('tick',.6);}
     if(left===0){setTimeout(startCapitalistFinale,900);return;}}
-  if(state.balance<BETS[0]&&!state.freeSpins&&!state.admin&&!state.god){setTimeout(()=>showGameOver('Dein Kontostand ist aufgebraucht.'),700);return;}
-  if(state.auto&&!state.gameOver){clearTimeout(autoTimer);autoTimer=setTimeout(startSpin,state.turbo?240:620);}
+  if(state.balance<BETS[0]&&!state.freeSpins&&!state.admin&&!state.god){setTimeout(()=>showGameOver('Dein Kontostand ist aufgebraucht.'),700); /* trotzdem Jackpot-Roll nicht nötig */ }
+  // Serverseitige Jackpot-Berechnung (nur virtuelle Coins). Ergebnis darf nicht vom Client bestimmt werden.
+  rollJackpotServerSide().finally(()=>{
+    if(state.auto&&!state.gameOver&&!state.spinning){
+      clearTimeout(autoTimer);autoTimer=setTimeout(startSpin,state.turbo?240:620);
+    }
+  });
 }
 function showGameOver(reason){state.gameOver=true;state.auto=false;openModal(`<div class="eyebrow">SPIELRUNDE BEENDET</div><h2>GAME OVER</h2><p>${reason}</p><p>Dein Kontostand: <strong>${fmt(state.balance)} Coins</strong></p><div class="modal-actions"><button class="primary-btn" id="gameRestart">NEUES SPIEL</button></div>`);$('gameRestart').onclick=()=>{state.balance=START_COINS;state.betIndex=3;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.spins=0;state.warningsSeen=[];state.commieEditRewarded=false;state.guaranteedCommieWinIn=0;save();renderGrid();renderUI();closeModal();};}
 function toggleAuto(){state.auto=!state.auto;if(state.auto&&!state.spinning)startSpin();if(!state.auto)clearTimeout(autoTimer);renderUI();audio('click',.25);}
@@ -3282,7 +3406,9 @@ function boot(){
     save();
   }
   // Cloud-Account im Hintergrund (kein Pflicht-Login)
-  cloudBoot().catch((e)=>console.warn('Cloud boot failed', e));
+  cloudBoot().then(()=>{ loadJackpots(); }).catch((e)=>console.warn('Cloud boot failed', e));
+  loadJackpots();
+  setInterval(loadJackpots, 30000);
 }
 boot();
 

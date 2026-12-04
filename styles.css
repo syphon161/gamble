@@ -2480,3 +2480,148 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
   .win-line-group{ opacity:1; }
   .win-line-path{ stroke-dasharray:none; stroke-dashoffset:0; }
 }
+
+
+/* ==========================================================
+   JACKPOT SYSTEM (visual; calculation server-side)
+   ========================================================== */
+.jackpot-strip{
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap:10px;
+  margin: 0 2px 10px;
+}
+.jackpot-card{
+  position:relative;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid rgba(216,184,106,.22);
+  background: linear-gradient(180deg, rgba(32,28,56,.86), rgba(16,14,30,.86));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.22);
+  overflow:hidden;
+  min-width:0;
+}
+.jackpot-card::before{
+  content:"";
+  position:absolute; inset:-40% -20%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,244,200,.10) 50%, transparent 65%);
+  transform: translateX(-40%);
+  animation: jackpotSweep 4.8s ease-in-out infinite;
+  pointer-events:none;
+}
+.jackpot-card.tier-major::before{ animation-delay: .8s; }
+.jackpot-card.tier-grand::before{ animation-delay: 1.6s; }
+@keyframes jackpotSweep{
+  0%,60%{ transform:translateX(-45%); opacity:0; }
+  70%{ opacity:1; }
+  100%{ transform:translateX(45%); opacity:0; }
+}
+.jackpot-tier{
+  display:block;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.2px;
+  color:#d8caa3;
+  margin-bottom:4px;
+  white-space:nowrap;
+}
+.jackpot-amount{
+  display:block;
+  font-size: clamp(18px, 2.1vw, 28px);
+  line-height:1;
+  font-weight:800;
+  color:#ffe8a8;
+  text-shadow:0 0 18px rgba(243,217,141,.16);
+  font-variant-numeric: tabular-nums;
+  white-space:nowrap;
+}
+.jackpot-card.tier-mini{ border-color: rgba(124,247,212,.18); }
+.jackpot-card.tier-mini .jackpot-amount{ color:#bff8df; text-shadow:0 0 18px rgba(124,247,212,.12); }
+.jackpot-card.tier-major{ border-color: rgba(167,139,250,.24); }
+.jackpot-card.tier-major .jackpot-amount{ color:#e6d7ff; text-shadow:0 0 18px rgba(167,139,250,.16); }
+.jackpot-card.tier-grand{ border-color: rgba(243,217,141,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(243,217,141,.06), 0 14px 30px rgba(0,0,0,.26), 0 0 26px rgba(216,184,106,.10); }
+.jackpot-card.tier-grand .jackpot-amount{ color:#ffe9a6; }
+
+.jackpot-amount.tick{
+  animation: jackpotTick .45s ease;
+}
+@keyframes jackpotTick{
+  0%{ transform:translateY(0); filter:brightness(1); }
+  35%{ transform:translateY(-2px); filter:brightness(1.25); }
+  100%{ transform:translateY(0); filter:brightness(1); }
+}
+
+/* Jackpot win overlay */
+.jackpot-win-overlay{
+  position:fixed; inset:0; z-index:120;
+  display:none; place-items:center;
+  background: radial-gradient(ellipse at center, rgba(40,28,10,.28), rgba(5,4,10,.72));
+  backdrop-filter: blur(6px);
+}
+.jackpot-win-overlay.show{ display:grid; }
+.jackpot-win-card{
+  position:relative;
+  width:min(92vw, 620px);
+  padding:28px 24px 24px;
+  border-radius:24px;
+  text-align:center;
+  background: linear-gradient(180deg, rgba(45,36,66,.96), rgba(18,15,30,.96));
+  border:1px solid rgba(243,217,141,.35);
+  box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(167,139,250,.14), 0 0 60px rgba(216,184,106,.16);
+  overflow:hidden;
+  transform: scale(.92);
+  animation: jackpotPop .45s cubic-bezier(.18,1.2,.25,1) forwards;
+}
+@keyframes jackpotPop{ to{ transform:scale(1); } }
+.jackpot-win-card::before{
+  content:"";
+  position:absolute; inset:-20%;
+  background: conic-gradient(from 0deg, rgba(243,217,141,.0), rgba(243,217,141,.12), rgba(167,139,250,.0), rgba(124,247,212,.08), rgba(243,217,141,.0));
+  animation: jackpotSpinGlow 8s linear infinite;
+  pointer-events:none;
+}
+@keyframes jackpotSpinGlow{ to{ transform: rotate(360deg); } }
+.jackpot-win-kicker{
+  position:relative;
+  font-size:11px; font-weight:800; letter-spacing:3px; color:#f0ddb0; margin-bottom:10px;
+}
+.jackpot-win-tier{
+  position:relative;
+  font-size: clamp(34px, 7vw, 64px);
+  line-height:.95;
+  font-weight:900;
+  letter-spacing:1px;
+  margin:0;
+  background: linear-gradient(180deg, #fff7d6 0%, #f0d37f 45%, #c9923a 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter: drop-shadow(0 8px 24px rgba(216,184,106,.22));
+}
+.jackpot-win-amount{
+  position:relative;
+  margin-top:14px;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight:800;
+  color:#fff4cc;
+  font-variant-numeric: tabular-nums;
+  text-shadow:0 0 24px rgba(243,217,141,.20);
+}
+.jackpot-win-note{
+  position:relative;
+  margin-top:10px;
+  font-size:12px; color:#d8d1ea;
+}
+.jackpot-win-actions{ position:relative; margin-top:18px; display:flex; justify-content:center; }
+
+@media (max-width: 760px){
+  .jackpot-strip{ gap:8px; margin-bottom:8px; }
+  .jackpot-card{ padding:9px 10px; border-radius:12px; }
+  .jackpot-tier{ font-size:8px; letter-spacing:.8px; }
+  .jackpot-amount{ font-size:18px; }
+}
+@media (max-width: 420px){
+  .jackpot-amount{ font-size:16px; }
+  .jackpot-tier{ white-space:normal; line-height:1.2; min-height:2.2em; }
+}
+@media (prefers-reduced-motion: reduce){
+  .jackpot-card::before, .jackpot-win-card, .jackpot-win-card::before{ animation:none !important; }
+}
