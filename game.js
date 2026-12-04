@@ -4043,6 +4043,7 @@ async function sendChatMessage(){
 
   chatSending = true;
   inp.value = '';
+  inp.dispatchEvent(new Event('input'));
   try {
     const basePayload = {
       user_id: cloud.user.id,
@@ -4191,9 +4192,8 @@ function showGlobalChat(){
             <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>
           </svg>
         </button>
-        <input id="globalChatInput" class="chat-input" type="text" maxlength="500" placeholder="Nachricht schreiben..." autocomplete="off">
-        <button class="primary-btn chat-send" id="globalChatSend" type="button">
-          <span>Senden</span>
+        <textarea id="globalChatInput" class="chat-input" rows="1" maxlength="500" placeholder="Nachricht schreiben..." autocomplete="off"></textarea>
+        <button class="primary-btn chat-send" id="globalChatSend" type="button" aria-label="Senden" disabled>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
         </button>
       </div>
@@ -4206,7 +4206,21 @@ function showGlobalChat(){
   const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
   const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbinde...'; else st.textContent='Verbinde...'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',true); } retryBtn.hidden=false; await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };
   const inp = $('globalChatInput');
-  if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
+  const sendBtn = $('globalChatSend');
+  const syncChatInput = () => {
+    if (!inp) return;
+    inp.style.setProperty('height', 'auto', 'important');
+    const maxH = 4 * 22 + 22; // 4 lines + padding
+    const next = Math.max(44, Math.min(inp.scrollHeight, maxH));
+    inp.style.setProperty('height', next + 'px', 'important');
+    inp.style.overflowY = inp.scrollHeight > maxH ? 'auto' : 'hidden';
+    if (sendBtn) sendBtn.disabled = !inp.value.trim();
+  };
+  if (inp) {
+    inp.addEventListener('input', syncChatInput);
+    inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChatMessage(); } });
+    syncChatInput();
+  }
   setupChatEmojiPicker();
   refreshChatModerationStatus();
   loadChatMessages();
