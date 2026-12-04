@@ -1485,3 +1485,11 @@ body {
 .modal{position:relative}
 .modal-x{position:absolute;top:12px;right:12px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#f3eee8;cursor:pointer;z-index:5}
 .modal-x:hover{background:rgba(255,255,255,.09)}
+
+.settings-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;text-align:left}
+.settings-row:hover{background:rgba(255,255,255,.06)}
+.settings-row b{display:block;font-size:14px;color:#f2ece4}
+.settings-row small{display:block;font-size:11px;color:#b8b1aa;margin-top:2px}
+.settings-pill{min-width:52px;text-align:center;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);font-size:11px;font-weight:800;color:#d6d0c8}
+.settings-pill.on{background:rgba(216,178,72,.16);border-color:rgba(216,178,72,.35);color:#f3d57a}

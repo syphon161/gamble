@@ -2085,8 +2085,10 @@ function stopChatPolling(){ if (chatPollTimer) { clearInterval(chatPollTimer); c
 function showGlobalChat(){
   stopChatPolling();
   openModal(`<div class="eyebrow">GLOBALER CHAT</div>
-    <h2>Casino Chat</h2>
-    <p style="font-size:12px;color:#b8b1aa;margin-bottom:10px">Live-Chat für alle Spieler. Jonas-Nachrichten erscheinen hier auch.</p>
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+      <div><h2 style="margin-bottom:4px">Casino Chat</h2><p style="font-size:12px;color:#b8b1aa;margin:0 0 10px">Live-Chat für alle Spieler. Jonas-Nachrichten erscheinen hier auch.</p></div>
+      <button class="ghost-btn" id="chatJonasToggle" style="white-space:nowrap">JONAS POPUPS: ${state.jonasEnabled?'AN':'AUS'}</button>
+    </div>
     <div class="chat-wrap">
       <div id="globalChatMessages" class="chat-messages"><div class="chat-empty">Lade Chat...</div></div>
       <div class="chat-compose">
@@ -2097,6 +2099,7 @@ function showGlobalChat(){
     <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">ZURÜCK</button></div>`, 'chat-modal');
   $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
   $('globalChatSend').onclick = sendChatMessage;
+  const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { toggleJonasMessages(); showGlobalChat(); };
   const inp = $('globalChatInput');
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
   loadChatMessages();
@@ -2224,6 +2227,30 @@ async function doLogout(){
   location.reload();
 }
 
+
+function showSettings(){
+  audio('click', .25);
+  const sfxOn = !state.muted;
+  const musicOn = !!state.musicEnabled;
+  const jonasOn = !!state.jonasEnabled;
+  openModal(`<div class="eyebrow">EINSTELLUNGEN</div>
+    <h2>Einstellungen</h2>
+    <div class="settings-list">
+      <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte</small></span><span class="settings-pill ${sfxOn?'on':''}" id="settingsSfxState">${sfxOn?'AN':'AUS'}</span></button>
+      <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik</small></span><span class="settings-pill ${musicOn?'on':''}" id="settingsMusicState">${musicOn?'AN':'AUS'}</span></button>
+      <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="settings-pill ${jonasOn?'on':''}" id="settingsJonasState">${jonasOn?'AN':'AUS'}</span></button>
+    </div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button class="ghost-btn" id="settingsLogout">ABMELDEN</button>
+      <button class="primary-btn" id="settingsClose">ZURÜCK</button>
+    </div>`, 'settings-modal');
+  $('settingsClose').onclick = closeModal;
+  $('settingsLogout').onclick = () => { closeModal(); confirmLogout(); };
+  $('settingsSfx').onclick = () => { setSound(state.muted); showSettings(); };
+  $('settingsMusic').onclick = () => { setMusicEnabled(!state.musicEnabled); showSettings(); };
+  $('settingsJonas').onclick = () => { toggleJonasMessages(); showSettings(); };
+}
+
 function setupEvents(){
   $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
@@ -2235,10 +2262,7 @@ function setupEvents(){
     jonasNotice.addEventListener('click', ()=>{ audio('click',.25); showJonasChat(); });
     jonasNotice.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); audio('click',.25); showJonasChat(); } });
   }
-  $('soundBtn').addEventListener('click',()=>setSound(state.muted));
-  const musicBtn=$('musicBtn'); if(musicBtn) musicBtn.addEventListener('click',()=>setMusicEnabled(!state.musicEnabled));
-  const logoutBtn = $('logoutBtn');
-  if (logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+  const settingsBtn = $('settingsBtn'); if (settingsBtn) settingsBtn.addEventListener('click', showSettings);
   $('adminToggle').addEventListener('click',openAdminDrawer);
   $('closeAdmin').addEventListener('click',closeAdmin);$('drawerBackdrop').addEventListener('click',closeAdmin);
   $('runCommand').addEventListener('click',()=>runCommand($('adminCommand').value));$('adminCommand').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand($('adminCommand').value);});
