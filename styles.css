@@ -5637,3 +5637,55 @@ body.animations-off .reel.spinning .reel-track {
   animation:spinBtnRotate .9s linear infinite !important;
 }
 @keyframes spinBtnRotate{ to { transform:rotate(360deg); } }
+
+
+/* XP bar visible */
+.xp-rail{
+  align-items:center !important;
+}
+.level-badge{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:28px !important;
+  padding:4px 10px !important;
+  border-radius:999px !important;
+  background:rgba(232,194,106,.12) !important;
+  border:1px solid rgba(232,194,106,.30) !important;
+  color:var(--gold-bright) !important;
+  box-shadow:none !important;
+}
+.xp-bar-wrap{
+  height:6px !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.08) !important;
+  border:none !important;
+  overflow:hidden !important;
+}
+.xp-bar-fill{
+  height:100% !important;
+  border-radius:999px !important;
+  background:var(--gold) !important;
+  box-shadow:none !important;
+  transition:width 600ms cubic-bezier(.2,.8,.2,1) !important;
+}
+.xp-levels-btn,
+.daily-btn{
+  min-height:32px !important;
+  height:32px !important;
+  padding:0 12px !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  border:1px solid var(--stroke) !important;
+  color:var(--text-2) !important;
+  box-shadow:none !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.xp-levels-btn:hover,
+.daily-btn:hover{
+  background:rgba(255,255,255,.05) !important;
+  border-color:rgba(255,255,255,.18) !important;
+  color:var(--text) !important;
+}
