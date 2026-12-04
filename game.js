@@ -4445,6 +4445,23 @@ function boot(){
   setInterval(loadJackpots, 30000);
   setInterval(loadGlobalJonasSettings, 60000);
 }
-boot();
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !globalThis.__GAMBLESPASS_TEST__) {
+  boot();
+}
+
+// Test/diagnostics export (Node only)
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    evaluate,
+    getLevelInfo,
+    getLevelReward,
+    PAY,
+    PAYLINES,
+    SCATTER_PAY,
+    FS_AWARD,
+    SYMBOL_NAMES,
+    randomGrid,
+  };
+}
 
 
