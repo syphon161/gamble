@@ -3400,14 +3400,18 @@ html, body { overflow-x: hidden; }
   border:1px solid rgba(255,255,255,.08) !important;
   background:rgba(255,255,255,.03) !important;
   min-height:44px;
+  flex:0 0 auto !important;
 }
-.chat-jonas-label{ font-size:13px; font-weight:700; color:#e9e4f2; }
+.chat-jonas-label{ font-size:13px; font-weight:700; color:#e9e4f2; white-space:nowrap; }
 /* Real sliding switch */
 .chat-toggle{
   position:relative !important;
   width:52px !important;
   min-width:52px !important;
+  max-width:52px !important;
   height:30px !important;
+  min-height:30px !important;
+  max-height:30px !important;
   padding:0 !important;
   border-radius:999px !important;
   border:1px solid rgba(255,255,255,.14) !important;
@@ -3416,6 +3420,7 @@ html, body { overflow-x: hidden; }
   display:inline-flex !important;
   align-items:center !important;
   justify-content:flex-start !important;
+  flex:0 0 52px !important;
   transition:background .2s ease, border-color .2s ease, box-shadow .2s ease !important;
   color:transparent !important;
   font-size:0 !important;
