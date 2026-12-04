@@ -228,8 +228,15 @@
         <div class="command-row"><input id="adminCommand" placeholder="z. B. give 50000, fs 10, luck 100"><button id="runCommand">AUSFÜHREN</button></div>
         <div class="command-log" id="commandLog">Control Room bereit. Schnellaktionen oben verwenden.</div>
         <div class="luck-panel" id="adminConfigSection">
-          <label class="command-label" for="luckMultSlider">LUCK MULTIPLIKATOR <b id="luckMultValue">1.0x</b></label>
-          <input id="luckMultSlider" type="range" min="0.1" max="10" step="0.1" value="1">
+          <div class="luck-panel-head">
+            <label class="command-label" for="luckMultSlider">LUCK MULTIPLIKATOR</label>
+            <button type="button" class="ghost-btn luck-reset-btn" id="luckResetBtn">Reset 1.0x</button>
+          </div>
+          <div class="luck-slider-wrap">
+            <div class="luck-bubble" id="luckMultValue">1.0x</div>
+            <input id="luckMultSlider" type="range" min="0.1" max="10" step="0.1" value="1">
+            <div class="luck-scale"><span>0.1x</span><span>10x</span></div>
+          </div>
           <div class="luck-panel-note">Multipliziert Gewinne (nur wenn Admin aktiv). 1.0x = normal.</div>
         </div>
       </div>

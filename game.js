@@ -1807,6 +1807,7 @@ function renderUI() {
   const luckVal = (Number.isFinite(Number(state.luckMult)) ? Number(state.luckMult) : 1);
   const luckSlider = $('luckMultSlider'); if (luckSlider && document.activeElement !== luckSlider) luckSlider.value = String(luckVal);
   const luckLabel = $('luckMultValue'); if (luckLabel) luckLabel.textContent = luckVal.toFixed(1) + 'x';
+  if (window.syncLuckUI) window.syncLuckUI();
   $('messageText').textContent=state.lastResult||'Bereit für den nächsten Spin.';
 }
 function setMessage(msg){state.lastResult=msg;$('messageText').textContent=msg;}
@@ -4507,7 +4508,24 @@ function setupEvents(){
   $('adminToggle').addEventListener('click',openAdminDrawer);
   $('closeAdmin').addEventListener('click',closeAdmin);$('drawerBackdrop').addEventListener('click',closeAdmin);
   $('runCommand').addEventListener('click',()=>runCommand($('adminCommand').value));$('adminCommand').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand($('adminCommand').value);});
-  const luckSliderEl = $('luckMultSlider'); if (luckSliderEl) luckSliderEl.addEventListener('input', ()=>{ state.luckMult = Math.max(0.1, Math.min(25, Number(luckSliderEl.value)||1)); const luckLabel=$('luckMultValue'); if(luckLabel) luckLabel.textContent = Number(state.luckMult).toFixed(1)+'x'; save(); });
+  function syncLuckUI(){
+    const slider = $('luckMultSlider');
+    const bubble = $('luckMultValue');
+    if (!slider) return;
+    const min = Number(slider.min || 0.1);
+    const max = Number(slider.max || 10);
+    const val = Math.max(min, Math.min(max, Number(slider.value)||1));
+    const pct = ((val - min) / (max - min)) * 100;
+    if (bubble) {
+      bubble.textContent = Number(val).toFixed(1) + 'x';
+      bubble.style.left = `calc(${pct}% + ${(8 - pct * 0.16)}px)`;
+    }
+    slider.style.background = `linear-gradient(90deg, rgba(216,184,106,.85) 0%, rgba(216,184,106,.85) ${pct}%, rgba(255,255,255,.10) ${pct}%, rgba(255,255,255,.10) 100%)`;
+  }
+  window.syncLuckUI = syncLuckUI;
+  const luckSliderEl = $('luckMultSlider'); if (luckSliderEl) luckSliderEl.addEventListener('input', ()=>{ state.luckMult = Math.max(0.1, Math.min(25, Number(luckSliderEl.value)||1)); syncLuckUI(); save(); });
+  const luckResetBtn = $('luckResetBtn'); if (luckResetBtn) luckResetBtn.addEventListener('click', ()=>{ state.luckMult = 1; const sl=$('luckMultSlider'); if(sl) sl.value='1'; syncLuckUI(); save(); toast('Luck auf 1.0x zurückgesetzt.'); });
+  syncLuckUI();
   document.querySelectorAll('[data-admin]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.admin)));
   document.addEventListener('keydown',handleKey);document.addEventListener('pointerdown',unlockAudio,{once:true});
 }
