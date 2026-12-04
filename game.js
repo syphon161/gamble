@@ -2651,15 +2651,15 @@ function pulseJackpotCard(tier){
 }
 
 async function loadJackpots(){
-  if(!supabaseClient) return;
+  if(!cloud.client) return;
   try{
-    const { data, error } = await supabaseClient.rpc('get_jackpots');
+    const { data, error } = await cloud.client.rpc('get_jackpots');
     if(error) throw error;
     if(data) syncJackpotsToUI(data);
   }catch(_){
     // fallback: direct select (if RPC not installed yet)
     try{
-      const { data } = await supabaseClient.from('jackpots').select('id,amount');
+      const { data } = await cloud.client.from('jackpots').select('id,amount');
       if(Array.isArray(data)){
         const j={};
         data.forEach(r=>{ j[r.id]=Number(r.amount); });
@@ -2710,11 +2710,11 @@ function hideJackpotWin(){
 }
 
 async function rollJackpotServerSide(){
-  if(!supabaseClient) return null;
+  if(!cloud.client) return null;
   // Nur für echte angemeldete Session (anonymous auth zählt als authenticated)
   try{
     const seq = (state.spins||0);
-    const { data, error } = await supabaseClient.rpc('roll_jackpot', { p_spin_seq: seq });
+    const { data, error } = await cloud.client.rpc('roll_jackpot', { p_spin_seq: seq });
     if(error) throw error;
     if(!data) return null;
     syncJackpotsToUI(data);
@@ -2914,7 +2914,7 @@ function showLevelsOverview(){
 }
 
 async function awardXpServerSide(ctx){
-  if(!supabaseClient) return null;
+  if(!cloud.client) return null;
   try{
     const payload = {
       p_spin_seq: Math.max(0, Math.round(Number(state.spins)||0)),
@@ -2923,7 +2923,7 @@ async function awardXpServerSide(ctx){
       p_has_scatter: !!ctx?.hasScatter,
       p_jackpot: !!ctx?.jackpot
     };
-    const { data, error } = await supabaseClient.rpc('award_xp', payload);
+    const { data, error } = await cloud.client.rpc('award_xp', payload);
     if(error) throw error;
     if(!data || data.ok === false) return data;
     const oldLevel = Math.max(1, Math.round(Number(state.level)||1));
@@ -2949,8 +2949,8 @@ function getDailyRewardForDay(day){
 }
 
 async function fetchDailyRewardState(){
-  if(!supabaseClient) return { ok:false, reason:'no_supabase' };
-  const { data, error } = await supabaseClient.rpc('get_daily_reward_state');
+  if(!cloud.client) return { ok:false, reason:'no_supabase' };
+  const { data, error } = await cloud.client.rpc('get_daily_reward_state');
   if(error) throw error;
   return data || { ok:false };
 }
@@ -2993,9 +2993,12 @@ function renderDailyRewardModal(stateData){
 
 async function openDailyReward(){
   audio('click', .25);
-  if(!supabaseClient){
-    toast('Daily Reward braucht eine Cloud-Verbindung (Supabase).');
-    return;
+  if(!cloud.client || !cloud.user){
+    const ok = await cloud.ensureConnected();
+    if(!ok){
+      toast('Daily Reward braucht eine Cloud-Verbindung (' + (cloud.lastError || 'offline') + ').');
+      return;
+    }
   }
   try{
     const stateData = await fetchDailyRewardState();
@@ -3031,7 +3034,7 @@ async function claimDailyReward(){
   const btn = $('dailyClaimBtn');
   if(btn) btn.disabled = true;
   try{
-    const { data, error } = await supabaseClient.rpc('claim_daily_reward');
+    const { data, error } = await cloud.client.rpc('claim_daily_reward');
     if(error) throw error;
     if(!data || !data.ok){
       const reason = data?.reason || 'unknown';
@@ -3065,7 +3068,7 @@ async function claimDailyReward(){
 }
 
 async function logSpinResult(result, bet, isFree){
-  if(!supabaseClient) return;
+  if(!cloud.client) return;
   try{
     const payload = {
       spin_seq: Number(state.spins||0),
@@ -3082,7 +3085,7 @@ async function logSpinResult(result, bet, isFree){
         free: !!isFree
       }
     };
-    await supabaseClient.from('spin_logs').insert(payload);
+    await cloud.client.from('spin_logs').insert(payload);
   }catch(_){ /* optional audit log */ }
 }
 
