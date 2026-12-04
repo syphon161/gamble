@@ -4546,3 +4546,36 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .top-meta .top-profile-link{
   font-size:12px !important;
 }
+
+
+/* Header button sizes */
+.top-actions{ gap:8px !important; }
+.top-button.nav-btn, .top-actions .nav-btn{
+  min-height:40px !important;
+  height:40px !important;
+  padding:0 14px !important;
+  font-size:12px !important;
+  gap:8px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.top-actions .nav-label{
+  display:inline !important;
+  font-size:12px !important;
+  line-height:1 !important;
+  font-weight:700 !important;
+}
+@media (max-width: 700px){
+  .top-actions{ gap:6px !important; }
+  .top-actions .nav-label{ display:none !important; }
+  .top-button.nav-btn, .top-actions .nav-btn{
+    width:40px !important;
+    min-width:40px !important;
+    max-width:40px !important;
+    padding:0 !important;
+    gap:0 !important;
+    flex:0 0 40px !important;
+    flex-direction:row !important;
+  }
+}
