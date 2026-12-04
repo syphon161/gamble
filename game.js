@@ -1858,33 +1858,45 @@ function showJonasIntro(){
   }else launch();
   if(!state.muted) audio('jonas',.7);
 }
-function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funktioniert's</h2><p>Fünf Walzen mit drei Symbolen und zehn Gewinnlinien. Gewinne werden von links nach rechts gezählt. WILD ersetzt normale Symbole. Drei oder mehr Scatter geben Freispiele mit 2× Multiplikator.</p><div class="admin-stats" style="grid-template-columns:repeat(2,1fr)"><div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div><div><small>VOLLBILD</small><b>F11</b></div></div><p style="font-size:10px">Nur virtuelle Coins. Keine Echtgeldfunktion, keine Ein- oder Auszahlungen.</p><div class="modal-actions"><button class="primary-btn" id="infoClose">ZURÜCK</button></div>`, 'info-modal');$('infoClose').onclick=closeModal;}
-
-function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird vom Browser nicht unterstützt.'));}else document.exitFullscreen?.();}
-function openAdminDrawer(){
-  if(!isHeadAdmin()){
-    openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Head Admin</h2><p>Nur der Head Admin Account hat Zugriff.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="drawerPassword" type="password" placeholder="Admin-Passwort" autocomplete="current-password"></div><div id="drawerError" style="color:#dc9382;font-size:11px;min-height:14px;margin-top:8px"></div><div class="modal-actions"><button class="ghost-btn" id="drawerCancel">ABBRECHEN</button><button class="primary-btn" id="drawerUnlock">ENTSPERREN</button></div>`);
-    $('drawerCancel').onclick=closeModal;
-    $('drawerUnlock').onclick=()=>{
-      const pw = $('drawerPassword').value;
-      if(pw===ADMIN_PASSWORD && String(state.player||'').toLowerCase()==='syphon161'){
-        state.admin=true;
-        state.isHeadAdmin=true;
-        if (cloud && cloud.user) setHeadAdminId(cloud.user.id);
-        save();
-        try{ if(cloud&&cloud.user) cloud.pushSave(); }catch(_){}
-        closeModal();
-        showAdmin();
-      } else {
-        $('drawerError').textContent = (String(state.player||'').toLowerCase()==='syphon161') ? 'Falsches Passwort.' : 'Nur der Head Admin Account darf das.';
-      }
-    };
-    $('drawerPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('drawerUnlock').click();});
-    setTimeout(()=>{ try{$('drawerPassword').focus();}catch(_){} }, 50);
-    return;
-  }
-  state.admin=true;
-  showAdmin();
+function showInfo(){
+  openModal(`
+    <div class="eyebrow">SPIELREGELN & BONUS</div>
+    <h2>So funktioniert's</h2>
+    <p>5 Walzen · 3 Reihen · 10 Gewinnlinien. Gewinne werden von links nach rechts gewertet. Nur virtuelle Coins.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>WILD</h3>
+        <p>Ersetzt normale Symbole und hilft, Gewinnlinien zu vervollständigen.</p>
+        <span class="tag">Ersetzt Symbole</span>
+      </div>
+      <div class="feature-card">
+        <h3>SCATTER</h3>
+        <p>Ab 3 Scatter gibt es Freispiele und Scatter-Auszahlung (siehe Auszahlungstabelle).</p>
+        <span class="tag">3+ = Freispiele</span>
+      </div>
+      <div class="feature-card">
+        <h3>FREISPIELE</h3>
+        <p>Freispiele laufen automatisch mit deinem Einsatz und erhöhen Gewinne mit Multiplikator.</p>
+        <span class="tag">Bonus-Runden</span>
+      </div>
+      <div class="feature-card">
+        <h3>MULTIPLIKATOREN</h3>
+        <p>Freispiele nutzen x2. Zufällige Bonus-Events können x2/x3 für einen Spin auslösen.</p>
+        <span class="tag">x2 / x3</span>
+      </div>
+      <div class="feature-card" style="grid-column:1/-1">
+        <h3>ZUFÄLLIGE BONUS-EVENTS</h3>
+        <p>Manchmal erscheint ein Bonus-Event: <b>Wild Boost</b> (extra Wilds), <b>Multiplikator</b> (x2/x3) oder <b>Freispiel-Drop</b> (+2 Freispiele). Das Event wird beim Spin visuell angezeigt.</p>
+        <span class="tag">Zufällig & visuell angezeigt</span>
+      </div>
+    </div>
+    <div class="admin-stats" style="grid-template-columns:repeat(2,1fr); margin-top:12px">
+      <div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div>
+    </div>
+    <p style="font-size:10px; margin-top:10px">Jackpot-Berechnung läuft serverseitig (Supabase RPC). Normale Spin-Ergebnisse werden lokal berechnet und zur Nachvollziehbarkeit in der Konsole/Logik konsistent ausgewertet.</p>
+    <div class="modal-actions"><button class="primary-btn" id="infoClose">ZURÜCK</button></div>
+  `, 'info-modal');
+  $('infoClose').onclick=closeModal;
 }
 
 async function loadAdminAccounts(){
@@ -2355,11 +2367,29 @@ function startSpin(){
   }
   else if(state.communist&&((state.communistSpins+1)%2===0)){outcome=forcePattern('hammer_sickle');}
   else outcome=randomGrid();
-  state.grid=outcome;
+  // Zufälliges Bonus-Event (erweiterbare Mechanik)
+  state.bonusEvent = null;
+  state.activeSpinMultiplier = 1;
+  const bonusEvent = rollBonusEvent({isFree, bet});
+  let outcomeForSpin = outcome;
+  if(bonusEvent){
+    const applied = applyBonusEvent(outcomeForSpin, bonusEvent);
+    outcomeForSpin = applied.grid;
+    state.bonusEvent = applied.event;
+    if(state.bonusEvent && state.bonusEvent.id === 'multiplier_x2') state.activeSpinMultiplier = 2;
+    if(state.bonusEvent && state.bonusEvent.id === 'multiplier_x3') state.activeSpinMultiplier = 3;
+    if(state.bonusEvent && state.bonusEvent.id === 'freespin_drop'){ state.freeSpins += 2; }
+    showBonusEventBanner(state.bonusEvent);
+    setMessage(`BONUS-EVENT: ${applied.note || state.bonusEvent.label}`);
+    audio('scatter', .45);
+  }
+  updateBonusBadge();
+  renderUI();
+  state.grid=outcomeForSpin;
   const rollDuration=state.turbo?520:980;
   const stagger=state.turbo?55:140; // staggered reel stops for realistic casino feel
-  const totalDuration=renderRollingGrid(outcome,rollDuration,stagger);
-  clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcome,bet,isFree),totalDuration+90);
+  const totalDuration=renderRollingGrid(outcomeForSpin,rollDuration,stagger);
+  clearTimeout(spinTimer);spinTimer=setTimeout(()=>finishSpin(outcomeForSpin,bet,isFree),totalDuration+90);
 }
 function formatCoinsShort(n){
   const v = Math.max(0, Math.floor(Number(n)||0));
@@ -2477,6 +2507,108 @@ async function rollJackpotServerSide(){
   }
 }
 
+const BONUS_EVENTS = [
+  { id:'wild_boost',    label:'WILD BOOST',     desc:'2-3 extra WILDs landen auf den Walzen.', weight: 2.2, color:'wilds' },
+  { id:'multiplier_x2', label:'MULTIPLIKATOR x2', desc:'Gewinne dieses Spins werden verdoppelt.', weight: 1.8, color:'multiplier' },
+  { id:'multiplier_x3', label:'MULTIPLIKATOR x3', desc:'Gewinne dieses Spins werden verdreifacht.', weight: 0.8, color:'multiplier' },
+  { id:'freespin_drop', label:'FREISPIEL-DROP',  desc:'Du erhältst sofort 2 Freispiele.', weight: 1.2, color:'freespins' }
+];
+
+function rollBonusEvent(context={}){
+  // Seltenes, zufälliges Bonus-Event (virtuelle Coins). Keine Auszahlungslogik-Manipulation von außen.
+  // Chance moderat halten; im Free-Spin etwas seltener.
+  const baseChance = context.isFree ? 0.06 : 0.10;
+  if(Math.random() > baseChance) return null;
+  const totalW = BONUS_EVENTS.reduce((a,e)=>a+e.weight,0);
+  let r = Math.random() * totalW;
+  for(const e of BONUS_EVENTS){
+    r -= e.weight;
+    if(r <= 0) return { ...e };
+  }
+  return { ...BONUS_EVENTS[0] };
+}
+
+function applyBonusEvent(grid, event){
+  if(!event || !grid) return { grid, event:null, note:'' };
+  const g = grid.map(col => col.slice());
+  if(event.id === 'wild_boost'){
+    const count = 2 + (Math.random() < 0.35 ? 1 : 0);
+    let placed = 0, guard = 0;
+    while(placed < count && guard < 40){
+      guard++;
+      const c = Math.floor(Math.random()*COLS);
+      const r = Math.floor(Math.random()*ROWS);
+      if(g[c][r] === 'scatter' || g[c][r] === 'wild') continue;
+      g[c][r] = 'wild';
+      placed++;
+    }
+    return { grid:g, event, note:`${event.label}: +${placed} WILD` };
+  }
+  if(event.id === 'multiplier_x2' || event.id === 'multiplier_x3'){
+    return { grid:g, event, note:event.label };
+  }
+  if(event.id === 'freespin_drop'){
+    return { grid:g, event, note:'+2 FREISPIELE' };
+  }
+  return { grid:g, event:null, note:'' };
+}
+
+function showBonusEventBanner(event){
+  const host = document.querySelector('.cabinet-inner');
+  if(!host || !event) return;
+  let el = host.querySelector('.bonus-event-banner');
+  if(!el){
+    el = document.createElement('div');
+    el.className = 'bonus-event-banner';
+    host.appendChild(el);
+  }
+  el.className = `bonus-event-banner ${event.color||''}`;
+  el.innerHTML = `<strong>${event.label}</strong><small>${event.desc}</small>`;
+  // restart animation
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(showBonusEventBanner._t);
+  showBonusEventBanner._t = setTimeout(()=>{ el.classList.remove('show'); }, 1900);
+}
+
+function updateBonusBadge(){
+  const el = $('bonusEventBadge');
+  if(!el) return;
+  if(state.activeSpinMultiplier && state.activeSpinMultiplier > 1){
+    el.innerHTML = `<span class="dot"></span><span>BONUS x${state.activeSpinMultiplier}</span>`;
+    el.classList.add('show');
+  } else if(state.bonusEvent && state.bonusEvent.label){
+    el.innerHTML = `<span class="dot"></span><span>${state.bonusEvent.label}</span>`;
+    el.classList.add('show');
+  } else {
+    el.innerHTML = '';
+    el.classList.remove('show');
+  }
+}
+
+async function logSpinResult(result, bet, isFree){
+  if(!supabaseClient) return;
+  try{
+    const payload = {
+      spin_seq: Number(state.spins||0),
+      bet: Math.max(0, Math.floor(Number(bet)||0)),
+      total_win: Math.max(0, Math.floor(Number(result?.total)||0)),
+      base_mult: Math.max(1, Math.floor(Number(result?.baseMult)||1)),
+      bonus_mult: Math.max(1, Math.floor(Number(result?.bonusMult)||1)),
+      luck_mult: Number(result?.luckMult||1),
+      scatter_count: Math.max(0, Math.floor(Number(result?.scatter?.count)||0)),
+      bonus_event: state?.bonusEvent?.id || null,
+      result_json: {
+        wins: (result?.wins||[]).slice(0,10).map(w=>({line:w.line,symbol:w.symbol,count:w.count,payout:w.payout})),
+        scatter: result?.scatter || null,
+        free: !!isFree
+      }
+    };
+    await supabaseClient.from('spin_logs').insert(payload);
+  }catch(_){ /* optional audit log */ }
+}
+
 function getWinTier(total, bet){
   if(!total || total <= 0) return 'none';
   const r = total / Math.max(1, bet);
@@ -2502,21 +2634,33 @@ function playWinSfx(tier, hasScatter){
 }
 
 function finishSpin(grid,bet,isFree){
-  const mult=isFree?FREE_MULT:1;const result=evaluate(grid,bet,mult);
+  const bonusMult = (state.activeSpinMultiplier && Number.isFinite(Number(state.activeSpinMultiplier))) ? Math.max(1, Number(state.activeSpinMultiplier)) : 1;
+  const mult=(isFree?FREE_MULT:1) * bonusMult;
+  const result=evaluate(grid,bet,mult);
   const luck = (state.admin && Number.isFinite(Number(state.luckMult))) ? Math.max(0.1, Math.min(25, Number(state.luckMult))) : 1;
   result.total = Math.round(result.total * luck);
+  result.bonusMult = bonusMult;
+  result.baseMult = (isFree?FREE_MULT:1);
+  result.luckMult = luck;
   const winTier = getWinTier(result.total, bet);
-  state.lastWin=result.total;state.balance+=result.total;state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${result.scatter?` +${result.scatter.fs} FREISPIELE`:''}`:'Kein Gewinn - die nächste Runde wartet.';
+  state.lastWin=result.total;state.balance+=result.total;
+  const multNote = (bonusMult>1 ? ` · BONUS x${bonusMult}` : '');
+  state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${multNote}${result.scatter?` +${result.scatter.fs} FREISPIELE`:''}`:(state.bonusEvent?`Kein Gewinn · ${state.bonusEvent.label} aktiv`:'Kein Gewinn - die nächste Runde wartet.');
   if(result.scatter){state.freeSpins+=result.scatter.fs;}
   playWinSfx(winTier, !!result.scatter);
-  state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS`:'Diesmal kein Treffer.';
   const bigWin = winTier==='big' || winTier==='mega';
   const megaWin = winTier==='mega';
-  renderGrid(result.wins, {bigWin, megaWin, winTier});renderLineHighlights(result.wins, winTier);renderWinLineOverlay(result.wins, winTier);state.lastResult=result.scatter?`${state.lastResult} +${result.scatter.fs} FREISPIELE`:state.lastResult;setMessage(state.lastResult);
+  renderGrid(result.wins, {bigWin, megaWin, winTier});renderLineHighlights(result.wins, winTier);renderWinLineOverlay(result.wins, winTier);setMessage(state.lastResult);
   state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
   if(result.total>0){ showWinBanner(result.total, winTier); animateWinAmount(result.total, winTier); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE!`);audio('tick',.6);}
     if(left===0){setTimeout(startCapitalistFinale,900);return;}}
+  // Spin-Ergebnis protokollieren (Nachvollziehbarkeit, optional)
+  logSpinResult(result, bet, isFree);
+  // Bonus-Event Status zurücksetzen (Event war nur für diesen Spin)
+  state.activeSpinMultiplier = 1;
+  state.bonusEvent = null;
+  updateBonusBadge();
   if(state.balance<BETS[0]&&!state.freeSpins&&!state.admin&&!state.god){setTimeout(()=>showGameOver('Dein Kontostand ist aufgebraucht.'),700); /* trotzdem Jackpot-Roll nicht nötig */ }
   // Serverseitige Jackpot-Berechnung (nur virtuelle Coins). Ergebnis darf nicht vom Client bestimmt werden.
   rollJackpotServerSide().finally(()=>{
