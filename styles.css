@@ -5988,3 +5988,46 @@ body.animations-off .reel.spinning .reel-track {
   height:16px !important;
   display:block !important;
 }
+
+
+/* Chat header */
+.chat-conn-pill{
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  min-height:28px !important;
+  padding:4px 10px !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.04) !important;
+  border:1px solid var(--stroke) !important;
+  color:var(--text-2) !important;
+  box-shadow:none !important;
+}
+.chat-conn-dot{
+  width:7px !important;
+  height:7px !important;
+  border-radius:999px !important;
+  background:var(--gold) !important;
+  box-shadow:none !important;
+}
+.chat-conn-pill.is-online .chat-conn-dot{ background:var(--gold) !important; box-shadow:none !important; }
+.chat-conn-pill.is-offline .chat-conn-dot{ background:rgba(255,255,255,.28) !important; box-shadow:none !important; }
+.chat-conn-pill.is-connecting .chat-conn-dot{ background:rgba(232,194,106,.55) !important; box-shadow:none !important; }
+
+.toggle-switch.is-on,
+.toggle-switch.active,
+.toggle-switch[aria-checked="true"]{
+  background:var(--gold) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.toggle-switch.is-on .toggle-dot,
+.toggle-switch.active .toggle-dot,
+.toggle-switch[aria-checked="true"] .toggle-dot{
+  transform:translateX(20px) !important;
+  background:#fff !important;
+}
+.chat-jonas-toggle-wrap{ gap:10px !important; }
+.chat-jonas-label{ color:var(--text-2) !important; font-size:13px !important; }
+
+#chatJonasToggle.toggle-switch{ height:31px !important; min-height:31px !important; }

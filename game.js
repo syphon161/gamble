@@ -4165,11 +4165,10 @@ function showGlobalChat(){
           <p class="chat-subtitle">Echte Nachrichten von echten Accounts. Avatare, Level-Badges & Moderation aktiv.</p>
         </div>
         <div class="chat-topbar-actions">
-          <div class="chat-jonas-toggle-wrap">
-            <span class="chat-jonas-label">Jonas</span>
-            <button class="chat-toggle ${jonasChatOn ? 'is-on' : ''}" id="chatJonasToggle" type="button" role="switch" aria-checked="${jonasChatOn ? 'true' : 'false'}" aria-label="Jonas Nachrichten umschalten">
-              <span class="chat-toggle-knob" aria-hidden="true"></span>
-              <span class="chat-toggle-text">${jonasChatOn ? 'AN' : 'AUS'}</span>
+          <div class="chat-jonas-toggle-wrap" title="Jonas-Nachrichten ein/ausblenden">
+            <span class="chat-jonas-label">Jonas-Nachrichten</span>
+            <button class="toggle-switch chat-jonas-switch ${jonasChatOn ? 'is-on active' : ''}" id="chatJonasToggle" type="button" role="switch" aria-checked="${jonasChatOn ? 'true' : 'false'}" aria-label="Jonas-Nachrichten ein/ausblenden">
+              <span class="toggle-dot" aria-hidden="true"></span>
             </button>
           </div>
           <button class="ghost-btn chat-retry-btn" id="chatRetryBtn" type="button" aria-label="Verbindung neu versuchen" ${(cloud.enabled && cloud.user) ? 'hidden' : ''}>
