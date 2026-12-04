@@ -308,7 +308,6 @@ const cloud = {
       music_enabled: state.musicEnabled !== false,
       turbo: !!state.turbo,
       jonas_enabled: !!state.jonasEnabled,
-      jonas_chat_enabled: state.jonasChatEnabled !== false,
       jonas_intro_seen: !!state.jonasIntroSeen,
       jonas_chat_history: Array.isArray(state.jonasChatHistory) ? state.jonasChatHistory.slice(-40) : [],
       last_result: String(state.lastResult || '').slice(0, 300),
@@ -335,7 +334,6 @@ const cloud = {
     state.musicEnabled = row.music_enabled !== false;
     state.turbo = !!row.turbo;
     state.jonasEnabled = !!row.jonas_enabled;
-    state.jonasChatEnabled = row.jonas_chat_enabled !== false;
     state.jonasIntroSeen = !!row.jonas_intro_seen;
     if (Array.isArray(row.jonas_chat_history)) state.jonasChatHistory = row.jonas_chat_history.slice(-40).filter(m=>m && typeof m.msg==='string').map(m=>({msg:String(m.msg).slice(0,300), ts:Number(m.ts)||Date.now()}));
     if (typeof row.last_result === 'string' && row.last_result) state.lastResult = row.last_result;
