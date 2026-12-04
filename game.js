@@ -2227,16 +2227,16 @@ async function loadAdminAccounts(){
         const nm = btn.getAttribute('data-del-name') || 'Account';
         if (!(await uiConfirm({title:'Account löschen', message:`Account "${nm}" wirklich löschen?`, confirmText:'Löschen', cancelText:'Abbrechen', danger:true}))) return;
         try {
-          const { data, error } = await cloud.client.from('profiles').delete().eq('id', id).select('id');
+          const { data, error } = await cloud.client.rpc('admin_delete_account', { p_target_user_id: id });
           if (error) throw error;
-          if (!data || !data.length) throw new Error('Keine Zeile gelöscht (RLS/Policy blockiert oder ID nicht gefunden).');
-          toast('Account gelöscht.');
+          if (!data || data.ok !== true) throw new Error((data && data.error) || 'Delete failed');
+          toast('Account gel\u00f6scht.');
           await loadAdminAccounts();
         } catch (e) {
           console.warn('Delete failed', e);
           const msg = (e && (e.message || e.error_description || e.details)) ? (e.message || e.error_description || e.details) : JSON.stringify(e);
-          toast('Löschen fehlgeschlagen.');
-          alert('Löschen fehlgeschlagen: ' + msg);
+          toast('L\u00f6schen fehlgeschlagen.');
+          alert('L\u00f6schen fehlgeschlagen: ' + msg);
         }
       };
     });
@@ -2620,7 +2620,21 @@ function startCapitalistFinale(){
   finaleTimers.push(setTimeout(()=>{ if(!ended){ hpL=0; if(hpR<18) hpR=18; setHP(); endFight(); } }, 13000));
 }
 
-function adminAction(action){
+async function adminAdjustBalance({delta=0, setValue=null, reason='' } = {}){
+  if(!isHeadAdmin()) throw new Error('Nur Head Admin.');
+  if(!cloud?.client || !cloud?.user) throw new Error('Cloud nicht verbunden.');
+  const payload = { p_delta: Math.trunc(Number(delta)||0), p_set_value: (setValue==null?null:Math.trunc(Number(setValue)||0)), p_reason: String(reason||'') };
+  const { data, error } = await cloud.client.rpc('admin_adjust_balance', payload);
+  if(error) throw error;
+  if(!data || data.ok !== true || !Number.isFinite(Number(data.balance))) throw new Error((data && data.error) || 'Balance-Update fehlgeschlagen');
+  state.balance = Math.max(0, Math.round(Number(data.balance)));
+  save();
+  renderUI();
+  return data;
+}
+
+async function adminAction(action){
+  if(!isHeadAdmin()){ toast('Keine Admin-Berechtigung.'); return; }
   try{ logAdminAction('admin_action', 'local', String(action||''), {action:String(action||'')}); }catch(_){}
   unlockAudio();audio('click',.25);
   switch(action){
@@ -2628,29 +2642,45 @@ function adminAction(action){
     case 'finale':startCapitalistFinale();commandLog('Kapitalismus-Finale gestartet.');break;
     case 'jonas-toggle':toggleJonasMessages();break;
     case 'jonas-test':state.jonasEnabled=true;showJonasMessage(choose(JONAS_MESSAGES));commandLog('Jonas-Nachricht getriggert.');break;
-    case 'million':state.balance+=1000000;save();renderUI();commandLog('1.000.000 Coins hinzugefügt.');break;
-    case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugefügt.');break;
-    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot für den nächsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
-    case 'reset':state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zurückgesetzt.';save();renderUI();commandLog('Spielstand zurückgesetzt.');break;
+    case 'million':
+      try { await adminAdjustBalance({ delta: 1000000, reason: 'quick_action_million' }); commandLog('1.000.000 Coins hinzugef\u00fcgt.'); }
+      catch(e){ console.warn(e); commandLog('Coins-Update fehlgeschlagen (Server-Check).'); toast('Aktion fehlgeschlagen.'); }
+      break;
+    case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugef\u00fcgt.');break;
+    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot f\u00fcr den n\u00e4chsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
+    case 'reset':state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zur\u00fcckgesetzt.';save();renderUI();commandLog('Spielstand zur\u00fcckgesetzt.');break;
   }
 }
-function runCommand(raw){
+async function runCommand(raw){
+  if(!isHeadAdmin()){ commandLog('Keine Admin-Berechtigung.'); return; }
   const parts=raw.trim().toLowerCase().split(/\s+/);const cmd=parts[0],n=Number(parts[1]||0);
   if(!cmd){commandLog('Bitte einen Befehl eingeben.');return;}
-  switch(cmd){
-    case 'give': if(Number.isFinite(n)){state.balance=Math.max(0,state.balance+n);save();commandLog(`${fmt(n)} Coins hinzugefügt.`);}break;
-    case 'set':if(Number.isFinite(n)&&n>=0){state.balance=n;save();commandLog(`Kontostand auf ${fmt(n)} gesetzt.`);}break;
-    case 'bet':{const i=BETS.reduce((best,b,idx)=>Math.abs(b-n)<Math.abs(BETS[best]-n)?idx:best,0);state.betIndex=i;renderUI();commandLog(`Einsatz auf ${fmt(BETS[i])} gesetzt.`);break;}
-    case 'fs':state.freeSpins+=clamp(n,0,1000);renderUI();commandLog(`${fmt(n)} Freispiele hinzugefügt.`);break;
-    case 'god':state.god=!state.god;commandLog(`God Mode ${state.god?'AN':'AUS'}.`);break;
-    case 'luck':commandLog('Glücksboost ist in der Web Edition nicht aktiv.');break;
-    case 'win':state.balance+=Math.max(0,n);state.lastWin=Math.max(0,n);save();renderUI();commandLog(`${fmt(n)} Gewinn-Coins hinzugefügt.`);break;
-    case 'jackpot':state.forceJackpot=true;commandLog('Jackpot für den nächsten Spin vorgemerkt.');break;
-    case 'kommunismus':case 'communism':adminAction('communism');break;
-    case 'kapitalismus':case 'finale':adminAction('finale');break;
-    case 'jonas':adminAction('jonas-toggle');break;
-    case 'jonas_test':case 'jonas-test':adminAction('jonas-test');break;
-    default:commandLog('Unbekannter Befehl. Verfügbar: give, set, bet, fs, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
+  try{ logAdminAction('admin_command', 'local', String(cmd||''), {raw:String(raw||'').slice(0,120)}); }catch(_){ }
+  try {
+    switch(cmd){
+      case 'give':
+        if(Number.isFinite(n)){ await adminAdjustBalance({ delta: Math.trunc(n), reason: 'command_give' }); commandLog(`${fmt(n)} Coins hinzugef\u00fcgt.`); }
+        break;
+      case 'set':
+        if(Number.isFinite(n)&&n>=0){ await adminAdjustBalance({ setValue: Math.trunc(n), reason: 'command_set' }); commandLog(`Kontostand auf ${fmt(n)} gesetzt.`); }
+        break;
+      case 'bet':{const i=BETS.reduce((best,b,idx)=>Math.abs(b-n)<Math.abs(BETS[best]-n)?idx:best,0);state.betIndex=i;renderUI();commandLog(`Einsatz auf ${fmt(BETS[i])} gesetzt.`);break;}
+      case 'fs':state.freeSpins+=clamp(n,0,1000);renderUI();commandLog(`${fmt(n)} Freispiele hinzugef\u00fcgt.`);break;
+      case 'god':state.god=!state.god;commandLog(`God Mode ${state.god?'AN':'AUS'}.`);break;
+      case 'luck':commandLog('Gl\u00fccksboost ist in der Web Edition nicht aktiv.');break;
+      case 'win':
+        if(Number.isFinite(n)&&n>=0){ await adminAdjustBalance({ delta: Math.trunc(n), reason: 'command_win' }); state.lastWin=Math.max(0,Math.trunc(n)); save(); renderUI(); commandLog(`${fmt(n)} Gewinn-Coins hinzugef\u00fcgt.`); }
+        break;
+      case 'jackpot':state.forceJackpot=true;commandLog('Jackpot f\u00fcr den n\u00e4chsten Spin vorgemerkt.');break;
+      case 'kommunismus':case 'communism':adminAction('communism');break;
+      case 'kapitalismus':case 'finale':adminAction('finale');break;
+      case 'jonas':adminAction('jonas-toggle');break;
+      case 'jonas_test':case 'jonas-test':adminAction('jonas-test');break;
+      default:commandLog('Unbekannter Befehl. Verf\u00fcgbar: give, set, bet, fs, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
+    }
+  } catch(e) {
+    console.warn('Admin command failed', e);
+    commandLog('Befehl fehlgeschlagen (Server-Check/Rechte).');
   }
   $('adminCommand').value='';
 }
@@ -3489,16 +3519,16 @@ function showProfile(key, opts = {}){
     if (!opts.userId) return;
     if (!(await uiConfirm({title:'Account löschen', message:`Account "${name}" wirklich löschen?`, confirmText:'Löschen', cancelText:'Abbrechen', danger:true}))) return;
     try {
-      const { data, error } = await cloud.client.from('profiles').delete().eq('id', opts.userId).select('id');
+      const { data, error } = await cloud.client.rpc('admin_delete_account', { p_target_user_id: opts.userId });
       if (error) throw error;
-      if (!data || !data.length) throw new Error('Keine Zeile gelöscht (RLS/Policy blockiert oder ID nicht gefunden).');
-      toast('Account gelöscht.');
+      if (!data || data.ok !== true) throw new Error((data && data.error) || 'Delete failed');
+      toast('Account gel\u00f6scht.');
       closeModal();
       showLeaderboard();
     } catch (e) {
       console.warn('Delete failed', e);
       const msg = (e && (e.message || e.error_description || e.details)) ? (e.message || e.error_description || e.details) : JSON.stringify(e);
-      toast('Löschen fehlgeschlagen: ' + msg);
+      toast('L\u00f6schen fehlgeschlagen: ' + msg);
     }
   };
 }
