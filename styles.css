@@ -680,20 +680,20 @@ input:focus, select:focus, textarea:focus, .chat-input:focus {
 
 /* Reel windows are dark, so the symbols are the only bright focal point. */
 .reel {
-  background: #141418;
-  border-color: rgba(215,182,122,.19);
+  background: var(--surface);
+  border-color: var(--stroke);
   border-radius: 9px;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.018), inset 0 10px 24px rgba(0,0,0,.24);
+  box-shadow: none;
 }
 .reel-track { gap: 4px; }
 .symbol-cell {
   flex: 0 0 calc((100% - 8px) / 3);
   flex-shrink: 0;
   height: calc((100% - 8px) / 3);
-  background: #141418;
-  border-bottom: 1px solid rgba(215,182,122,.075);
+  background: var(--surface);
+  border-bottom: 1px solid rgba(255,255,255,.06);
 }
-.symbol-cell:nth-child(2n) { background: #18181e; }
+.symbol-cell:nth-child(2n) { background: var(--surface); }
 .symbol-cell svg {
   width: min(91%, 130px);
   height: min(91%, 130px);
@@ -1130,16 +1130,17 @@ body {
 
 .reel {
   border-radius: 12px !important;
-  background: #101014 !important;
-  border: 1px solid rgba(215,182,122,0.14) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.02) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--stroke) !important;
+  box-shadow: none !important;
 }
 .reel.spinning { border-color: rgba(240,207,135,0.38) !important; }
 .reel.spinning::after { opacity: .6; }
 
 .symbol-cell {
-  background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.012) 38%, rgba(0,0,0,0) 72%) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.035) !important;
+  background: var(--surface) !important;
+  background-image: none !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
 }
 .symbol-cell svg {
   width: 84% !important;
@@ -5064,3 +5065,39 @@ body.reduced-motion *::after {
   white-space: nowrap;
 }
 .top-profile-label { display: none !important; }
+
+
+/* Reel cell polish (task 13) */
+.reels { gap: 5px !important; }
+.reel {
+  background: var(--surface) !important;
+  background-color: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--stroke) !important;
+  box-shadow: none !important;
+}
+.symbol-cell:not(.winning) {
+  background: var(--surface) !important;
+  background-color: var(--surface) !important;
+  background-image: none !important;
+  border-bottom: 1px solid rgba(255,255,255,.06) !important;
+}
+.symbol-cell:nth-child(2n):not(.winning) {
+  background: var(--surface) !important;
+  background-color: var(--surface) !important;
+  background-image: none !important;
+}
+
+.reels .reel,
+#reelsGrid .reel {
+  background: var(--surface) !important;
+  background-color: rgba(255,255,255,.04) !important;
+  background-image: none !important;
+}
+.reels .reel .symbol-cell:not(.winning),
+#reelsGrid .symbol-cell:not(.winning) {
+  background: rgba(255,255,255,.04) !important;
+  background-color: rgba(255,255,255,.04) !important;
+  background-image: none !important;
+  border-bottom: 1px solid rgba(255,255,255,.06) !important;
+}
