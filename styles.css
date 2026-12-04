@@ -4381,3 +4381,7 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   white-space:nowrap !important;
   flex:0 0 auto !important;
 }
+
+
+/* Status bar single indicator */
+.cabinet-footer #spinStatus{ display:inline !important; gap:0 !important; align-items:normal !important; }
