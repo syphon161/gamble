@@ -4046,21 +4046,27 @@ input[type="range"]{
 }
 input[type="range"]:focus-visible{ outline:2px solid var(--gold) !important; outline-offset:2px !important; border-radius:8px; }
 input[type="range"]::-webkit-slider-runnable-track{
-  height:8px; border-radius:999px; border:1px solid rgba(255,255,255,.10);
-  background:linear-gradient(90deg, rgba(216,184,106,.95) 0%, rgba(167,139,250,.95) var(--range-pct), rgba(255,255,255,.10) var(--range-pct), rgba(255,255,255,.10) 100%);
-  box-shadow:inset 0 1px 4px rgba(0,0,0,.45);
+  height:4px; border-radius:999px; border:0;
+  background:linear-gradient(90deg, #d8b86a 0%, #d8b86a var(--range-pct), rgba(255,255,255,.14) var(--range-pct), rgba(255,255,255,.14) 100%);
 }
 input[type="range"]::-webkit-slider-thumb{
   -webkit-appearance:none; appearance:none;
-  width:20px; height:20px; border-radius:50%; margin-top:-7px;
-  border:2px solid rgba(255,248,225,.95);
-  background:radial-gradient(circle at 35% 35%, #fff6d7 0%, #e7c96a 45%, #a879f0 100%);
-  box-shadow:0 0 0 3px rgba(216,184,106,.10), 0 4px 10px rgba(0,0,0,.35);
+  width:24px; height:24px; border-radius:50%; margin-top:-10px;
+  border:0;
+  background:#ffffff;
+  box-shadow:0 1px 4px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06);
 }
-input[type="range"]:hover::-webkit-slider-thumb{ transform:scale(1.06); box-shadow:0 0 0 4px rgba(216,184,106,.14), 0 0 14px rgba(255,255,255,.09), 0 4px 10px rgba(0,0,0,.35); }
-input[type="range"]::-moz-range-track{ height:8px; border-radius:999px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.10); box-shadow:inset 0 1px 4px rgba(0,0,0,.45); }
-input[type="range"]::-moz-range-progress{ height:8px; border-radius:999px; background:linear-gradient(90deg, rgba(216,184,106,.95), rgba(167,139,250,.95)); }
-input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50%; border:2px solid rgba(255,248,225,.95); background:radial-gradient(circle at 35% 35%, #fff6d7 0%, #e7c96a 45%, #a879f0 100%); box-shadow:0 0 0 3px rgba(216,184,106,.10), 0 4px 10px rgba(0,0,0,.35); }
+input[type="range"]:hover::-webkit-slider-thumb{ box-shadow:0 2px 6px rgba(0,0,0,.32), 0 0 0 1px rgba(0,0,0,.06); }
+input[type="range"]::-moz-range-track{ height:4px; border-radius:999px; border:0; background:rgba(255,255,255,.14); }
+input[type="range"]::-moz-range-progress{ height:4px; border-radius:999px; background:#d8b86a; }
+input[type="range"]::-moz-range-thumb{ width:24px; height:24px; border-radius:50%; border:0; background:#ffffff; box-shadow:0 1px 4px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06); }
+input[type="range"]:disabled{
+  opacity:.38; cursor:default;
+}
+input[type="range"]:disabled::-webkit-slider-runnable-track{
+  background:linear-gradient(90deg, rgba(216,184,106,.45) 0%, rgba(216,184,106,.45) var(--range-pct), rgba(255,255,255,.10) var(--range-pct), rgba(255,255,255,.10) 100%);
+}
+input[type="range"]:disabled::-moz-range-progress{ background:rgba(216,184,106,.45); }
 
 /* ==========================================================
    UI SWITCHES / TOGGLES (canonical)
@@ -6248,3 +6254,15 @@ body.animations-off .reel.spinning .reel-track {
   border:1px solid rgba(255,255,255,.10) !important;
   color:var(--text) !important;
 }
+
+
+/* Settings sliders */
+.settings-volume .settings-pill{
+  font-variant-numeric: tabular-nums !important;
+  text-align:right !important;
+  min-width:52px;
+}
+.settings-row.is-disabled{
+  opacity:.45;
+}
+.settings-row.is-disabled .settings-volume{ pointer-events:none; }

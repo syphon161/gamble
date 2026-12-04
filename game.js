@@ -4596,14 +4596,14 @@ function showSettings(){
         <div class="settings-section-title">Audio</div>
         <div class="settings-group">
           <button class="settings-row" id="settingsSfx"><span class="settings-row-label"><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="ui-switch ${sfxOn ? 'is-on' : ''}" id="settingsSfxState" role="switch" aria-checked="${sfxOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-          <div class="settings-row settings-row-static">
+          <div class="settings-row settings-row-static ${sfxOn ? '' : 'is-disabled'}">
             <span class="settings-row-label"><b>SFX Lautstärke</b><small>Spin, Gewinne, Buttons, Jackpot</small></span>
-            <div class="settings-volume"><input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}"><span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span></div>
+            <div class="settings-volume"><input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}" ${sfxOn ? '' : 'disabled'}><span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span></div>
           </div>
           <button class="settings-row" id="settingsMusic"><span class="settings-row-label"><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="ui-switch ${musicOn ? 'is-on' : ''}" id="settingsMusicState" role="switch" aria-checked="${musicOn ? 'true' : 'false'}"><span class="ui-switch-track"><span class="ui-switch-thumb"></span></span></span></button>
-          <div class="settings-row settings-row-static">
+          <div class="settings-row settings-row-static ${musicOn ? '' : 'is-disabled'}">
             <span class="settings-row-label"><b>Musik Lautstärke</b><small>Lautstärke der Hintergrundmusik</small></span>
-            <div class="settings-volume"><input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}"><span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span></div>
+            <div class="settings-volume"><input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}" ${musicOn ? '' : 'disabled'}><span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span></div>
           </div>
         </div>
       </div>
