@@ -4429,6 +4429,10 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   scroll-snap-align:start;
 }
 .pay-symbol{ gap:7px !important; }
+.pay-symbol-icon{
+  font-size:0 !important;
+  line-height:0 !important;
+}
 .pay-symbol-icon, .pay-symbol-icon svg, .pay-symbol-icon img{
   width:22px !important;
   height:22px !important;
