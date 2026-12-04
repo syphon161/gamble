@@ -5,7 +5,8 @@
 alter table public.profiles add column if not exists avatar_url text;
 
 -- 2) Leaderboard-View um Avatar erweitern
-create or replace view public.leaderboard_public as
+drop view if exists public.leaderboard_public;
+create view public.leaderboard_public as
 select
   id,
   player_name,
