@@ -1,4 +1,4 @@
-/* GambleSpaß · Black Label
+﻿/* GambleSpaÃŸ Â· Black Label
    Original web UI guided by Apple HIG principles: clear hierarchy,
    restrained materials, consistent type and recognizable controls. */
 :root {
@@ -206,7 +206,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .line-legend { margin-top: 10px; padding-top: 9px; display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 9px; }
 .legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 
-/* Play controls — grouped as a separate functional layer */
+/* Play controls â€” grouped as a separate functional layer */
 .control-deck {
   min-width: 0; min-height: 0; margin: 0; padding: 10px 15px;
   display: grid; grid-template-columns: 1fr 1fr 1fr minmax(142px,1.25fr) 82px;
@@ -558,7 +558,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .line-card { border-radius: 7px; }
 
 
-/* v15 — polished controls, dark reel field, no redundant hero copy */
+/* v15 â€” polished controls, dark reel field, no redundant hero copy */
 .top-meta { display: none !important; }
 .brand-lockup { gap: 0; }
 .brand-name {
@@ -575,7 +575,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .help-button { order: 0; }
 .sound-button { order: 1; }
 #adminToggle { order: 2; }
-.fullscreen-button { order: 3; }
+.logout-button { order: 3; }
 
 .app-shell {
   grid-template-rows: minmax(0,1fr) 88px 32px;
@@ -740,7 +740,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 }
 
 
-/* v16 — artist-made slot art and a photographic Jonas set-piece */
+/* v16 â€” artist-made slot art and a photographic Jonas set-piece */
 .slot-symbol-art {
   position: relative; display: block; width: min(94%, 126px); height: min(94%, 126px);
   aspect-ratio: 1 / 1; min-width: 0; overflow: hidden; flex: 0 0 auto;
@@ -890,7 +890,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
 
 /* ==========================================================================
-   REFINED UI — clean dark glass, performance-conscious
+   REFINED UI â€” clean dark glass, performance-conscious
    ========================================================================== */
 
 :root {
@@ -1407,3 +1407,4 @@ body {
 }
 
 .site-copyright{position:fixed;left:12px;bottom:10px;z-index:20;font-size:11px;font-weight:600;color:rgba(245,242,235,.45);letter-spacing:.3px;pointer-events:none;user-select:none;text-shadow:0 1px 4px rgba(0,0,0,.35);}
+

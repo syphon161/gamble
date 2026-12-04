@@ -1696,6 +1696,39 @@ async function showLeaderboard(){
   });
 }
 
+function confirmLogout(){
+  audio('click', .25);
+  openModal(`<div class="eyebrow">ABMELDEN</div>
+    <h2>Wirklich abmelden?</h2>
+    <p>Wenn du dich abmeldest, wird dieses Konto auf diesem Gerät abgemeldet.</p>
+    <p style="color:#f0b7a8"><strong>Achtung:</strong> Ohne gesicherten Account (z. B. Passkey) kannst du dieses Konto danach nicht wiederherstellen. Dein aktueller Fortschritt geht auf diesem Gerät verloren.</p>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="logoutCancel">ABBRECHEN</button>
+      <button class="primary-btn" id="logoutConfirm">JA, ABMELDEN</button>
+    </div>`, 'logout-modal');
+  const cancel = $('logoutCancel');
+  const confirm = $('logoutConfirm');
+  if (cancel) cancel.onclick = closeModal;
+  if (confirm) confirm.onclick = doLogout;
+}
+
+async function doLogout(){
+  try { audio('click', .25); } catch(_) {}
+  try { clearTimeout(autoTimer); } catch(_) {}
+  try { state.auto = false; state.spinning = false; } catch(_) {}
+  try { localStorage.removeItem('gamblespass_v16'); } catch(_) {}
+  try {
+    if (cloud && cloud.enabled && cloud.client) {
+      await cloud.client.auth.signOut();
+    }
+  } catch (e) {
+    console.warn('Logout signOut failed', e);
+  }
+  // Harte Zurücksetzung + sauberer Reload
+  try { sessionStorage.clear(); } catch(_) {}
+  location.reload();
+}
+
 function setupEvents(){
   $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
@@ -1707,17 +1740,13 @@ function setupEvents(){
   }
   $('soundBtn').addEventListener('click',()=>setSound(state.muted));
   const musicBtn=$('musicBtn'); if(musicBtn) musicBtn.addEventListener('click',()=>setMusicEnabled(!state.musicEnabled));
-  $('fullscreenBtn').addEventListener('click',toggleFullscreen);$('adminToggle').addEventListener('click',openAdminDrawer);
+  const logoutBtn = $('logoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+  $('adminToggle').addEventListener('click',openAdminDrawer);
   $('closeAdmin').addEventListener('click',closeAdmin);$('drawerBackdrop').addEventListener('click',closeAdmin);
   $('runCommand').addEventListener('click',()=>runCommand($('adminCommand').value));$('adminCommand').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand($('adminCommand').value);});
   document.querySelectorAll('[data-admin]').forEach(b=>b.addEventListener('click',()=>adminAction(b.dataset.admin)));
   document.addEventListener('keydown',handleKey);document.addEventListener('pointerdown',unlockAudio,{once:true});
-  document.addEventListener('fullscreenchange',()=>{
-    const isFs = !!document.fullscreenElement;
-    $('fullscreenBtn').innerHTML = isFs
-      ? '<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6"/><path d="M15 3h6v6"/><path d="M21 15v6h-6"/><path d="M3 15v6h6"/></svg></span> FENSTER'
-      : '<span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M21 16v5h-5"/><path d="M3 16v5h5"/></svg></span> VOLLBILD';
-  });
 }
 
 async function cloudBoot(){
