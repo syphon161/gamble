@@ -231,6 +231,8 @@ const DEFAULT_STATE = () => ({
   modalBack: null,
   jonasEnabled: false,
   jonasChatEnabled: true,
+  jonasGlobalAutoEnabled: true,
+  jonasGlobalIntervalMin: 30,
   jonasTimer: 180,
   jonasNoticeTimer: 0,
   jonasIntroSeen: false,
@@ -2148,7 +2150,17 @@ async function loadAdminAuditLog(){
   }
 }
 
-function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts; const ab=$('refreshAuditBtn'); if(ab) ab.onclick=loadAdminAuditLog; if(isHeadAdmin()) { loadAdminAccounts(); loadAdminAuditLog(); } }
+function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI();
+  const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts;
+  const ab=$('refreshAuditBtn'); if(ab) ab.onclick=loadAdminAuditLog;
+  const saveJonas=$('saveJonasGlobalSettingsBtn'); if(saveJonas) saveJonas.onclick = async ()=>{
+    const enabled = !!$('adminJonasGlobalToggle')?.checked;
+    const interval = Math.max(1, Math.min(240, Math.round(Number($('adminJonasInterval')?.value)||30)));
+    await saveGlobalJonasSettings(enabled, interval);
+  };
+  renderAdminJonasControls();
+  if(isHeadAdmin()) { loadAdminAccounts(); loadAdminAuditLog(); loadGlobalJonasSettings().then(renderAdminJonasControls); }
+}
 function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); setActiveNav(null); }
 function commandLog(message){$('commandLog').textContent=message;renderUI();}
 
@@ -3103,21 +3115,26 @@ function tickJonas(dt){
     state.jonasNoticeTimer -= dt;
     if (state.jonasNoticeTimer <= 0) $('jonasNotice').classList.remove('show');
   }
-  // Auto Jonas messages globally every 2-4 min (any connected client can post, guarded)
+  // Auto Jonas messages globally (Head-Admin global setting; default 30 min)
   if (state.gameOver) return;
-  if (typeof state.jonasAutoTimer !== 'number') state.jonasAutoTimer = 30 + Math.random()*60;
+  if (!state.jonasGlobalAutoEnabled) return;
+  const intervalMs = Math.max(1, Math.round(Number(state.jonasGlobalIntervalMin)||30)) * 60 * 1000;
+  if (typeof state.jonasAutoTimer !== 'number') state.jonasAutoTimer = 15 + Math.random()*20; // kurzer Start-Offset
   state.jonasAutoTimer -= dt;
   if (state.jonasAutoTimer <= 0) {
-    state.jonasAutoTimer = 120 + Math.random()*120; // 2-4 min
+    state.jonasAutoTimer = Math.max(60, intervalMs / 1000);
     maybePostAutoJonas();
   }
 }
 
 async function maybePostAutoJonas(){
   if (!cloud.enabled || !cloud.client || !cloud.user) return;
+  if (!state.jonasGlobalAutoEnabled) return;
   const now = Date.now();
-  if (lastJonasChatAt && (now - lastJonasChatAt) < 110000) return;
-  if (now - lastJonasAutoPostAt < 110000) return;
+  const intervalMs = Math.max(1, Math.round(Number(state.jonasGlobalIntervalMin)||30)) * 60 * 1000;
+  const guardMs = Math.max(60000, intervalMs - 15000);
+  if (lastJonasChatAt && (now - lastJonasChatAt) < guardMs) return;
+  if (now - lastJonasAutoPostAt < guardMs) return;
   // check DB for latest jonas message to reduce duplicates across clients
   try {
     const { data } = await cloud.client
@@ -3130,7 +3147,7 @@ async function maybePostAutoJonas(){
     if (last && last.created_at) {
       const t = Date.parse(last.created_at) || 0;
       if (t > lastJonasChatAt) lastJonasChatAt = t;
-      if (Date.now() - t < 110000) return;
+      if (Date.now() - t < guardMs) return;
     }
   } catch (_) { /* ignore and try posting */ }
   const msg = choose(JONAS_MESSAGES);
@@ -3340,6 +3357,50 @@ let chatLastSeenId = 0;
 let chatBgPollTimer = null;
 let lastJonasAutoPostAt = 0;
 let lastJonasChatAt = 0;
+
+async function loadGlobalJonasSettings(){
+  if(!cloud?.client) return;
+  try{
+    const { data, error } = await cloud.client.rpc('get_app_settings');
+    if(error) throw error;
+    const cfg = data?.jonas_chat || data?.jonas_chat_settings || null;
+    if(cfg){
+      if(typeof cfg.enabled === 'boolean') state.jonasGlobalAutoEnabled = cfg.enabled;
+      if(Number.isFinite(Number(cfg.interval_minutes))) state.jonasGlobalIntervalMin = Math.max(1, Math.min(240, Math.round(Number(cfg.interval_minutes))));
+    }
+  }catch(e){ console.warn('Load global jonas settings failed', e?.message||e); }
+}
+
+async function saveGlobalJonasSettings(enabled, intervalMinutes){
+  if(!cloud?.client || !isHeadAdmin()) { toast('Nur Head Admin.'); return false; }
+  try{
+    const { data, error } = await cloud.client.rpc('admin_set_jonas_chat_settings', {
+      p_enabled: !!enabled,
+      p_interval_minutes: Math.max(1, Math.min(240, Math.round(Number(intervalMinutes)||30)))
+    });
+    if(error) throw error;
+    const cfg = data?.jonas_chat || {};
+    state.jonasGlobalAutoEnabled = !!cfg.enabled;
+    state.jonasGlobalIntervalMin = Math.max(1, Math.min(240, Math.round(Number(cfg.interval_minutes)||30)));
+    toast(`Jonas Auto-Chat: ${state.jonasGlobalAutoEnabled ? 'AN' : 'AUS'} · ${state.jonasGlobalIntervalMin} Min`);
+    renderAdminJonasControls();
+    loadAdminAuditLog();
+    return true;
+  }catch(e){
+    console.warn('Save global jonas settings failed', e);
+    toast('Speichern fehlgeschlagen (SQL v13 / Rechte).');
+    return false;
+  }
+}
+
+function renderAdminJonasControls(){
+  const toggle = $('adminJonasGlobalToggle');
+  const interval = $('adminJonasInterval');
+  const label = $('adminJonasGlobalState');
+  if(toggle) toggle.checked = !!state.jonasGlobalAutoEnabled;
+  if(interval && document.activeElement !== interval) interval.value = String(Math.max(1, Math.round(Number(state.jonasGlobalIntervalMin)||30)));
+  if(label) label.textContent = `${state.jonasGlobalAutoEnabled ? 'AN' : 'AUS'} · ${Math.max(1, Math.round(Number(state.jonasGlobalIntervalMin)||30))} Min`;
+}
 
 function esc(s){ return escapeHtml(s); }
 
@@ -4273,9 +4334,10 @@ function boot(){
     save();
   }
   // Cloud-Account im Hintergrund (kein Pflicht-Login)
-  cloudBoot().then(()=>{ loadJackpots(); }).catch((e)=>console.warn('Cloud boot failed', e));
+  cloudBoot().then(()=>{ loadJackpots(); loadGlobalJonasSettings(); }).catch((e)=>console.warn('Cloud boot failed', e));
   loadJackpots();
   setInterval(loadJackpots, 30000);
+  setInterval(loadGlobalJonasSettings, 60000);
 }
 boot();
 

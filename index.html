@@ -198,6 +198,22 @@
       <div class="admin-accounts-list" id="adminAccountsList"><div class="chat-empty">Noch nicht geladen.</div></div>
     </div>
 
+    <div class="admin-accounts admin-card" id="adminJonasSettingsSection">
+      <div class="admin-card-title">JONAS AUTO-CHAT (GLOBAL)</div>
+      <div class="admin-accounts-actions" style="gap:10px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#ece6fb">
+          <input type="checkbox" id="adminJonasGlobalToggle"> Aktiv für alle
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#ece6fb">
+          Intervall (Min):
+          <input id="adminJonasInterval" type="number" min="1" max="240" value="30" style="width:90px">
+        </label>
+        <button class="ghost-btn" id="saveJonasGlobalSettingsBtn" type="button">SPEICHERN</button>
+        <span class="admin-accounts-note" id="adminJonasGlobalState">AN · 30 Min</span>
+      </div>
+      <div class="chat-footnote" style="margin-top:8px;font-size:10px;color:#9a959d">Steuert die automatischen Jonas-Nachrichten für alle Nutzer global (Standard: 30 Min).</div>
+    </div>
+
     <div class="admin-accounts admin-card" id="adminAuditSection">
       <div class="admin-card-title">AUDIT-LOG / KRITISCHE ADMIN-AKTIONEN</div>
       <div class="admin-accounts-actions">
@@ -207,7 +223,7 @@
       <div class="admin-audit-list" id="adminAuditList"><div class="chat-empty">Noch nicht geladen.</div></div>
     </div>
 
-    <div class="admin-version" id="adminVersion">Aktuelle Version: v41 (Admin Dashboard + Audit)</div>
+    <div class="admin-version" id="adminVersion">Aktuelle Version: v42 (Jonas Auto-Chat global steuerbar)</div>
   </section>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
