@@ -1124,22 +1124,57 @@ function symbolSvg(key) {
 
   if (key === 'crown') return base(`
     <g>
-      <path d="M18 94l-10-52 28 20 28-42 28 42 28-20-10 52H18Z" fill="url(#${uid}-cr)"/>
-      <path d="M18 94l-10-52 28 20 28-42 28 42 28-20-10 52H18Z" fill="url(#${uid}-gloss)" opacity=".20"/>
-      <path d="M18 94l-10-52 28 20 28-42 28 42 28-20-10 52H18Z" fill="none" stroke="#fff2bf" stroke-opacity=".55" stroke-width="1.5"/>
-      <rect x="22" y="88" width="84" height="18" rx="7" fill="url(#${uid}-crb)"/>
-      <rect x="22" y="88" width="84" height="18" rx="7" fill="none" stroke="rgba(255,240,190,.35)" stroke-width="1"/>
-      <circle cx="18" cy="42" r="6.5" fill="url(#${uid}-gemw)"/><circle cx="64" cy="20" r="7.5" fill="url(#${uid}-gemw)"/><circle cx="110" cy="42" r="6.5" fill="url(#${uid}-gemw)"/>
-      <circle cx="42" cy="76" r="6" fill="url(#${uid}-gemr)"/><circle cx="64" cy="70" r="7" fill="url(#${uid}-gemb)"/><circle cx="86" cy="76" r="6" fill="url(#${uid}-gemg)"/>
-      <ellipse cx="40" cy="50" rx="12" ry="6.5" fill="rgba(255,255,255,.28)"/>
-      <path d="M32 96h64" stroke="rgba(120,60,0,.18)" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- crown body -->
+      <path d="M16 96l-10-56 30 22 28-44 28 44 30-22-10 56H16Z" fill="url(#${uid}-cr)"/>
+      <path d="M16 96l-10-56 30 22 28-44 28 44 30-22-10 56H16Z" fill="url(#${uid}-gloss)" opacity=".22"/>
+      <path d="M16 96l-10-56 30 22 28-44 28 44 30-22-10 56H16Z" fill="none" stroke="url(#${uid}-goldstroke)" stroke-width="2.2" stroke-linejoin="round"/>
+
+      <!-- base band -->
+      <rect x="20" y="90" width="88" height="18" rx="7" fill="url(#${uid}-crb)"/>
+      <rect x="20" y="90" width="88" height="18" rx="7" fill="none" stroke="rgba(255,242,190,.42)" stroke-width="1.2"/>
+      <path d="M28 96h72" stroke="rgba(120,60,0,.18)" stroke-width="2.2" stroke-linecap="round"/>
+      <g fill="url(#${uid}-gemw)" opacity=".95">
+        <circle cx="36" cy="99" r="2.2"/><circle cx="52" cy="99" r="2.2"/><circle cx="76" cy="99" r="2.2"/><circle cx="92" cy="99" r="2.2"/>
+      </g>
+
+      <!-- top ornaments -->
+      <circle cx="16" cy="40" r="7" fill="url(#${uid}-gemw)"/>
+      <circle cx="64" cy="18" r="8" fill="url(#${uid}-gemw)"/>
+      <circle cx="112" cy="40" r="7" fill="url(#${uid}-gemw)"/>
+      <circle cx="16" cy="40" r="7" fill="none" stroke="rgba(255,248,210,.6)" stroke-width="1"/>
+      <circle cx="64" cy="18" r="8" fill="none" stroke="rgba(255,248,210,.6)" stroke-width="1"/>
+      <circle cx="112" cy="40" r="7" fill="none" stroke="rgba(255,248,210,.6)" stroke-width="1"/>
+
+      <!-- jewels -->
+      <path d="M42 78l-7-10 7-10 7 10-7 10Z" fill="url(#${uid}-gemr)"/>
+      <path d="M64 72l-8-12 8-12 8 12-8 12Z" fill="url(#${uid}-gemb)"/>
+      <path d="M86 78l-7-10 7-10 7 10-7 10Z" fill="url(#${uid}-gemg)"/>
+      <path d="M42 78l-7-10 7-10 7 10-7 10Z" fill="none" stroke="rgba(255,220,220,.45)" stroke-width="1"/>
+      <path d="M64 72l-8-12 8-12 8 12-8 12Z" fill="none" stroke="rgba(220,240,255,.45)" stroke-width="1"/>
+      <path d="M86 78l-7-10 7-10 7 10-7 10Z" fill="none" stroke="rgba(220,255,225,.45)" stroke-width="1"/>
+
+      <!-- metal details / highlights -->
+      <path d="M26 86l10-36 10 16 18-30 18 30 10-16 10 36" fill="none" stroke="rgba(120,60,0,.16)" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="40" cy="52" rx="12" ry="6.8" fill="rgba(255,255,255,.30)" transform="rotate(-10 40 52)"/>
+      <ellipse cx="84" cy="58" rx="8" ry="4.5" fill="rgba(255,255,255,.16)" transform="rotate(-10 84 58)"/>
+      <path d="M58 26l6-8 6 8" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.6" stroke-linecap="round"/>
     </g>`,
-    `<linearGradient id="${uid}-cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffbe8"/><stop offset="28%" stop-color="#ffe07a"/><stop offset="62%" stop-color="#efb13a"/><stop offset="100%" stop-color="#b86a12"/></linearGradient>
-     <linearGradient id="${uid}-crb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7d56f"/><stop offset="100%" stop-color="#c98520"/></linearGradient>
-     <radialGradient id="${uid}-gemr" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffd4d8"/><stop offset="100%" stop-color="#d83a4a"/></radialGradient>
-     <radialGradient id="${uid}-gemb" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#d9f0ff"/><stop offset="100%" stop-color="#3f8fe0"/></radialGradient>
-     <radialGradient id="${uid}-gemg" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#d8ffd8"/><stop offset="100%" stop-color="#45b85a"/></radialGradient>
-     <radialGradient id="${uid}-gemw" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fffdf2"/><stop offset="100%" stop-color="#f0d97a"/></radialGradient>`);
+    `<linearGradient id="${uid}-cr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffce8"/>
+      <stop offset="24%" stop-color="#ffe37e"/>
+      <stop offset="56%" stop-color="#f0b33a"/>
+      <stop offset="100%" stop-color="#b86a12"/>
+     </linearGradient>
+     <linearGradient id="${uid}-crb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8d972"/><stop offset="100%" stop-color="#c9851f"/>
+     </linearGradient>
+     <linearGradient id="${uid}-goldstroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6c8"/><stop offset="50%" stop-color="#f2ca62"/><stop offset="100%" stop-color="#d08a1f"/>
+     </linearGradient>
+     <radialGradient id="${uid}-gemr" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffd7dc"/><stop offset="100%" stop-color="#d83a4a"/></radialGradient>
+     <radialGradient id="${uid}-gemb" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#def3ff"/><stop offset="100%" stop-color="#3f93e6"/></radialGradient>
+     <radialGradient id="${uid}-gemg" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#defbe0"/><stop offset="100%" stop-color="#43bc5c"/></radialGradient>
+     <radialGradient id="${uid}-gemw" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fffef6"/><stop offset="100%" stop-color="#f0d97a"/></radialGradient>`);
 
   if (key === 'wild') return base(`
     <g>
