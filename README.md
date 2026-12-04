@@ -20,7 +20,7 @@ GambleSpaß ist ein Browser-Slot mit:
 - 💬 Global Chat (damit alle live miterleben können, wie es läuft)
 - 🖼️ Eigene Profilbilder
 - 🏆 Leaderboard (Jonas bleibt unten. Gesetz.)
-- ☭ Geheimes M-Event bei 0 Coins (absolut historisch akkurat)
+- ☭ Ein geheimes, völlig unauffälliges Kommunismus-Event (absolut historisch akkurat)
 - 🔊 Sounds & Musik
 
 ## Wichtig
@@ -29,18 +29,6 @@ GambleSpaß ist ein Browser-Slot mit:
 - Keine Echtgeldfunktion
 - Keine Ein- oder Auszahlungen
 - Keine Finanzberatung (wirklich nicht)
-
-## Lokal starten
-
-```bat
-START_GambleSpass_Web.bat
-```
-
-oder:
-
-```bash
-python launch_web.py
-```
 
 ## Disclaimer
 
