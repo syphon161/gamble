@@ -5750,3 +5750,34 @@ body.animations-off .reel.spinning .reel-track {
   .podium-card.third .podium-pedestal{ height:65px; }
   .podium-place-num{ font-size:36px; }
 }
+
+
+/* Leaderboard name layout */
+.podium-name,
+.lb-name{
+  display:block !important;
+  width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+.podium-name{ text-align:center !important; }
+.lb-name-text, .podium-name .podium-name-text{
+  display:block !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+.podium-badges,
+.lb-badges{
+  display:flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  flex-wrap:wrap !important;
+  margin-top:4px;
+}
+.podium-badges{ justify-content:center !important; }
+.lb-badges{ margin-top:2px; }
+.podium-sub{ margin-top:4px !important; }
