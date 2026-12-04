@@ -7,10 +7,11 @@
 [![Live](https://img.shields.io/badge/Live-gamble.syphon161.workers.dev-f0c96a?style=for-the-badge&logo=cloudflare&logoColor=white)](https://gamble.syphon161.workers.dev)
 ![Status](https://img.shields.io/badge/Status-Aktiv-7cf7d4?style=for-the-badge)
 ![Coins](https://img.shields.io/badge/Coins-Nur_virtuell-a78bfa?style=for-the-badge)
+![Made by](https://img.shields.io/badge/Made_by-Syphon161-1f1f24?style=for-the-badge)
 
 <br/>
 
-<img src="artifacts/screenshots/topbar-fixed-1920x1080.png" alt="GambleSpaß Screenshot" width="900" />
+*5 Walzen · 10 Gewinnlinien · Chat · Leaderboard · Profile · Daily Rewards*
 
 </div>
 
@@ -34,12 +35,6 @@ Keine Echtgeldfunktion. Keine Auszahlung. Nur Drama, Freispiele und fragwürdige
 | 🛠️ **Admin Panel** | Dashboard für Verwaltung/Moderation/Konfiguration (berechtigt) |
 | ⚙️ **Settings** | Sound, Musik, Animationen, Theme, reduzierte Bewegung |
 | 📱 **Responsive** | Funktioniert auf Desktop und Mobile |
-
-## 🖼️ Eindrücke
-
-<div align="center">
-  <img src="artifacts/screenshots/panels-fixed-1920x1080.png" alt="Spielansicht" width="900" />
-</div>
 
 ## 🧱 Tech / Hosting
 
