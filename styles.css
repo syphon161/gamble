@@ -5255,3 +5255,47 @@ body.animations-off .reel.spinning .reel-track {
   font-size:11px !important;
 }
 .side-panel.paytable-panel .pay-val{ justify-self:end !important; }
+
+
+/* Merge scatter info (task 22) */
+.side-panel.paytable-panel .scatter-note.scatter-card{
+  margin-top:10px !important;
+  padding:12px !important;
+  display:flex !important;
+  align-items:flex-start !important;
+  gap:10px !important;
+  border:1px solid var(--hairline) !important;
+  border-radius:10px !important;
+  background:rgba(255,255,255,.03) !important;
+  flex:0 0 auto !important;
+  overflow:visible !important;
+}
+.side-panel.paytable-panel .scatter-note.scatter-card .scatter-mini{
+  width:20px !important;
+  height:20px !important;
+  flex:0 0 20px !important;
+  display:grid !important;
+  place-items:center !important;
+  color:var(--gold-bright) !important;
+  margin-top:1px;
+}
+.side-panel.paytable-panel .scatter-note.scatter-card .scatter-mini svg{
+  width:20px !important;
+  height:20px !important;
+  display:block !important;
+}
+.side-panel.paytable-panel .scatter-note.scatter-card b{
+  display:block !important;
+  margin:0 0 4px !important;
+  color:var(--text) !important;
+  font-size:12px !important;
+  font-weight:600 !important;
+  letter-spacing:0 !important;
+}
+.side-panel.paytable-panel .scatter-note.scatter-card small{
+  display:block !important;
+  margin:0 !important;
+  color:var(--text-2) !important;
+  font-size:11px !important;
+  line-height:1.45 !important;
+}
