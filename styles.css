@@ -4190,3 +4190,39 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   transform:translateX(0) !important;
   background:#cfcac2 !important;
 }
+
+
+/* Bet controls alignment (canonical) */
+.bet-control{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:12px !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.bet-control strong#betValue{
+  flex:0 1 auto !important;
+  min-width:0 !important;
+  text-align:center !important;
+  white-space:nowrap !important;
+  line-height:1 !important;
+  font-variant-numeric:tabular-nums;
+}
+.bet-control button{
+  width:36px !important;
+  height:36px !important;
+  min-width:36px !important;
+  min-height:36px !important;
+  flex:0 0 36px !important;
+  padding:0 !important;
+  border-radius:50% !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.bet-control button svg{ width:16px !important; height:16px !important; display:block !important; }
+@media (max-width: 560px){
+  .bet-control{ gap:8px !important; }
+  .bet-control button{ width:34px !important; height:34px !important; min-width:34px !important; min-height:34px !important; flex-basis:34px !important; }
+}
