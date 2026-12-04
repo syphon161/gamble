@@ -2,7 +2,9 @@
 
 # 🎰 GambleSpaß
 
-**Der seriöseste unseriöse Slot im Browser.**
+### Der seriöseste unseriöse Slot im Browser.
+
+<br/>
 
 [![Live](https://img.shields.io/badge/Live-gamble.syphon161.workers.dev-f0c96a?style=for-the-badge&logo=cloudflare&logoColor=white)](https://gamble.syphon161.workers.dev)
 ![Status](https://img.shields.io/badge/Status-Aktiv-7cf7d4?style=for-the-badge)
@@ -11,9 +13,11 @@
 
 <br/>
 
-*5 Walzen · 10 Gewinnlinien · Chat · Leaderboard · Profile · Daily Rewards*
+`5 Walzen` · `10 Gewinnlinien` · `Chat` · `Leaderboard` · `Profile` · `Daily Rewards`
 
 </div>
+
+<br/>
 
 ---
 
