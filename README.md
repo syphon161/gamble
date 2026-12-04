@@ -42,15 +42,6 @@ Keine Echtgeldfunktion. Keine Auszahlung. Nur Drama, Freispiele und fragwürdige
 - **Backend/Cloud:** Supabase (Auth, Profile/Chat/Leaderboard/Stats/RPCs)
 - **Hosting:** Cloudflare Workers Static Assets (Auto-Deploy via GitHub `main`)
 
-## 🚀 Lokal starten
-
-```bash
-# Einfacher lokaler Start (Python)
-python launch_web.py
-```
-
-Oder direkt `index.html` im Browser öffnen (für volle Cloud-Funktionen wird die konfigurierte Supabase-Verbindung benötigt).
-
 ## ⚠️ Hinweis
 
 - Nur **virtuelle Spielcoins**
