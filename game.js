@@ -1178,18 +1178,41 @@ function symbolSvg(key) {
 
   if (key === 'wild') return base(`
     <g>
-      <rect x="8" y="32" width="112" height="64" rx="24" fill="url(#${uid}-wbg)"/>
-      <rect x="8" y="32" width="112" height="64" rx="24" fill="url(#${uid}-gloss)" opacity=".18"/>
-      <rect x="14" y="38" width="100" height="52" rx="18" fill="none" stroke="url(#${uid}-frame)" stroke-width="2.6"/>
-      <rect x="18" y="42" width="92" height="44" rx="14" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
-      <text x="64" y="76" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="2.5">WILD</text>
-      <text x="64" y="76" text-anchor="middle" fill="none" stroke="rgba(255,245,200,.28)" stroke-width="0.8" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="2.5">WILD</text>
-      <ellipse cx="42" cy="48" rx="18" ry="8" fill="rgba(255,255,255,.16)"/>
-      <path d="M20 84h88" stroke="rgba(255,210,120,.12)" stroke-width="2"/>
+      <!-- radiant backdrop -->
+      <path d="M64 10l8 12 14-4-2 14 14 4-10 10 10 10-14 4 2 14-14-4-8 12-8-12-14 4 2-14-14-4 10-10-10-10 14-4-2-14 14 4 8-12Z" fill="url(#${uid}-burst)" opacity=".95"/>
+      <path d="M64 10l8 12 14-4-2 14 14 4-10 10 10 10-14 4 2 14-14-4-8 12-8-12-14 4 2-14-14-4 10-10-10-10 14-4-2-14 14 4 8-12Z" fill="none" stroke="rgba(255,240,180,.35)" stroke-width="1.2"/>
+
+      <!-- golden plaque -->
+      <rect x="10" y="34" width="108" height="60" rx="20" fill="url(#${uid}-gold)"/>
+      <rect x="10" y="34" width="108" height="60" rx="20" fill="url(#${uid}-gloss)" opacity=".22"/>
+      <rect x="15" y="39" width="98" height="50" rx="16" fill="none" stroke="rgba(90,45,0,.28)" stroke-width="2.2"/>
+      <rect x="18" y="42" width="92" height="44" rx="13" fill="url(#${uid}-inner)"/>
+      <rect x="18" y="42" width="92" height="44" rx="13" fill="none" stroke="rgba(255,246,210,.55)" stroke-width="1.6"/>
+
+      <!-- corner accents -->
+      <path d="M24 49h10M24 49v10M104 49H94M104 49v10M24 79h10M24 79V69M104 79H94M104 79V69" stroke="rgba(255,236,170,.55)" stroke-width="1.8" stroke-linecap="round"/>
+
+      <!-- WILD text -->
+      <text x="64" y="75" text-anchor="middle" fill="url(#${uid}-wtxt)" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="2.5">WILD</text>
+      <text x="64" y="75" text-anchor="middle" fill="none" stroke="rgba(70,35,0,.35)" stroke-width="1.2" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="2.5">WILD</text>
+      <text x="64" y="75" text-anchor="middle" fill="none" stroke="rgba(255,250,220,.25)" stroke-width="0.7" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="2.5">WILD</text>
+
+      <!-- elegant highlights -->
+      <ellipse cx="44" cy="48" rx="22" ry="7" fill="rgba(255,255,255,.34)"/>
+      <path d="M26 84c20 4 56 4 76 0" fill="none" stroke="rgba(100,55,0,.14)" stroke-width="2.6" stroke-linecap="round"/>
     </g>`,
-    `<linearGradient id="${uid}-wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a6484"/><stop offset="45%" stop-color="#232a42"/><stop offset="100%" stop-color="#101423"/></linearGradient>
-     <linearGradient id="${uid}-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff2b8"/><stop offset="50%" stop-color="#e9bf5f"/><stop offset="100%" stop-color="#b87a24"/></linearGradient>
-     <linearGradient id="${uid}-wtxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffad8"/><stop offset="45%" stop-color="#f3cf62"/><stop offset="100%" stop-color="#c8891f"/></linearGradient>`);
+    `<linearGradient id="${uid}-burst" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff0a8"/><stop offset="100%" stop-color="#d08a1a"/>
+     </linearGradient>
+     <linearGradient id="${uid}-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d8"/><stop offset="30%" stop-color="#f4cf63"/><stop offset="65%" stop-color="#d99624"/><stop offset="100%" stop-color="#9d5d10"/>
+     </linearGradient>
+     <linearGradient id="${uid}-inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a4722"/><stop offset="45%" stop-color="#2c2114"/><stop offset="100%" stop-color="#17120d"/>
+     </linearGradient>
+     <linearGradient id="${uid}-wtxt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffbe3"/><stop offset="40%" stop-color="#f7d96a"/><stop offset="100%" stop-color="#d89a24"/>
+     </linearGradient>`);
 
   if (key === 'scatter') return base(`
     <g>
