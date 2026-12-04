@@ -222,6 +222,8 @@ const DEFAULT_STATE = () => ({
   avatarUrl: '',
   muted: false,
   musicEnabled: true,
+  sfxVolume: 0.8,
+  musicVolume: 0.35,
   turbo: false,
   auto: false,
   spinning: false,
@@ -434,6 +436,8 @@ function save() {
       avatarUrl: state.avatarUrl || '',
       muted: state.muted,
       musicEnabled: state.musicEnabled,
+      sfxVolume: state.sfxVolume,
+      musicVolume: state.musicVolume,
       turbo: state.turbo,
       jonasEnabled: state.jonasEnabled,
       jonasIntroSeen: state.jonasIntroSeen,
@@ -473,6 +477,8 @@ function initSave() {
         if (typeof d.avatarUrl === 'string') state.avatarUrl = d.avatarUrl;
         state.muted = !!d.muted;
         state.musicEnabled = d.musicEnabled !== false;
+        if (Number.isFinite(Number(d.sfxVolume))) state.sfxVolume = Math.max(0, Math.min(1, Number(d.sfxVolume)));
+        if (Number.isFinite(Number(d.musicVolume))) state.musicVolume = Math.max(0, Math.min(1, Number(d.musicVolume)));
         state.turbo = !!d.turbo;
         state.jonasEnabled = !!d.jonasEnabled;
         state.jonasChatEnabled = d.jonasChatEnabled !== false;
@@ -591,6 +597,18 @@ function evaluate(grid, bet, mult) {
   return { total, wins, scatter };
 }
 
+let _audioCtx = null;
+function getAudioCtx(){
+  if(!state.audioUnlocked) return null;
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    if(!_audioCtx) _audioCtx = new Ctx();
+    if(_audioCtx.state === 'suspended') _audioCtx.resume().catch(()=>{});
+    return _audioCtx;
+  }catch(_){ return null; }
+}
+
 function unlockAudio() {
   if (state.audioUnlocked) return;
   state.audioUnlocked = true;
@@ -606,10 +624,68 @@ function unlockAudio() {
       }
     }
   } catch (_) {}
+  try { getAudioCtx(); } catch(_) {}
+}
+
+function playSynth(name, volume=0.7){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  const master = ctx.createGain();
+  master.connect(ctx.destination);
+  const vol = clamp(volume,0,1);
+  master.gain.setValueAtTime(0.0001, now);
+
+  const tone = (freq, start, dur, type='sine', gain=0.12, slideTo=null) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now+start);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40,slideTo), now+start+dur);
+    g.gain.setValueAtTime(0.0001, now+start);
+    g.gain.exponentialRampToValueAtTime(gain, now+start+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now+start+dur);
+    osc.connect(g); g.connect(master);
+    osc.start(now+start); osc.stop(now+start+dur+0.02);
+  };
+
+  if(name==='spin'){
+    master.gain.setValueAtTime(vol, now);
+    tone(180,0,0.08,'triangle',0.10,320);
+    tone(320,0.05,0.08,'sine',0.06,520);
+  } else if(name==='reel_stop'){
+    master.gain.setValueAtTime(vol, now);
+    tone(220,0,0.06,'square',0.05,120);
+    tone(90,0,0.08,'triangle',0.08,60);
+  } else if(name==='win_small'){
+    master.gain.setValueAtTime(vol, now);
+    tone(523,0,0.10,'sine',0.10); tone(659,0.07,0.12,'sine',0.10); tone(784,0.14,0.16,'sine',0.08);
+  } else if(name==='win_big'){
+    master.gain.setValueAtTime(vol, now);
+    tone(523,0,0.12,'sine',0.11); tone(659,0.08,0.12,'sine',0.11); tone(784,0.16,0.14,'sine',0.11); tone(1047,0.24,0.22,'triangle',0.09);
+  } else if(name==='jackpot'){
+    master.gain.setValueAtTime(vol, now);
+    [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.09,0.22,'triangle',0.09));
+    [784,988,1175].forEach((f,i)=>tone(f,0.45+i*0.08,0.35,'sine',0.06));
+  } else if(name==='button'){
+    master.gain.setValueAtTime(vol, now);
+    tone(440,0,0.04,'sine',0.07,660);
+  } else if(name==='freespin'){
+    master.gain.setValueAtTime(vol, now);
+    tone(660,0,0.12,'sine',0.09); tone(880,0.1,0.12,'sine',0.09); tone(1320,0.2,0.2,'triangle',0.07);
+  } else {
+    master.gain.setValueAtTime(vol, now);
+    tone(440,0,0.05,'sine',0.05);
+  }
 }
 
 function audio(name, volume = 0.7) {
   if (state.muted) return;
+  if (!state.audioUnlocked) return; // erst nach Nutzerinteraktion
+  const finalVol = clamp(volume * (Number.isFinite(Number(state.sfxVolume)) ? Number(state.sfxVolume) : 0.8), 0, 1);
+  if (finalVol <= 0) return;
+  // Spezielle synthetische Events (garantiert vorhanden)
+  const synthMap = { start:'spin', stop:'reel_stop', land:'reel_stop', click:'button', win1:'win_small', win2:'win_big', fs:'freespin', jackpot:'jackpot' };
   try {
     const src = `assets/audio/${name}.wav`;
     let base = audioCache.get(src);
@@ -619,10 +695,15 @@ function audio(name, volume = 0.7) {
       audioCache.set(src, base);
     }
     const node = base.cloneNode(true);
-    node.volume = clamp(volume, 0, 1);
+    node.volume = finalVol;
     const p = node.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  } catch (_) {}
+    if (p && typeof p.catch === 'function') p.catch(() => {
+      // Fallback auf Synth wenn Datei/Playback blockiert
+      if (synthMap[name]) playSynth(synthMap[name], finalVol);
+    });
+  } catch (_) {
+    if (synthMap[name]) { try { playSynth(synthMap[name], finalVol); } catch(__){} }
+  }
 }
 
 function startMusic(name) {
@@ -635,8 +716,12 @@ function startMusic(name) {
       music.dataset.track = src;
       return;
     }
+    if (!state.audioUnlocked) {
+      music.dataset.track = src;
+      return; // erst nach Nutzerinteraktion
+    }
     if (music.dataset.track === src && !music.paused) {
-      music.volume = 0.35;
+      music.volume = clamp(Number(state.musicVolume ?? 0.35), 0, 1);
       music.muted = false;
       return;
     }
@@ -644,7 +729,7 @@ function startMusic(name) {
     music.src = src;
     music.dataset.track = src;
     music.loop = true;
-    music.volume = 0.35;
+    music.volume = clamp(Number(state.musicVolume ?? 0.35), 0, 1);
     music.muted = false;
     state.musicStarted = true;
     const p = music.play();
@@ -2460,9 +2545,9 @@ function showJackpotWin(tier, amount){
   $('jackpotWinTier').textContent = label;
   $('jackpotWinAmount').textContent = `+${formatCoinsShort(amount)} COINS`;
   el.classList.add('show');
-  audio('win2', .95);
-  setTimeout(()=>audio('win1', .75), 140);
-  setTimeout(()=>audio('fs', .65), 320);
+  audio('jackpot', .95);
+  setTimeout(()=>audio('win2', .75), 160);
+  setTimeout(()=>audio('fs', .65), 360);
   clearTimeout(jackpotWinTimer);
   jackpotWinTimer = setTimeout(hideJackpotWin, 4200);
 }
@@ -3387,11 +3472,27 @@ function showSettings(){
   const sfxOn = !state.muted;
   const musicOn = !!state.musicEnabled;
   const jonasOn = !!state.jonasEnabled;
+  const sfxVol = Math.round(clamp(Number(state.sfxVolume ?? 0.8),0,1)*100);
+  const musicVol = Math.round(clamp(Number(state.musicVolume ?? 0.35),0,1)*100);
   openModal(`<div class="eyebrow">EINSTELLUNGEN</div>
     <h2>Einstellungen</h2>
     <div class="settings-list">
-      <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte</small></span><span class="settings-pill ${sfxOn?'on':''}" id="settingsSfxState">${sfxOn?'AN':'AUS'}</span></button>
-      <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik</small></span><span class="settings-pill ${musicOn?'on':''}" id="settingsMusicState">${musicOn?'AN':'AUS'}</span></button>
+      <button class="settings-row" id="settingsSfx"><span><b>SFX</b><small>Soundeffekte an/aus</small></span><span class="settings-pill ${sfxOn?'on':''}" id="settingsSfxState">${sfxOn?'AN':'AUS'}</span></button>
+      <div class="settings-row settings-row-static">
+        <span><b>SFX Lautstärke</b><small>Regelt Spin-, Gewinn-, Button- und Jackpot-Sounds</small></span>
+        <div class="settings-volume">
+          <input type="range" id="sfxVolumeRange" min="0" max="100" value="${sfxVol}">
+          <span class="settings-pill on" id="sfxVolumeValue">${sfxVol}%</span>
+        </div>
+      </div>
+      <button class="settings-row" id="settingsMusic"><span><b>Musik</b><small>Hintergrundmusik an/aus</small></span><span class="settings-pill ${musicOn?'on':''}" id="settingsMusicState">${musicOn?'AN':'AUS'}</span></button>
+      <div class="settings-row settings-row-static">
+        <span><b>Musik Lautstärke</b><small>Regelt die Hintergrundmusik</small></span>
+        <div class="settings-volume">
+          <input type="range" id="musicVolumeRange" min="0" max="100" value="${musicVol}">
+          <span class="settings-pill on" id="musicVolumeValue">${musicVol}%</span>
+        </div>
+      </div>
       <button class="settings-row" id="settingsJonas"><span><b>Jonas Popups</b><small>Jonas-Nachrichten als Popup</small></span><span class="settings-pill ${jonasOn?'on':''}" id="settingsJonasState">${jonasOn?'AN':'AUS'}</span></button>
     </div>
     <div class="modal-actions" style="justify-content:space-between">
@@ -3403,9 +3504,26 @@ function showSettings(){
   $('settingsSfx').onclick = () => { setSound(state.muted); showSettings(); };
   $('settingsMusic').onclick = () => { setMusicEnabled(!state.musicEnabled); showSettings(); };
   $('settingsJonas').onclick = () => { toggleJonasMessages(); showSettings(); };
+  const sfxRange = $('sfxVolumeRange');
+  const musicRange = $('musicVolumeRange');
+  if(sfxRange) sfxRange.addEventListener('input', (e)=>{
+    state.sfxVolume = clamp(Number(e.target.value)/100,0,1);
+    const v = $('sfxVolumeValue'); if(v) v.textContent = `${Math.round(state.sfxVolume*100)}%`;
+    save();
+  });
+  if(sfxRange) sfxRange.addEventListener('change', ()=>{ unlockAudio(); audio('click', .35); });
+  if(musicRange) musicRange.addEventListener('input', (e)=>{
+    state.musicVolume = clamp(Number(e.target.value)/100,0,1);
+    const v = $('musicVolumeValue'); if(v) v.textContent = `${Math.round(state.musicVolume*100)}%`;
+    const music = $('musicAudio'); if(music) music.volume = state.musicVolume;
+    save();
+  });
 }
 
 function setupEvents(){
+  const unlockOnce = () => { unlockAudio(); window.removeEventListener('pointerdown', unlockOnce); window.removeEventListener('keydown', unlockOnce); };
+  window.addEventListener('pointerdown', unlockOnce, {passive:true});
+  window.addEventListener('keydown', unlockOnce);
   $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
   const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
