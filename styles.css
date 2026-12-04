@@ -4519,3 +4519,12 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   align-self:center !important;
 }
 .line-card .line-state-dot{ align-self:center !important; justify-self:end !important; }
+
+
+/* Icon consistency (header/admin/chat) */
+.btn-icon svg, .admin-quick-icon svg, .admin-action-icon svg, .mode-glyph svg, .chat-retry-btn svg, .chat-close-btn svg, .chat-emoji-btn svg, .chat-send svg{
+  width:18px !important;
+  height:18px !important;
+  stroke-width:1.8 !important;
+  stroke:currentColor !important;
+}
