@@ -3568,7 +3568,9 @@ function renderChatMessages(items){
     const isSystem = msgType === 'system';
     const isAdminMsg = !isJonas && !isSystem && (String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId()));
     const name = esc(m.player_name || (isSystem ? 'System' : 'GAST'));
-    const msg = esc(m.message || '');
+    const rawMsg = String(m.message || '');
+    const displayMsg = (isJonas ? rawMsg.replace(/^\s*Jonas\s*:\s*/i, '') : rawMsg);
+    const msg = esc(displayMsg);
     const level = Math.max(1, Math.round(Number(m.level)||1));
     const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
       ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="" loading="lazy" decoding="async">`
