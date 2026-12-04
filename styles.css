@@ -2944,3 +2944,52 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
 @media (prefers-reduced-motion: reduce){
   .podium-bar span{ animation:none !important; }
 }
+
+
+/* Chat enhancements */
+.chat-mod-status{
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.07);
+  color:#d8d2e7;
+  font-size:11px;
+}
+.mod-ok{ color:#9ff0c9; font-weight:800; margin-right:6px; }
+.mod-bad{ color:#ffb0a8; font-weight:800; margin-right:6px; }
+.chat-compose{ gap:8px; align-items:stretch; }
+.chat-emoji-btn{
+  min-width:44px; min-height:44px; border-radius:12px; cursor:pointer;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.10); font-size:20px;
+}
+.chat-emoji-btn:hover{ background:rgba(216,184,106,.10); border-color:rgba(216,184,106,.25); }
+.chat-emoji-panel{
+  margin-top:8px; padding:8px; border-radius:12px;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+  display:grid; grid-template-columns: repeat(10, minmax(0,1fr)); gap:6px;
+}
+.chat-emoji{
+  min-height:36px; border-radius:10px; border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.03); cursor:pointer; font-size:18px;
+}
+.chat-emoji:hover{ background:rgba(139,92,246,.10); border-color:rgba(167,139,250,.24); }
+.chat-meta{ gap:6px; flex-wrap:wrap; }
+.chat-level-badge{
+  display:inline-flex; align-items:center; padding:2px 7px; border-radius:999px;
+  font-size:8px; font-weight:900; letter-spacing:.5px;
+  color:#bff8df; background:rgba(124,247,212,.10); border:1px solid rgba(124,247,212,.18);
+}
+.chat-type-badge{
+  display:inline-flex; align-items:center; padding:2px 7px; border-radius:999px;
+  font-size:8px; font-weight:900; letter-spacing:.5px;
+}
+.chat-type-badge.jonas{ color:#ffe8a8; background:rgba(216,184,106,.10); border:1px solid rgba(216,184,106,.18); }
+.chat-type-badge.system{ color:#d7d0ff; background:rgba(167,139,250,.10); border:1px solid rgba(167,139,250,.18); }
+.chat-msg.system .chat-bubble{
+  background:rgba(167,139,250,.08) !important;
+  border-color:rgba(167,139,250,.16) !important;
+}
+@media (max-width: 700px){
+  .chat-emoji-panel{ grid-template-columns: repeat(5, minmax(0,1fr)); }
+}

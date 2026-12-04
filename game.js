@@ -3350,23 +3350,35 @@ function renderChatMessages(items){
   box.innerHTML = renderItems.map(m => {
     const mine = cloud.user && m.user_id === cloud.user.id;
     const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
-    const isAdminMsg = !isJonas && (String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId()));
-    const name = esc(m.player_name || 'GAST');
+    const msgType = String(m.type || m.kind || (isJonas ? 'jonas' : 'user')).toLowerCase();
+    const isSystem = msgType === 'system';
+    const isAdminMsg = !isJonas && !isSystem && (String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId()));
+    const name = esc(m.player_name || (isSystem ? 'System' : 'GAST'));
     const msg = esc(m.message || '');
+    const level = Math.max(1, Math.round(Number(m.level)||1));
     const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
       ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="">`
       : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
-    const cls = `chat-msg${(mine && !isJonas) ? ' mine' : ''}${isJonas ? ' jonas' : ''}`;
-    const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
+    const cls = `chat-msg${(mine && !isJonas && !isSystem) ? ' mine' : ''}${isJonas ? ' jonas' : ''}${isSystem ? ' system' : ''}`;
+    const dt = m.created_at ? new Date(m.created_at) : null;
+    const time = dt ? dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
+    const date = dt ? dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) : '';
     const canMod = isHeadAdmin() && !!m.id;
     const modBtns = canMod ? `<div class="chat-mod-actions">
         <button class="chat-mod-btn" data-chat-del="${esc(String(m.id))}" title="Nachricht löschen">Löschen</button>
-        ${(!isJonas && m.user_id && !(getHeadAdminId() && m.user_id === getHeadAdminId())) ? `<button class="chat-mod-btn warn" data-chat-timeout="${esc(String(m.user_id))}" data-chat-timeout-name="${name}" title="User timeouten">Timeout</button>` : ''}
+        ${(!isJonas && !isSystem && m.user_id && !(getHeadAdminId() && m.user_id === getHeadAdminId())) ? `<button class="chat-mod-btn warn" data-chat-timeout="${esc(String(m.user_id))}" data-chat-timeout-name="${name}" title="User timeouten">Timeout</button>` : ''}
       </div>` : '';
+    const typeBadge = isJonas ? '<span class="chat-type-badge jonas">JONAS</span>' : isSystem ? '<span class="chat-type-badge system">SYSTEM</span>' : '';
+    const levelBadge = (!isSystem) ? `<span class="chat-level-badge">LVL ${level}</span>` : '';
     return `<div class="${cls}">
       ${avatar}
       <div class="chat-bubble">
-        <div class="chat-meta"><span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${(mine && !isJonas) ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
+        <div class="chat-meta">
+          <span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${(mine && !isJonas && !isSystem) ? ' (Du)' : ''}</span>
+          ${levelBadge}
+          ${typeBadge}
+          <span class="chat-time">${esc(date)} ${esc(time)}</span>
+        </div>
         <div class="chat-text">${msg}</div>
         ${modBtns}
       </div>
@@ -3413,11 +3425,19 @@ async function loadChatMessages(opts = {}){
     return [];
   }
   try {
-    const { data, error } = await cloud.client
+    let { data, error } = await cloud.client
       .from('chat_messages')
-      .select('id,user_id,player_name,avatar_url,message,kind,created_at')
+      .select('id,user_id,player_name,avatar_url,message,kind,type,level,created_at')
       .order('created_at', { ascending: false })
       .limit(60);
+    if (error) {
+      const res2 = await cloud.client
+        .from('chat_messages')
+        .select('id,user_id,player_name,avatar_url,message,kind,created_at')
+        .order('created_at', { ascending: false })
+        .limit(60);
+      data = res2.data; error = res2.error;
+    }
     if (error) throw error;
     const items = Array.isArray(data) ? data.slice().reverse() : [];
     handleIncomingChatMessages(items, {silent});
@@ -3532,40 +3552,107 @@ async function adminTimeoutUser(userId, name, minutes){
   }
 }
 
+function sanitizeChatInput(text){
+  return String(text || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 500);
+}
+
+function setupChatEmojiPicker(){
+  const panel = $('chatEmojiPanel');
+  const btn = $('chatEmojiBtn');
+  const inp = $('globalChatInput');
+  if(!panel || !btn || !inp) return;
+  const emojis = ['😀','😂','🔥','🎰','💰','🍒','🍋','⭐','💎','👑','😎','😡','😭','👏','🎉','❤️','🚀','🤝','💀','🙏'];
+  panel.innerHTML = emojis.map(e=>`<button type="button" class="chat-emoji" data-emoji="${e}">${e}</button>`).join('');
+  panel.style.display = 'none';
+  btn.onclick = ()=>{ panel.style.display = panel.style.display === 'none' ? 'grid' : 'none'; };
+  panel.querySelectorAll('[data-emoji]').forEach(b=>{
+    b.onclick = ()=>{
+      const e = b.getAttribute('data-emoji') || '';
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      inp.value = (inp.value.slice(0,start) + e + inp.value.slice(end)).slice(0,500);
+      inp.focus();
+      try{ inp.setSelectionRange(start + e.length, start + e.length); }catch(_){}
+    };
+  });
+}
+
+async function refreshChatModerationStatus(){
+  const el = $('chatModStatus');
+  if(!el) return;
+  if(!cloud.enabled || !cloud.user){ el.textContent = 'Cloud nicht verbunden.'; return; }
+  try{
+    const to = await getMyChatTimeout();
+    if(to && to.until_at){
+      const until = new Date(to.until_at);
+      const mins = Math.max(1, Math.ceil((until.getTime()-Date.now())/60000));
+      el.innerHTML = `<span class="mod-bad">TIMEOUT AKTIV</span> Du kannst noch ${mins} Min nicht schreiben.`;
+      return;
+    }
+    el.innerHTML = `<span class="mod-ok">CHAT FREI</span> ${isHeadAdmin() ? 'Du bist Moderator (Löschen/Timeout möglich).' : 'Du kannst schreiben. Serverseitige Regeln aktiv.'}`;
+  }catch(_){
+    el.textContent = 'Moderationsstatus konnte nicht geprüft werden.';
+  }
+}
+
+let chatLastSendAt = 0;
 async function sendChatMessage(){
   if (chatSending) return;
   if (!cloud.enabled || !cloud.user || !cloud.client) { toast('Cloud nicht verbunden.'); return; }
   const inp = $('globalChatInput');
   if (!inp) return;
-  const msg = (inp.value || '').trim().slice(0, 500);
+  const msg = sanitizeChatInput(inp.value);
   if (!msg) return;
-  // local timeout check
+
+  // Client-seitiges Rate-Limit (Server prüft zusätzlich)
+  const now = Date.now();
+  if (now - chatLastSendAt < 1500) { toast('Bitte kurz warten (Rate-Limit).'); return; }
+
   try {
     const to = await getMyChatTimeout();
     if (to) {
       const mins = Math.max(1, Math.ceil((new Date(to.until_at).getTime() - Date.now())/60000));
       toast(`Du bist noch ${mins} Min im Timeout.`);
+      refreshChatModerationStatus();
       return;
     }
   } catch (_) {}
+
   chatSending = true;
   inp.value = '';
   try {
-    const payload = {
+    const basePayload = {
       user_id: cloud.user.id,
       player_name: (state.player || 'GAST').slice(0,24),
       avatar_url: state.avatarUrl || null,
       message: msg,
       kind: (String(state.player||'').toLowerCase() === 'jonas') ? 'jonas' : 'user'
     };
-    const { error } = await cloud.client.from('chat_messages').insert(payload);
+    const payload = { ...basePayload, type: basePayload.kind, level: Math.max(1, Math.round(Number(state.level)||1)) };
+    let { error } = await cloud.client.from('chat_messages').insert(payload);
+    if (error) {
+      // Fallback wenn v11-Spalten (type/level) noch nicht existieren
+      const res2 = await cloud.client.from('chat_messages').insert(basePayload);
+      error = res2.error;
+    }
     if (error) throw error;
+    chatLastSendAt = Date.now();
     await loadChatMessages();
+    refreshChatModerationStatus();
   } catch (e) {
     console.warn('Chat send failed', e);
-    const msgText = String((e && (e.message||e.details)) || '');
-    if (msgText.toLowerCase().includes('row-level security') || msgText.toLowerCase().includes('policy')) {
-      toast('Senden blockiert (Timeout oder Policy).');
+    const msgText = String((e && (e.message||e.details)) || '').toLowerCase();
+    if (msgText.includes('chat_timeout_active')) {
+      toast('Senden blockiert: Timeout aktiv (Server).');
+      refreshChatModerationStatus();
+    } else if (msgText.includes('chat_rate_limit')) {
+      toast('Rate-Limit aktiv. Bitte langsamer senden.');
+    } else if (msgText.includes('row-level security') || msgText.includes('policy')) {
+      toast('Senden blockiert (Server-Policy).');
     } else {
       toast('Nachricht konnte nicht gesendet werden.');
     }
@@ -3641,25 +3728,31 @@ function markChatSeen(){
 
 function showGlobalChat(){
   setActiveNav('chat');
-  stopChatPolling();
+  audio('click', .25);
+  const jonasChatOn = state.jonasChatEnabled !== false;
   openModal(`<div class="eyebrow">GLOBALER CHAT</div>
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-right:44px">
-      <div><h2 style="margin-bottom:4px">Casino Chat</h2><p style="font-size:12px;color:#b8b1aa;margin:0 0 10px">Live-Chat für alle Spieler. Jonas-Nachrichten erscheinen hier auch.</p></div>
-      <button class="ghost-btn" id="chatJonasToggle" style="white-space:nowrap">JONAS IM CHAT: ${state.jonasChatEnabled?'AN':'AUS'}</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0">Chat</h2>
+      <button class="ghost-btn" id="chatJonasToggle" type="button" style="padding:8px 10px;font-size:10px">${jonasChatOn ? 'JONAS: AN' : 'JONAS: AUS'}</button>
     </div>
-    <div class="chat-wrap">
-      <div id="globalChatMessages" class="chat-messages"><div class="chat-empty">Lade Chat...</div></div>
-      <div class="chat-compose">
-        <input id="globalChatInput" class="chat-input" maxlength="500" placeholder="Nachricht schreiben..." />
-        <button class="primary-btn chat-send" id="globalChatSend">SENDEN</button>
-      </div>
+    <p style="margin:6px 0 10px;color:#bcb6ae;font-size:12px">Echte Nachrichten von echten Accounts. Avatare, Level-Badges & Moderation aktiv.</p>
+    <div class="chat-mod-status" id="chatModStatus">Moderationsstatus wird geprüft...</div>
+    <div class="chat-messages" id="globalChatMessages"><div class="chat-empty">Lade Chat...</div></div>
+    <div class="chat-compose">
+      <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="Emoji">😊</button>
+      <input id="globalChatInput" class="chat-input" type="text" maxlength="500" placeholder="Nachricht schreiben..." autocomplete="off">
+      <button class="primary-btn chat-send" id="globalChatSend" type="button">SENDEN</button>
     </div>
+    <div class="chat-emoji-panel" id="chatEmojiPanel" style="display:none"></div>
+    <div class="chat-footnote" style="margin-top:8px;font-size:10px;color:#9a959d">Regeln: kein Spam, kein Hass. Rate-Limit & Timeout werden serverseitig geprüft.</div>
     <div class="modal-actions"><button class="ghost-btn" id="closeGlobalChat">ZURÜCK</button></div>`, 'chat-modal');
   $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
   $('globalChatSend').onclick = sendChatMessage;
   const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
   const inp = $('globalChatInput');
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
+  setupChatEmojiPicker();
+  refreshChatModerationStatus();
   loadChatMessages();
   chatPollTimer = setInterval(()=>{ if (state.currentModal === 'chat-modal') loadChatMessages(); }, 4000);
   setTimeout(()=>{ try{ $('globalChatInput')?.focus(); }catch(_){} }, 50);
