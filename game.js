@@ -1771,6 +1771,7 @@ function closeModal(){
   if (previous === 'leaderboard-modal') setActiveNav(null);
   if (previous === 'chat-modal') setActiveNav(null);
   if (previous === 'settings-modal') setActiveNav(null);
+  if (previous === 'leaderboard-modal') { clearInterval(showLeaderboard._timer); }
   jonasSceneTimers.forEach(clearTimeout); jonasSceneTimers=[];
   const player=$('communistTikTokPlayer');
   if(player){player.src='about:blank';}
@@ -3664,88 +3665,221 @@ function showGlobalChat(){
   setTimeout(()=>{ try{ $('globalChatInput')?.focus(); }catch(_){} }, 50);
 }
 
-async function showLeaderboard(){
+async function showLeaderboard(opts = {}){
+  clearInterval(showLeaderboard._timer);
   setActiveNav('leaderboard');
+  state.lbPeriod = opts.period || state.lbPeriod || 'alltime';
+  const period = state.lbPeriod;
   const p = (state.player || 'GAST').trim();
   const pl = p.toLowerCase();
   const isFixed = (pl === 'jonas');
 
   let entries = [];
-  if (cloud.enabled && cloud.user) {
+  let generatedAt = null;
+  if (cloud.enabled && cloud.client) {
     try {
-      const { data, error } = await cloud.client
-        .from('leaderboard_public')
-        .select('id,player_name,balance,spins,last_win')
-        .order('balance', { ascending: false })
-        .limit(50);
-      if (!error && Array.isArray(data)) {
-        entries = data
+      const { data, error } = await cloud.client.rpc('get_leaderboard', { p_period: period });
+      if (!error && data && Array.isArray(data.rows)) {
+        generatedAt = data.generated_at || null;
+        entries = data.rows
           .filter(r => r && r.player_name && String(r.player_name).toLowerCase() !== 'jonas' && String(r.player_name).toLowerCase() !== 'admin')
           .map(r => ({
-            key: r.id === cloud.user.id ? '__player' : `user:${r.id}`,
+            key: (cloud.user && r.id === cloud.user.id) ? '__player' : `user:${r.id}`,
+            id: r.id,
             name: String(r.player_name).slice(0,24),
-            tag: `${Math.max(0, Number(r.spins)||0)} Spins gespielt`,
             balance: Math.max(0, Math.round(Number(r.balance)||0)),
-            you: r.id === cloud.user.id
+            spins: Math.max(0, Math.round(Number(r.spins)||0)),
+            level: Math.max(1, Math.round(Number(r.level)||1)),
+            xp: Math.max(0, Math.round(Number(r.xp)||0)),
+            biggestWin: Math.max(0, Math.round(Number(r.biggest_win)||0)),
+            totalWon: Math.max(0, Math.round(Number(r.total_won)||0)),
+            periodWin: Math.max(0, Math.round(Number(r.period_win)||0)),
+            periodSpins: Math.max(0, Math.round(Number(r.period_spins)||0)),
+            jackpotHits: Math.max(0, Math.round(Number(r.jackpot_hits)||0)),
+            avatarUrl: String(r.avatar_url || ''),
+            you: !!(cloud.user && r.id === cloud.user.id)
           }));
+      } else {
+        throw error || new Error('no rpc');
       }
-    } catch (_) {}
+    } catch (_) {
+      try {
+        const { data, error } = await cloud.client
+          .from('leaderboard_public')
+          .select('id,player_name,balance,spins,last_win,avatar_url,total_won,biggest_win,jackpot_hits,xp,level')
+          .order('balance', { ascending: false })
+          .limit(50);
+        if (!error && Array.isArray(data)) {
+          entries = data
+            .filter(r => r && r.player_name && String(r.player_name).toLowerCase() !== 'jonas' && String(r.player_name).toLowerCase() !== 'admin')
+            .map(r => ({
+              key: (cloud.user && r.id === cloud.user.id) ? '__player' : `user:${r.id}`,
+              id: r.id,
+              name: String(r.player_name).slice(0,24),
+              balance: Math.max(0, Math.round(Number(r.balance)||0)),
+              spins: Math.max(0, Math.round(Number(r.spins)||0)),
+              level: Math.max(1, Math.round(Number(r.level)||1)),
+              xp: Math.max(0, Math.round(Number(r.xp)||0)),
+              biggestWin: Math.max(0, Math.round(Number(r.biggest_win)||0)),
+              totalWon: Math.max(0, Math.round(Number(r.total_won)||0)),
+              periodWin: 0, periodSpins: 0,
+              jackpotHits: Math.max(0, Math.round(Number(r.jackpot_hits)||0)),
+              avatarUrl: String(r.avatar_url || ''),
+              you: !!(cloud.user && r.id === cloud.user.id)
+            }));
+        }
+      } catch(__){}
+    }
   }
 
-  // Kein Cloud oder noch keine Daten: nur echten lokalen Spieler zeigen (keine Fake-Accounts)
+  // local fallback
   if (!entries.length) {
     if (!isFixed && pl !== 'admin' && p) {
-      entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+      entries.push({
+        key:'__player', id: cloud?.user?.id || '', name:p, balance: Math.max(0, Math.round(state.balance)),
+        spins: Math.max(0, Math.round(state.spins||0)), level: Math.max(1, Math.round(state.level||1)), xp: Math.max(0, Math.round(state.xp||0)),
+        biggestWin: Math.max(0, Math.round(state.biggestWin||0)), totalWon: Math.max(0, Math.round(state.totalWon||0)),
+        periodWin:0, periodSpins:0, jackpotHits: Math.max(0, Math.round(state.jackpotHits||0)), avatarUrl: state.avatarUrl || '', you:true
+      });
     }
   } else {
     if (!isFixed && !entries.some(e => e.you) && pl !== 'admin' && p) {
-      entries.push({ key:'__player', name:p, tag:`${state.spins} Spins gespielt`, balance: Math.max(0, Math.round(state.balance)), you:true });
+      entries.push({
+        key:'__player', id: cloud?.user?.id || '', name:p, balance: Math.max(0, Math.round(state.balance)),
+        spins: Math.max(0, Math.round(state.spins||0)), level: Math.max(1, Math.round(state.level||1)), xp: Math.max(0, Math.round(state.xp||0)),
+        biggestWin: Math.max(0, Math.round(state.biggestWin||0)), totalWon: Math.max(0, Math.round(state.totalWon||0)),
+        periodWin:0, periodSpins:0, jackpotHits: Math.max(0, Math.round(state.jackpotHits||0)), avatarUrl: state.avatarUrl || '', you:true
+      });
     }
   }
 
-  entries.sort((a,b)=>b.balance - a.balance);
-  const rows = entries.map((e,i)=>{
+  if (period === 'alltime') entries.sort((a,b)=> (b.balance-a.balance) || (b.totalWon-a.totalWon) || (b.xp-a.xp));
+  else entries.sort((a,b)=> (b.periodWin-a.periodWin) || (b.periodSpins-a.periodSpins) || (b.balance-a.balance));
+
+  const top3 = entries.slice(0,3);
+  const rest = entries.slice(3);
+  const periodLabel = period==='daily' ? 'TÄGLICH' : period==='weekly' ? 'WÖCHENTLICH' : 'GESAMT';
+
+  function avatarHtml(e, size='sm'){
+    const big = size==='lg';
+    const cls = big ? 'lb-avatar lg' : 'lb-avatar';
+    if(e.avatarUrl) return `<img class="${cls}" src="${escapeHtml(e.avatarUrl)}" alt="">`;
+    return `<span class="${cls} lb-avatar-fallback">${escapeHtml((e.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+  }
+  function metricText(e){
+    if(period==='alltime') return `${fmt(e.balance)} Coins`;
+    return `${fmt(e.periodWin)} Coins Gewinn`;
+  }
+  function subText(e){
+    if(period==='alltime') return `Level ${e.level} · ${fmt(e.spins)} Spins`;
+    return `Level ${e.level} · ${fmt(e.periodSpins)} Spins (Zeitraum)`;
+  }
+
+  const podiumOrder = [1,0,2]; // 2nd, 1st, 3rd
+  const podium = podiumOrder.map((idx)=>{
+    const e = top3[idx];
+    if(!e) return `<div class="podium-card empty"></div>`;
+    const place = idx+1;
+    const placeClass = place===1?'first':place===2?'second':'third';
     const isYou = !!e.you || pl === String(e.name).toLowerCase();
-    const cls = `leaderboard-row lb-clickable${isYou ? ' lb-you' : ''}`;
-    const name = isYou ? `${e.name} (Du)` : e.name;
-    const avatar = e.avatar_url
-      ? `<img class="lb-avatar" src="${escapeHtml(e.avatar_url)}" alt="">`
-      : `<span class="lb-avatar lb-avatar-fallback">${escapeHtml((e.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
-    const userId = String(e.key||'').startsWith('user:') ? String(e.key).slice(5) : (e.you && cloud && cloud.user ? cloud.user.id : '');
     const badge = (String(e.name||'').toLowerCase()==='syphon161') ? ' <span class="admin-badge">ADMIN</span>' : '';
-    return `<div class="${cls}" data-profile="${e.key}" data-user-id="${escapeHtml(userId)}" data-name="${escapeHtml(e.name)}" data-balance="${e.balance}" data-spins="${Math.max(0, Number(e.spins)||0)}" data-tag="${escapeHtml(e.tag)}" data-avatar="${escapeHtml(e.avatar_url||'')}" role="button" tabindex="0" aria-label="Profil von ${escapeHtml(e.name)} öffnen"><span class="lb-rank">#${i+1}</span>${avatar}<span class="lb-name">${escapeHtml(name)}${badge}</span><span class="lb-tag">${escapeHtml(e.tag)}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
-  });
+    return `<div class="podium-card ${placeClass} ${isYou?'lb-you':''}" data-lb-key="${escapeHtml(e.key)}" role="button" tabindex="0">
+      <div class="podium-rank">#${place}</div>
+      <div class="podium-avatar-wrap">${avatarHtml(e,'lg')}</div>
+      <div class="podium-name">${escapeHtml(isYou?e.name+' (Du)':e.name)}${badge}</div>
+      <div class="podium-level">LEVEL ${e.level}</div>
+      <div class="podium-balance">${escapeHtml(metricText(e))}</div>
+      <div class="podium-sub">${escapeHtml(subText(e))}</div>
+      <div class="podium-bar"><span></span></div>
+    </div>`;
+  }).join('');
+
+  const rows = rest.map((e,i)=>{
+    const rank = i+4;
+    const isYou = !!e.you || pl === String(e.name).toLowerCase();
+    const badge = (String(e.name||'').toLowerCase()==='syphon161') ? ' <span class="admin-badge">ADMIN</span>' : '';
+    return `<div class="leaderboard-row lb-clickable ${isYou?'lb-you':''}" data-lb-key="${escapeHtml(e.key)}" role="button" tabindex="0">
+      <span class="lb-rank">#${rank}</span>
+      ${avatarHtml(e,'sm')}
+      <span class="lb-name-wrap">
+        <span class="lb-name">${escapeHtml(isYou?e.name+' (Du)':e.name)}${badge}</span>
+        <span class="lb-tag">${escapeHtml(subText(e))}</span>
+      </span>
+      <span class="lb-balance">${escapeHtml(metricText(e))}</span>
+    </div>`;
+  }).join('');
 
   const jonasIsYou = pl === 'jonas';
-  const jonasCls = `leaderboard-row lb-last lb-clickable${jonasIsYou ? ' lb-you' : ''}`;
-  const jonasName = jonasIsYou ? 'Jonas (Du)' : 'Jonas';
-  rows.push(`<div class="${jonasCls}" data-profile="jonas" role="button" tabindex="0" aria-label="Jonas Profil öffnen"><span class="lb-rank">#∞</span><span class="lb-name">${jonasName}</span><span class="lb-tag">Ewiger Verlierer</span><span class="lb-balance">-∞ Coins</span></div>`);
+  const jonasRow = `<div class="leaderboard-row lb-last lb-clickable ${jonasIsYou?'lb-you':''}" data-lb-key="jonas" role="button" tabindex="0">
+    <span class="lb-rank">#∞</span>
+    <span class="lb-avatar lb-avatar-fallback">J</span>
+    <span class="lb-name-wrap"><span class="lb-name">${jonasIsYou?'Jonas (Du)':'Jonas'}</span><span class="lb-tag">Ewiger Verlierer · Level 0</span></span>
+    <span class="lb-balance">-∞ Coins</span>
+  </div>`;
 
+  const updated = generatedAt ? new Date(generatedAt).toLocaleTimeString('de-DE') : new Date().toLocaleTimeString('de-DE');
   openModal(`<div class="eyebrow">RANGLISTE</div>
-    <h2>Leaderboard</h2>
-    <div class="leaderboard-list">
-      ${rows.join('')}
+    <div class="lb-head">
+      <div>
+        <h2>Leaderboard</h2>
+        <p style="margin:4px 0 0;color:#cfc8df">Top 3 Podium · Avatare · Level · Statistiken</p>
+      </div>
+      <div class="lb-live"><span class="dot"></span><span>LIVE</span><small id="lbUpdatedAt">${escapeHtml(updated)}</small></div>
     </div>
-    <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Echte Accounts werden live aus der Cloud geladen.' : 'Cloud noch nicht verbunden – lokale Anzeige.'}</p>
+    <div class="lb-filters" aria-label="Zeitraum">
+      <button class="lb-filter ${period==='daily'?'active':''}" data-lb-period="daily">TÄGLICH</button>
+      <button class="lb-filter ${period==='weekly'?'active':''}" data-lb-period="weekly">WÖCHENTLICH</button>
+      <button class="lb-filter ${period==='alltime'?'active':''}" data-lb-period="alltime">GESAMT</button>
+    </div>
+    <div class="podium-grid">${podium}</div>
+    <div class="leaderboard-list lb-list-modern">
+      ${rows.join('') || `<div class="chat-empty">Noch keine Daten für ${periodLabel.toLowerCase()}.</div>`}
+      ${jonasRow}
+    </div>
+    <p style="font-size:11px;color:#9a959d;margin-top:10px">${cloud.enabled ? 'Serverseitig geladen/sanitisiert (SQL v10). Automatische Aktualisierung aktiv.' : 'Cloud noch nicht verbunden - lokale Anzeige.'}</p>
     <div class="modal-actions"><button class="primary-btn" id="closeLeaderboard">ZURÜCK</button></div>`, 'leaderboard-modal');
   $('closeLeaderboard').onclick = closeModal;
-  document.querySelectorAll('#modalBackdrop [data-profile]').forEach(row=>{
-    const open = ()=>{ 
+
+  // filter handlers
+  document.querySelectorAll('[data-lb-period]').forEach(btn=>{
+    btn.onclick = ()=>{ audio('click',.2); showLeaderboard({period: btn.getAttribute('data-lb-period')||'alltime'}); };
+  });
+
+  // auto refresh
+  clearInterval(showLeaderboard._timer);
+  showLeaderboard._timer = setInterval(async ()=>{
+    const modal = $('modalBackdrop');
+    if(!modal || !modal.classList.contains('open') || state.currentModal !== 'leaderboard-modal') { clearInterval(showLeaderboard._timer); return; }
+    // silent refresh
+    try{ await showLeaderboard({period: state.lbPeriod || 'alltime', silent:true}); }catch(_){}
+  }, 20000);
+
+  // row clicks
+  const entryByKey = new Map(entries.map(e=>[e.key,e]));
+  document.querySelectorAll('#modalBackdrop [data-lb-key]').forEach(row=>{
+    const open = ()=>{
       audio('click',.25);
-      const key = row.getAttribute('data-profile');
-      if (key && key.startsWith('user:')) {
+      const key = row.getAttribute('data-lb-key');
+      if (key === 'jonas') { showProfile('jonas', {back: ()=>showLeaderboard({period:state.lbPeriod||'alltime'})}); return; }
+      const e = entryByKey.get(key);
+      if (e) {
         showProfile(key, {
-          name: row.getAttribute('data-name')||'Spieler',
-          balance: Number(row.getAttribute('data-balance'))||0,
-          tag: row.getAttribute('data-tag')||'',
-          spins: Number(row.getAttribute('data-spins'))||0,
-          avatarUrl: row.getAttribute('data-avatar')||'',
-          userId: row.getAttribute('data-user-id')||'',
-          back: showLeaderboard
+          name: e.name,
+          balance: e.balance,
+          spins: e.spins,
+          level: e.level,
+          xp: e.xp,
+          biggestWin: e.biggestWin,
+          totalWon: e.totalWon,
+          jackpotHits: e.jackpotHits,
+          avatarUrl: e.avatarUrl,
+          tag: period==='alltime' ? `Level ${e.level} · ${e.spins} Spins` : `${e.periodSpins} Spins im Zeitraum`,
+          userId: e.id || '',
+          back: ()=>showLeaderboard({period:state.lbPeriod||'alltime'})
         });
-        return;
+      } else {
+        showProfile(key, {back: ()=>showLeaderboard({period:state.lbPeriod||'alltime'})});
       }
-      showProfile(key, {back: showLeaderboard}); 
     };
     row.onclick = open;
     row.onkeydown = (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
