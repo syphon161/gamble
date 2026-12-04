@@ -289,9 +289,13 @@ const cloud = {
       return false;
     }
   },
+  status: 'init', // init | connecting | connected | error
+  lastError: '',
+  _connecting: null,
   async ensureUser() {
-    if (!this.enabled) return null;
+    if (!this.client) return null;
     try {
+      this.status = 'connecting';
       let { data: { session } } = await this.client.auth.getSession();
       if (!session) {
         const { data, error } = await this.client.auth.signInAnonymously();
@@ -299,12 +303,42 @@ const cloud = {
         session = data?.session || null;
       }
       this.user = session?.user || null;
+      this.enabled = !!this.user;
+      this.status = this.user ? 'connected' : 'error';
+      this.lastError = this.user ? '' : 'Keine Session';
       return this.user;
     } catch (e) {
       console.warn('Supabase anonymous auth failed', e);
+      this.user = null;
       this.enabled = false;
+      this.status = 'error';
+      this.lastError = (e && (e.message || e.error_description || e.code)) ? String(e.message || e.error_description || e.code) : 'Auth fehlgeschlagen';
       return null;
     }
+  },
+  async ensureConnected(force=false) {
+    if (this.enabled && this.user && this.client) { this.status='connected'; return true; }
+    if (this._connecting) return this._connecting;
+    this._connecting = (async () => {
+      try {
+        if (!this.client) {
+          const ok = this.init();
+          if (!ok) {
+            // SDK evtl. noch nicht geladen (Script-Reihenfolge/Netzwerk)
+            this.status = 'error';
+            this.lastError = !window.supabase ? 'Supabase SDK nicht geladen' : 'Supabase-Konfiguration fehlt';
+            return false;
+          }
+        }
+        const user = await this.ensureUser();
+        if (!user) return false;
+        try { await this.loadOrCreateProfile(); } catch (e) { console.warn('Profile load after reconnect failed', e); }
+        return true;
+      } finally {
+        this._connecting = null;
+      }
+    })();
+    return this._connecting;
   },
   profileFromState(includeStats = true) {
     const base = {
@@ -3569,11 +3603,15 @@ async function loadChatMessages(opts = {}){
     const items = Array.isArray(data) ? data.slice().reverse() : [];
     handleIncomingChatMessages(items, {silent});
     if (state.currentModal === 'chat-modal') renderChatMessages(items);
+    const st = $('chatConnStatus'); if (st) st.textContent = 'Verbunden';
     return items;
   } catch (e) {
     console.warn('Chat load failed', e);
+    cloud.lastError = (e && (e.message || e.details)) ? String(e.message || e.details) : cloud.lastError;
+    const st = $('chatConnStatus'); if (st) st.textContent = 'Fehler';
     const box = $('globalChatMessages');
-    if (box && state.currentModal === 'chat-modal' && !silent) box.innerHTML = '<div class="chat-empty">Chat konnte nicht geladen werden (SQL/Tabellen prüfen).</div>';
+    if (box && state.currentModal === 'chat-modal' && !silent) box.innerHTML = `<div class=\"chat-empty\">Chat konnte nicht geladen werden.<br><small>${esc(String((e && (e.message||e.details)) || 'Unbekannter Fehler'))}</small></div>`;
+    scheduleCloudReconnect(4000);
     return [];
   }
 }
@@ -3727,7 +3765,7 @@ function setupChatEmojiPicker(){
 async function refreshChatModerationStatus(){
   const el = $('chatModStatus');
   if(!el) return;
-  if(!cloud.enabled || !cloud.user){ el.textContent = 'Cloud nicht verbunden.'; return; }
+  if(!cloud.enabled || !cloud.user){ el.innerHTML = `<span class="mod-bad">OFFLINE</span> Cloud nicht verbunden${cloud.lastError ? ` (${esc(cloud.lastError)})` : ''}.`; return; }
   try{
     const to = await getMyChatTimeout();
     if(to && to.until_at){
@@ -3745,7 +3783,11 @@ async function refreshChatModerationStatus(){
 let chatLastSendAt = 0;
 async function sendChatMessage(){
   if (chatSending) return;
-  if (!cloud.enabled || !cloud.user || !cloud.client) { toast('Cloud nicht verbunden.'); return; }
+  if (!cloud.enabled || !cloud.user || !cloud.client) {
+    toast('Cloud nicht verbunden – versuche Reconnect...');
+    const ok = await cloud.ensureConnected();
+    if (!ok) { toast('Cloud nicht verbunden: ' + (cloud.lastError || 'Reconnect fehlgeschlagen')); refreshChatModerationStatus(); return; }
+  }
   const inp = $('globalChatInput');
   if (!inp) return;
   const msg = sanitizeChatInput(inp.value);
@@ -3874,10 +3916,14 @@ function showGlobalChat(){
   audio('click', .25);
   _chatRenderSig = '';
   const jonasChatOn = state.jonasChatEnabled !== false;
-  openModal(`<div class="eyebrow">GLOBALER CHAT</div>
+    openModal(`<div class="eyebrow">GLOBALER CHAT</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <h2 style="margin:0">Chat</h2>
-      <button class="ghost-btn" id="chatJonasToggle" type="button" style="padding:8px 10px;font-size:10px">${jonasChatOn ? 'JONAS: AN' : 'JONAS: AUS'}</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="chatConnStatus" style="font-size:10px;color:#bcb6ae;padding:6px 8px;border:1px solid rgba(255,255,255,.1);border-radius:999px">${cloud.enabled && cloud.user ? 'Verbunden' : 'Verbinde...'}</span>
+        <button class="ghost-btn" id="chatRetryBtn" type="button" style="padding:8px 10px;font-size:10px">RETRY</button>
+        <button class="ghost-btn" id="chatJonasToggle" type="button" style="padding:8px 10px;font-size:10px">${jonasChatOn ? 'JONAS: AN' : 'JONAS: AUS'}</button>
+      </div>
     </div>
     <p style="margin:6px 0 10px;color:#bcb6ae;font-size:12px">Echte Nachrichten von echten Accounts. Avatare, Level-Badges & Moderation aktiv.</p>
     <div class="chat-mod-status" id="chatModStatus">Moderationsstatus wird geprüft...</div>
@@ -3893,6 +3939,7 @@ function showGlobalChat(){
   $('closeGlobalChat').onclick = () => { stopChatPolling(); closeModal(); };
   $('globalChatSend').onclick = sendChatMessage;
   const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
+  const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st) st.textContent='Verbinde...'; await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };
   const inp = $('globalChatInput');
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
   setupChatEmojiPicker();
@@ -4316,20 +4363,22 @@ function setupEvents(){
 }
 
 async function cloudBoot(){
-  if (!cloud.init()) return;
-  const user = await cloud.ensureUser();
-  if (!user) return;
+  const ok = await cloud.ensureConnected();
+  if (!ok) {
+    scheduleCloudReconnect();
+    return;
+  }
+  const user = cloud.user;
   // Bind head admin to this cloud user if this is the Syphon161 account
-  if (String(state.player||'').toLowerCase() === 'syphon161') {
+  if (user && String(state.player||'').toLowerCase() === 'syphon161') {
     state.isHeadAdmin = true;
     const hid = getHeadAdminId();
     if (!hid) setHeadAdminId(user.id);
   }
-  await cloud.loadOrCreateProfile();
+  try { await cloud.loadOrCreateProfile(); } catch(e) { console.warn('Profile load failed', e); }
   // Remote profile loaded -> refresh UI/state safely
   state.auto = false;
   state.spinning = false;
-  state.currentModal = state.currentModal; // keep
   renderGrid();
   renderUI();
   // If name exists now, close login modal if it's open
@@ -4339,6 +4388,36 @@ async function cloudBoot(){
   // chat notifications / jonas sync
   await loadChatMessages({silent:true, background:true});
   startChatBackgroundPolling();
+}
+
+let _cloudReconnectTimer = null;
+function scheduleCloudReconnect(delay=5000){
+  if (_cloudReconnectTimer) return;
+  _cloudReconnectTimer = setTimeout(async () => {
+    _cloudReconnectTimer = null;
+    if (cloud.enabled && cloud.user) return;
+    const ok = await cloud.ensureConnected();
+    if (ok) {
+      try { await cloud.loadOrCreateProfile(); } catch(_){}
+      startChatBackgroundPolling();
+      if (state.currentModal === 'chat-modal') loadChatMessages();
+      renderUI();
+    } else {
+      scheduleCloudReconnect(Math.min(30000, Math.round(delay * 1.5)));
+    }
+  }, delay);
+}
+
+function startChatBackgroundPolling(){
+  if (chatBgPollTimer) return;
+  chatBgPollTimer = setInterval(async () => {
+    if (!cloud.client || !cloud.user) {
+      // still try to reconnect occasionally
+      if (!cloud._connecting) cloud.ensureConnected().then(ok=>{ if(ok && state.currentModal==='chat-modal') loadChatMessages(); }).catch(()=>{});
+      return;
+    }
+    try { await loadChatMessages({silent:true, background:true}); } catch(_) {}
+  }, 10000);
 }
 
 let _bgFx = null;
