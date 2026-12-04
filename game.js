@@ -3771,14 +3771,14 @@ async function loadChatMessages(opts = {}){
   if (!cloud.enabled || !cloud.client) {
     const box = $('globalChatMessages');
     if (box && !silent) box.innerHTML = '<div class="chat-empty">Cloud nicht verbunden.</div>';
-    const rb=$('chatRetryBtn'); if(rb) rb.style.display='';
+    const rb=$('chatRetryBtn'); if(rb) rb.hidden=false;
     const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Offline'; else st.textContent='Offline'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',true); st.classList.toggle('is-connecting',false); }
     return [];
   }
   if (!cloud.user) {
     const box = $('globalChatMessages');
     if (box && !silent) box.innerHTML = '<div class="chat-empty">Verbinde Account... (kurz warten)</div>';
-    const rb=$('chatRetryBtn'); if(rb) rb.style.display='';
+    const rb=$('chatRetryBtn'); if(rb) rb.hidden=false;
     const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbinde...'; else st.textContent='Verbinde...'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',true); }
     if (!silent) setTimeout(()=>{ if(state.currentModal==='chat-modal') loadChatMessages(); }, 1200);
     return [];
@@ -3801,12 +3801,12 @@ async function loadChatMessages(opts = {}){
     const items = Array.isArray(data) ? data.slice().reverse() : [];
     handleIncomingChatMessages(items, {silent});
     if (state.currentModal === 'chat-modal') renderChatMessages(items);
-    const st = $('chatConnStatus'); if (st) { const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbunden'; else st.textContent='Verbunden'; st.classList.toggle('is-online',true); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',false); } const rb=$('chatRetryBtn'); if(rb) rb.style.display='none';
+    const st = $('chatConnStatus'); if (st) { const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbunden'; else st.textContent='Verbunden'; st.classList.toggle('is-online',true); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',false); } const rb=$('chatRetryBtn'); if(rb) rb.hidden=true;
     return items;
   } catch (e) {
     console.warn('Chat load failed', e);
     cloud.lastError = (e && (e.message || e.details)) ? String(e.message || e.details) : cloud.lastError;
-    const st = $('chatConnStatus'); if (st) { const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Fehler'; else st.textContent='Fehler'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',true); st.classList.toggle('is-connecting',false); } const rb=$('chatRetryBtn'); if(rb) rb.style.display='';
+    const st = $('chatConnStatus'); if (st) { const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Fehler'; else st.textContent='Fehler'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',true); st.classList.toggle('is-connecting',false); } const rb=$('chatRetryBtn'); if(rb) rb.hidden=false;
     const box = $('globalChatMessages');
     if (box && state.currentModal === 'chat-modal' && !silent) box.innerHTML = `<div class=\"chat-empty\">Chat konnte nicht geladen werden.<br><small>${esc(String((e && (e.message||e.details)) || 'Unbekannter Fehler'))}</small></div>`;
     scheduleCloudReconnect(4000);
@@ -4136,7 +4136,7 @@ function showGlobalChat(){
               <span class="chat-toggle-text">${jonasChatOn ? 'AN' : 'AUS'}</span>
             </button>
           </div>
-          <button class="ghost-btn chat-retry-btn" id="chatRetryBtn" type="button" aria-label="Verbindung neu versuchen" style="${(cloud.enabled && cloud.user) ? 'display:none' : ''}">
+          <button class="ghost-btn chat-retry-btn" id="chatRetryBtn" type="button" aria-label="Verbindung neu versuchen" ${(cloud.enabled && cloud.user) ? 'hidden' : ''}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15"/></svg>
             <span>Retry</span>
           </button>
@@ -4169,7 +4169,7 @@ function showGlobalChat(){
   const chatCloseTop = $('chatCloseTop'); if (chatCloseTop) chatCloseTop.onclick = closeChat;
   $('globalChatSend').onclick = sendChatMessage;
   const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
-  const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbinde...'; else st.textContent='Verbinde...'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',true); } retryBtn.style.display=''; await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };
+  const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbinde...'; else st.textContent='Verbinde...'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',true); } retryBtn.hidden=false; await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };
   const inp = $('globalChatInput');
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
   setupChatEmojiPicker();
