@@ -2679,16 +2679,23 @@ async function adminAction(action){
   unlockAudio();audio('click',.25);
   switch(action){
     case 'communism':toggleCommunism();commandLog('Kommunismus Edit geschaltet.');break;
-    case 'finale':startCapitalistFinale();commandLog('Kapitalismus-Finale gestartet.');break;
+    case 'finale':
+      if (!(await uiConfirm({title:'Kapitalismus-Finale', message:'Kapitalismus-Finale wirklich starten?', confirmText:'Starten', cancelText:'Abbrechen', danger:true}))) return;
+      startCapitalistFinale();commandLog('Kapitalismus-Finale gestartet.');toast('Kapitalismus-Finale gestartet.');
+      break;
     case 'jonas-toggle':toggleJonasMessages();break;
     case 'jonas-test':state.jonasEnabled=true;showJonasMessage(choose(JONAS_MESSAGES));commandLog('Jonas-Nachricht getriggert.');break;
-    case 'million':
-      try { await adminAdjustBalance({ delta: 1000000, reason: 'quick_action_million' }); commandLog('1.000.000 Coins hinzugef\u00fcgt.'); }
+        case 'million':
+      if (!(await uiConfirm({title:'1.000.000 Coins', message:'Wirklich 1.000.000 Coins hinzufügen?', confirmText:'Hinzufügen', cancelText:'Abbrechen', danger:true}))) return;
+      try { await adminAdjustBalance({ delta: 1000000, reason: 'quick_action_million' }); commandLog('1.000.000 Coins hinzugefügt.'); toast('1.000.000 Coins hinzugefügt.'); }
       catch(e){ console.warn(e); commandLog('Coins-Update fehlgeschlagen (Server-Check).'); toast('Aktion fehlgeschlagen.'); }
       break;
     case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugef\u00fcgt.');break;
     case 'jackpot':state.forceJackpot=true;commandLog('Jackpot f\u00fcr den n\u00e4chsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
-    case 'reset':state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zur\u00fcckgesetzt.';save();renderUI();commandLog('Spielstand zur\u00fcckgesetzt.');break;
+        case 'reset':
+      if (!(await uiConfirm({title:'Spiel neu starten', message:'Spielstand wirklich zurücksetzen?', confirmText:'Zurücksetzen', cancelText:'Abbrechen', danger:true}))) return;
+      state.balance=START_COINS;state.betIndex=3;state.spins=0;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.communistSpinsLeft=0;state.lastResult='Sitzung zurückgesetzt.';save();renderUI();commandLog('Spielstand zurückgesetzt.');toast('Spiel zurückgesetzt.');
+      break;
   }
 }
 async function runCommand(raw){
