@@ -1523,25 +1523,50 @@ function showCommunistIntro(){
   };
   window.addEventListener('message',tiktokMessageHandler);
 }
-function showJonasMessage(msg){
+function showJonasPopupLocal(msg){
+  if (!state.jonasEnabled) return;
+  if (state.currentModal && state.currentModal !== 'chat-modal') return; // don't cover important modals
   const notice=$('jonasNotice');
-  const img=notice?.querySelector('img');
+  const img=$('jonasAvatarImg');
+  if (!notice) return;
   if(img){
     img.src='assets/portraits/jonas_avatar.jpg';
     img.alt='Jonas';
     img.onerror=()=>{img.onerror=null;img.src='assets/portraits/karl_marx.jpg';};
   }
-  $('jonasMessage').textContent=msg;
+  const text = String(msg || '').replace(/^Jonas:\s*/,'');
+  $('jonasMessage').textContent = 'Jonas: ' + text;
   notice.classList.remove('show'); void notice.offsetWidth; notice.classList.add('show');
-  audio('message',.75);
-  state.jonasNoticeTimer=5;
-  state.jonasTimer=120+Math.random()*120;
+  state.jonasNoticeTimer = 5;
   if(!Array.isArray(state.jonasChatHistory)) state.jonasChatHistory=[];
-  state.jonasChatHistory.push({msg, ts: Date.now()});
+  state.jonasChatHistory.push({msg: 'Jonas: ' + text, ts: Date.now()});
   if(state.jonasChatHistory.length>40) state.jonasChatHistory = state.jonasChatHistory.slice(-40);
-  // Sync Jonas message to global chat for everyone
-  pushJonasChatMessage(msg);
 }
+
+async function postJonasGlobalMessage(msg, opts={}){
+  const text = String(msg || '').trim();
+  if (!text) return false;
+  const now = Date.now();
+  if (opts.auto) {
+    if (now - lastJonasAutoPostAt < 110000) return false;
+    // extra guard: if we saw a jonas message recently, skip
+    if (lastJonasChatAt && (now - lastJonasChatAt) < 110000) return false;
+    lastJonasAutoPostAt = now;
+  }
+  const ok = await pushJonasChatMessage(text.startsWith('Jonas:') ? text : ('Jonas: ' + text));
+  if (ok) {
+    lastJonasChatAt = Date.now();
+    // refresh; handleIncomingChatMessages will show popup/ping/badge as needed
+    await loadChatMessages({silent:true, background:true});
+  }
+  return ok;
+}
+
+function showJonasMessage(msg){
+  // manual/admin trigger: post to global chat (and popup locally)
+  postJonasGlobalMessage(msg, {auto:false});
+}
+
 function toggleJonasMessages(){state.jonasEnabled=!state.jonasEnabled;state.jonasTimer=state.jonasEnabled?15:0;if(!state.jonasEnabled)$('jonasNotice').classList.remove('show');commandLog(`Jonas-Nachrichten ${state.jonasEnabled?'aktiviert':'deaktiviert'}.`);toast(`Jonas-Meldungen ${state.jonasEnabled?'AN':'AUS'}`);}
 function startCapitalistFinale(){
   closeAdmin();closeModal();
@@ -1794,7 +1819,45 @@ function finishSpin(grid,bet,isFree){
 function showGameOver(reason){state.gameOver=true;state.auto=false;openModal(`<div class="eyebrow">SPIELRUNDE BEENDET</div><h2>GAME OVER</h2><p>${reason}</p><p>Dein Kontostand: <strong>${fmt(state.balance)} Coins</strong></p><div class="modal-actions"><button class="primary-btn" id="gameRestart">NEUES SPIEL</button></div>`);$('gameRestart').onclick=()=>{state.balance=START_COINS;state.betIndex=3;state.freeSpins=0;state.lastWin=0;state.gameOver=false;state.communist=false;state.communistSpins=0;state.spins=0;state.warningsSeen=[];state.commieEditRewarded=false;state.guaranteedCommieWinIn=0;save();renderGrid();renderUI();closeModal();};}
 function toggleAuto(){state.auto=!state.auto;if(state.auto&&!state.spinning)startSpin();if(!state.auto)clearTimeout(autoTimer);renderUI();audio('click',.25);}
 
-function tickJonas(dt){if(!state.jonasEnabled||state.player.toLowerCase()!=='jonas'||state.gameOver||state.currentModal||state.communist===null)return;if(state.jonasNoticeTimer>0){state.jonasNoticeTimer-=dt;if(state.jonasNoticeTimer<=0)$('jonasNotice').classList.remove('show');}state.jonasTimer-=dt;if(state.jonasTimer<=0)showJonasMessage(choose(JONAS_MESSAGES));}
+function tickJonas(dt){
+  // hide popup timer
+  if (state.jonasNoticeTimer > 0) {
+    state.jonasNoticeTimer -= dt;
+    if (state.jonasNoticeTimer <= 0) $('jonasNotice').classList.remove('show');
+  }
+  // Auto Jonas messages globally every 2-4 min (any connected client can post, guarded)
+  if (state.gameOver) return;
+  if (typeof state.jonasAutoTimer !== 'number') state.jonasAutoTimer = 30 + Math.random()*60;
+  state.jonasAutoTimer -= dt;
+  if (state.jonasAutoTimer <= 0) {
+    state.jonasAutoTimer = 120 + Math.random()*120; // 2-4 min
+    maybePostAutoJonas();
+  }
+}
+
+async function maybePostAutoJonas(){
+  if (!cloud.enabled || !cloud.client || !cloud.user) return;
+  const now = Date.now();
+  if (lastJonasChatAt && (now - lastJonasChatAt) < 110000) return;
+  if (now - lastJonasAutoPostAt < 110000) return;
+  // check DB for latest jonas message to reduce duplicates across clients
+  try {
+    const { data } = await cloud.client
+      .from('chat_messages')
+      .select('id,created_at,kind,player_name')
+      .eq('kind','jonas')
+      .order('created_at', { ascending: false })
+      .limit(1);
+    const last = Array.isArray(data) && data[0];
+    if (last && last.created_at) {
+      const t = Date.parse(last.created_at) || 0;
+      if (t > lastJonasChatAt) lastJonasChatAt = t;
+      if (Date.now() - t < 110000) return;
+    }
+  } catch (_) { /* ignore and try posting */ }
+  const msg = choose(JONAS_MESSAGES);
+  await postJonasGlobalMessage(msg, {auto:true});
+}
 function renderLoop(now){const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;tickJonas(dt);requestAnimationFrame(renderLoop);}
 
 function setProfileAfterGame(){state.player='';state.admin=false;showLogin();}
@@ -1973,6 +2036,11 @@ function showProfile(key, opts = {}){
 
 let chatPollTimer = null;
 let chatLastRenderedId = 0;
+let chatUnread = 0;
+let chatLastSeenId = 0;
+let chatBgPollTimer = null;
+let lastJonasAutoPostAt = 0;
+let lastJonasChatAt = 0;
 
 function esc(s){ return escapeHtml(s); }
 
@@ -2023,16 +2091,18 @@ function renderChatMessages(items){
   box.innerHTML = renderItems.map(m => {
     const mine = cloud.user && m.user_id === cloud.user.id;
     const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
-    const isAdminMsg = String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId());
+    const isAdminMsg = !isJonas && (String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId()));
     const name = esc(m.player_name || 'GAST');
     const msg = esc(m.message || '');
-    const avatar = m.avatar_url ? `<img class="chat-avatar" src="${esc(m.avatar_url)}" alt="">` : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
-    const cls = `chat-msg${mine ? ' mine' : ''}${isJonas ? ' jonas' : ''}`;
+    const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
+      ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="">`
+      : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
+    const cls = `chat-msg${(mine && !isJonas) ? ' mine' : ''}${isJonas ? ' jonas' : ''}`;
     const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
     return `<div class="${cls}">
       ${avatar}
       <div class="chat-bubble">
-        <div class="chat-meta"><span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${mine ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
+        <div class="chat-meta"><span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${(mine && !isJonas) ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
         <div class="chat-text">${msg}</div>
       </div>
     </div>`;
@@ -2042,17 +2112,18 @@ function renderChatMessages(items){
   if (last && last.id) chatLastRenderedId = Math.max(chatLastRenderedId, Number(last.id)||0);
 }
 
-async function loadChatMessages(){
+async function loadChatMessages(opts = {}){
+  const silent = !!opts.silent;
   if (!cloud.enabled || !cloud.client) {
     const box = $('globalChatMessages');
-    if (box) box.innerHTML = '<div class="chat-empty">Cloud nicht verbunden.</div>';
-    return;
+    if (box && !silent) box.innerHTML = '<div class="chat-empty">Cloud nicht verbunden.</div>';
+    return [];
   }
   if (!cloud.user) {
     const box = $('globalChatMessages');
-    if (box) box.innerHTML = '<div class="chat-empty">Verbinde Account... (kurz warten)</div>';
-    setTimeout(()=>{ if(state.currentModal==='chat-modal') loadChatMessages(); }, 1200);
-    return;
+    if (box && !silent) box.innerHTML = '<div class="chat-empty">Verbinde Account... (kurz warten)</div>';
+    if (!silent) setTimeout(()=>{ if(state.currentModal==='chat-modal') loadChatMessages(); }, 1200);
+    return [];
   }
   try {
     const { data, error } = await cloud.client
@@ -2062,11 +2133,65 @@ async function loadChatMessages(){
       .limit(60);
     if (error) throw error;
     const items = Array.isArray(data) ? data.slice().reverse() : [];
-    renderChatMessages(items);
+    handleIncomingChatMessages(items, {silent});
+    if (state.currentModal === 'chat-modal') renderChatMessages(items);
+    return items;
   } catch (e) {
     console.warn('Chat load failed', e);
     const box = $('globalChatMessages');
-    if (box) box.innerHTML = '<div class="chat-empty">Chat konnte nicht geladen werden (SQL/Tabellen prüfen).</div>';
+    if (box && state.currentModal === 'chat-modal' && !silent) box.innerHTML = '<div class="chat-empty">Chat konnte nicht geladen werden (SQL/Tabellen prüfen).</div>';
+    return [];
+  }
+}
+
+function handleIncomingChatMessages(items, opts = {}){
+  if (!Array.isArray(items) || !items.length) return;
+  const maxId = Math.max(...items.map(m => Number(m.id)||0));
+  const firstLoad = chatLastSeenId === 0;
+  const newItems = items.filter(m => (Number(m.id)||0) > chatLastSeenId);
+  chatLastSeenId = Math.max(chatLastSeenId, maxId);
+
+  // track last jonas message time for auto-post guard
+  for (const m of items) {
+    const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
+    if (isJonas) {
+      const t = Date.parse(m.created_at || '') || 0;
+      if (t > lastJonasChatAt) lastJonasChatAt = t;
+    }
+  }
+
+  if (firstLoad) {
+    // Don't spam on initial load; just mark baseline.
+    markChatSeen();
+    return;
+  }
+  if (!newItems.length) return;
+
+  const chatOpen = state.currentModal === 'chat-modal';
+  const relevantForBadge = newItems.filter(m => {
+    const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
+    if (isJonas && !state.jonasChatEnabled) return false;
+    // ignore own normal messages
+    if (!isJonas && cloud.user && m.user_id === cloud.user.id) return false;
+    return true;
+  });
+
+  // Jonas popup for all users when a new jonas chat message arrives
+  for (const m of newItems) {
+    const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
+    if (isJonas && state.jonasEnabled) {
+      showJonasPopupLocal(m.message || '');
+    }
+  }
+
+  if (relevantForBadge.length) {
+    if (chatOpen) {
+      markChatSeen();
+    } else {
+      chatUnread += relevantForBadge.length;
+      updateChatBadge();
+    }
+    playChatPing();
   }
 }
 
@@ -2101,21 +2226,68 @@ async function sendChatMessage(){
 }
 
 async function pushJonasChatMessage(msg){
-  if (!cloud.enabled || !cloud.user || !cloud.client) return;
+  if (!cloud.enabled || !cloud.user || !cloud.client) return false;
   try {
-    await cloud.client.from('chat_messages').insert({
+    const payload = {
       user_id: cloud.user.id,
       player_name: 'Jonas',
-      avatar_url: state.avatarUrl || null,
+      avatar_url: 'assets/portraits/jonas_avatar.jpg',
       message: String(msg || '').slice(0,500),
       kind: 'jonas'
-    });
+    };
+    const { error } = await cloud.client.from('chat_messages').insert(payload);
+    if (error) throw error;
+    return true;
   } catch (e) {
     console.warn('Jonas chat sync failed', e);
+    return false;
   }
 }
 
 function stopChatPolling(){ if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; } }
+
+function playChatPing(){
+  if (state.muted) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { audio('message', .45); return; }
+    if (!window.__chatAudioCtx) window.__chatAudioCtx = new Ctx();
+    const ctx = window.__chatAudioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    const now = ctx.currentTime;
+    [880, 1320].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now + i*0.08);
+      g.gain.setValueAtTime(0.0001, now + i*0.08);
+      g.gain.exponentialRampToValueAtTime(0.08, now + i*0.08 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.08 + 0.18);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + i*0.08);
+      o.stop(now + i*0.08 + 0.2);
+    });
+  } catch (_) {
+    try { audio('message', .45); } catch(__) {}
+  }
+}
+
+function updateChatBadge(){
+  const el = $('chatUnreadBadge');
+  if (!el) return;
+  if (chatUnread > 0) {
+    el.style.display = '';
+    el.textContent = chatUnread > 99 ? '99+' : String(chatUnread);
+  } else {
+    el.style.display = 'none';
+    el.textContent = '0';
+  }
+}
+
+function markChatSeen(){
+  chatUnread = 0;
+  updateChatBadge();
+}
 
 function showGlobalChat(){
   stopChatPolling();
@@ -2327,6 +2499,9 @@ async function cloudBoot(){
   if (state.player && state.currentModal === 'login') closeModal();
   if (state.player && state.player.toLowerCase() === 'jonas' && !state.jonasIntroSeen && !state.currentModal) showJonasIntro();
   save();
+  // chat notifications / jonas sync
+  await loadChatMessages({silent:true, background:true});
+  startChatBackgroundPolling();
 }
 
 function boot(){
