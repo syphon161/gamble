@@ -1783,7 +1783,10 @@ function renderUI() {
   $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);$('winValue').textContent=fmt(state.lastWin);
   $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE · ×${state.freeMult}`:'';
   $('spinCountLabel').textContent=`SPINS ${String(state.spins).padStart(5,'0')}`;
-  $('playerLabel').textContent=state.player.toUpperCase()||'GAST';$('modeLabel').textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
+  const playerName = (state.player||'GAST');
+$('playerLabel').textContent=playerName.toUpperCase()||'GAST';
+const topAvatar=$('topAvatar'); if(topAvatar) topAvatar.textContent = (playerName.trim().charAt(0)||'G').toUpperCase();
+$('modeLabel').textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
   $('turboBtn').classList.toggle('active',state.turbo);$('autoBtn').classList.toggle('active',state.auto);
   const turboState=$('turboBtn').querySelector('.control-state');if(turboState)turboState.textContent=state.turbo?'AN':'AUS';
   const autoState=$('autoBtn').querySelector('.control-state');if(autoState)autoState.textContent=state.auto?'AN':'AUS';
@@ -1803,7 +1806,9 @@ function renderUI() {
   const al=$('adminLevel'); if(al) al.textContent = String(Math.max(1, Math.round(Number(state.level)||1)));
   const ax=$('adminXp'); if(ax) ax.textContent = fmt(Math.max(0, Math.round(Number(state.xp)||0)));
   const as=$('adminSessionState'); if(as) as.textContent = state.spinning ? 'SPINNT' : (state.auto ? 'AUTO' : 'LIVE');
-  const ac=$('adminCloudState'); if(ac) ac.textContent = (cloud && cloud.enabled && cloud.user) ? 'VERBUNDEN' : 'OFFLINE';
+  const cloudConnected = !!(cloud && cloud.enabled && cloud.user);
+const ac=$('adminCloudState'); if(ac) ac.textContent = cloudConnected ? 'VERBUNDEN' : 'OFFLINE';
+const dot=$('connectionDot'); if(dot) dot.classList.toggle('is-connected', cloudConnected);
   const luckVal = (Number.isFinite(Number(state.luckMult)) ? Number(state.luckMult) : 1);
   const luckSlider = $('luckMultSlider'); if (luckSlider && document.activeElement !== luckSlider) luckSlider.value = String(luckVal);
   const luckLabel = $('luckMultValue'); if (luckLabel) luckLabel.textContent = luckVal.toFixed(1) + 'x';

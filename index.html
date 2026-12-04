@@ -24,14 +24,15 @@
       </span>
     </a>
 
-    <div class="top-meta">
-      <span class="live-dot" aria-hidden="true"></span>
+    <div class="top-meta top-status-pill" id="topStatusPill">
+      <span class="live-dot" id="connectionDot" aria-hidden="true"></span>
       <button class="top-profile-link" id="playerProfileBtn" type="button" title="Dein Profil">
-        <span class="top-profile-label">SPIELER</span>
-        <span id="playerLabel">GAST</span>
+        <span class="top-avatar" id="topAvatar">G</span>
+        <span class="top-profile-text">
+          <span id="playerLabel" class="top-player-name">GAST</span>
+          <span class="top-mode" id="modeLabel">STANDARD</span>
+        </span>
       </button>
-      <span class="top-divider" aria-hidden="true"></span>
-      <span class="top-mode" id="modeLabel">STANDARD</span>
     </div>
 
     <nav class="top-actions" aria-label="Navigation">
