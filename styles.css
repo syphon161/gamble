@@ -4640,3 +4640,24 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
 .chat-meta .chat-level-badge,
 .chat-meta .chat-type-badge,
 .chat-meta .admin-badge{ flex:0 0 auto !important; }
+
+
+/* Chat input focus and scrollbar */
+.chat-input:focus{
+  outline:none !important;
+  border-color:rgba(216,184,106,.55) !important;
+  box-shadow:0 0 0 3px rgba(216,184,106,.10) !important;
+}
+.chat-messages{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(216,184,106,.35) rgba(255,255,255,.04);
+}
+.chat-messages::-webkit-scrollbar{ width:8px !important; height:8px !important; }
+.chat-messages::-webkit-scrollbar-track{ background:rgba(255,255,255,.04) !important; border-radius:999px !important; }
+.chat-messages::-webkit-scrollbar-thumb{
+  background:rgba(190,170,120,.35) !important;
+  border-radius:999px !important;
+  border:2px solid transparent !important;
+  background-clip:padding-box !important;
+}
+.chat-messages::-webkit-scrollbar-thumb:hover{ background:rgba(216,184,106,.55) !important; }
