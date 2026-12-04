@@ -1831,7 +1831,14 @@ function renderChatMessages(items){
 
 async function loadChatMessages(){
   if (!cloud.enabled || !cloud.client) {
-    renderChatMessages([]);
+    const box = $('globalChatMessages');
+    if (box) box.innerHTML = '<div class="chat-empty">Cloud nicht verbunden.</div>';
+    return;
+  }
+  if (!cloud.user) {
+    const box = $('globalChatMessages');
+    if (box) box.innerHTML = '<div class="chat-empty">Verbinde Account... (kurz warten)</div>';
+    setTimeout(()=>{ if(state.currentModal==='chat-modal') loadChatMessages(); }, 1200);
     return;
   }
   try {
@@ -1850,12 +1857,15 @@ async function loadChatMessages(){
   }
 }
 
+let chatSending = false;
 async function sendChatMessage(){
+  if (chatSending) return;
   if (!cloud.enabled || !cloud.user || !cloud.client) { toast('Cloud nicht verbunden.'); return; }
   const inp = $('globalChatInput');
   if (!inp) return;
   const msg = (inp.value || '').trim().slice(0, 500);
   if (!msg) return;
+  chatSending = true;
   inp.value = '';
   try {
     const payload = {
@@ -1871,6 +1881,9 @@ async function sendChatMessage(){
   } catch (e) {
     console.warn('Chat send failed', e);
     toast('Nachricht konnte nicht gesendet werden.');
+    if (inp && !inp.value) inp.value = msg;
+  } finally {
+    chatSending = false;
   }
 }
 
@@ -1910,6 +1923,7 @@ function showGlobalChat(){
   if (inp) inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChatMessage(); } });
   loadChatMessages();
   chatPollTimer = setInterval(()=>{ if (state.currentModal === 'chat-modal') loadChatMessages(); }, 4000);
+  setTimeout(()=>{ try{ $('globalChatInput')?.focus(); }catch(_){} }, 50);
 }
 
 async function showLeaderboard(){

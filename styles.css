@@ -1437,6 +1437,7 @@ body {
 
 
 /* Global chat + avatars */
+.modal.chat-modal{width:min(860px,96vw)}
 .chat-wrap{display:flex;flex-direction:column;gap:10px;min-height:320px}
 .chat-messages{min-height:260px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.18)}
 .chat-empty{color:#a9a39c;font-size:12px;padding:18px;text-align:center}
