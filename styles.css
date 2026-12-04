@@ -4493,3 +4493,12 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   overflow:visible !important;
 }
 .reel{ overflow:hidden !important; }
+
+
+/* Normalize symbol visual sizes */
+.symbol-cell svg[aria-label="Scatter"]{ width:74% !important; height:74% !important; max-width:74% !important; max-height:74% !important; }
+.symbol-cell svg[aria-label="Glocke"]{ width:90% !important; height:90% !important; max-width:90% !important; max-height:90% !important; }
+.symbol-cell svg[aria-label="Kleeblatt"]{ width:86% !important; height:86% !important; max-width:86% !important; max-height:86% !important; }
+.symbol-cell svg[aria-label="Diamant"]{ width:85% !important; height:85% !important; max-width:85% !important; max-height:85% !important; }
+.symbol-cell svg[aria-label="Zitrone"]{ width:78% !important; height:78% !important; max-width:78% !important; max-height:78% !important; }
+.symbol-cell svg[aria-label="Krone"]{ width:78% !important; height:78% !important; max-width:78% !important; max-height:78% !important; }
