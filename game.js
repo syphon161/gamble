@@ -1867,7 +1867,10 @@ async function showLeaderboard(){
     const isYou = !!e.you || pl === String(e.name).toLowerCase();
     const cls = `leaderboard-row lb-clickable${isYou ? ' lb-you' : ''}`;
     const name = isYou ? `${e.name} (Du)` : e.name;
-    return `<div class="${cls}" data-profile="${e.key}" data-name="${escapeHtml(e.name)}" data-balance="${e.balance}" data-spins="${Math.max(0, Number(e.spins)||0)}" data-tag="${escapeHtml(e.tag)}" role="button" tabindex="0" aria-label="Profil von ${escapeHtml(e.name)} Ã¶ffnen"><span class="lb-rank">#${i+1}</span><span class="lb-name">${escapeHtml(name)}</span><span class="lb-tag">${escapeHtml(e.tag)}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
+    const avatar = e.avatar_url
+      ? `<img class="lb-avatar" src="${escapeHtml(e.avatar_url)}" alt="">`
+      : `<span class="lb-avatar lb-avatar-fallback">${escapeHtml((e.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+    return `<div class="${cls}" data-profile="${e.key}" data-name="${escapeHtml(e.name)}" data-balance="${e.balance}" data-spins="${Math.max(0, Number(e.spins)||0)}" data-tag="${escapeHtml(e.tag)}" data-avatar="${escapeHtml(e.avatar_url||'')}" role="button" tabindex="0" aria-label="Profil von ${escapeHtml(e.name)} öffnen"><span class="lb-rank">#${i+1}</span>${avatar}<span class="lb-name">${escapeHtml(name)}</span><span class="lb-tag">${escapeHtml(e.tag)}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
   });
 
   const jonasIsYou = pl === 'jonas';
