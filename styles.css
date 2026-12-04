@@ -4615,3 +4615,28 @@ input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50
   border-radius:8px !important;
 }
 .chat-mod-btn.chat-mod-btn-icon svg{ width:14px !important; height:14px !important; }
+
+
+/* Chat timestamp consistency */
+.chat-meta{
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  flex-wrap:nowrap !important;
+}
+.chat-meta .chat-name{
+  min-width:0 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+.chat-meta .chat-time{
+  margin:0 !important;
+  margin-left:auto !important;
+  white-space:nowrap !important;
+  flex:0 0 auto !important;
+  text-align:left !important;
+}
+.chat-meta .chat-level-badge,
+.chat-meta .chat-type-badge,
+.chat-meta .admin-badge{ flex:0 0 auto !important; }
