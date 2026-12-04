@@ -1331,7 +1331,17 @@ async function loadAdminAccounts(){
   if (!list) return;
   if (!isHeadAdmin()) { list.innerHTML = '<div class="chat-empty">Kein Zugriff.</div>'; return; }
   list.innerHTML = '<div class="chat-empty">Lade Accounts...</div>';
-  if (note && cloud && cloud.user) note.textContent = `Head Admin UID: ${cloud.user.id}`;
+  if (note && cloud && cloud.user) {
+    const uid = cloud.user.id;
+    note.innerHTML = `Head Admin UID: <button class="ghost-btn" id="toggleUidBtn" style="padding:4px 8px;font-size:10px">ANZEIGEN</button> <span id="adminUidValue" style="display:none;user-select:all">${escapeHtml(uid)}</span>`;
+    const btn = document.getElementById('toggleUidBtn');
+    const val = document.getElementById('adminUidValue');
+    if (btn && val) btn.onclick = () => {
+      const hidden = val.style.display === 'none';
+      val.style.display = hidden ? 'inline' : 'none';
+      btn.textContent = hidden ? 'VERBERGEN' : 'ANZEIGEN';
+    };
+  }
   try {
     const { data, error } = await cloud.client
       .from('leaderboard_public')
