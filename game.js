@@ -1392,29 +1392,34 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
       if (!stopping && elapsed >= spinDuration) {
         stopping = true;
         stopStartTime = now;
-        // Build a long decel strip: random rows + outcome rows
+        // Build a long decel strip: bridge current visible rows + random rows + outcome rows
         const decelRows = state.turbo ? 10 : 18;
+        const currentCells = [...track.children].map(cell => cell.innerHTML);
+        // Keep enough current rows to preserve visual continuity at current offset
+        const bridgeCount = Math.max(visibleRows + 2, currentCells.length);
+        const bridgeRows = Array.from({length: bridgeCount}, (_, idx) =>
+          `<div class="symbol-cell">${currentCells[idx % currentCells.length]}</div>`
+        ).join('');
         const randRows = Array.from({length: decelRows}, () =>
           `<div class="symbol-cell">${symbolSvg(NORMAL_POOL[Math.floor(Math.random()*NORMAL_POOL.length)])}</div>`
         ).join('');
         const outcomeCells = outcome[i].map(sym => `<div class="symbol-cell">${symbolSvg(sym)}</div>`).join('');
-        track.innerHTML = randRows + outcomeCells;
+        track.innerHTML = bridgeRows + randRows + outcomeCells;
         const newCells = [...track.children];
         newCells.forEach(cell => { cell.style.height = `${cellHeight}px`; cell.style.flex = `0 0 ${cellHeight}px`; });
         track.style.height = `${newCells.length * step - gap}px`;
-        stopStartOffset = 0;
-        stopTargetOffset = decelRows * step;
-        offset = 0;
-        setTrackOffset(0);
+        stopStartOffset = offset; // continue from current visual position (no jump)
+        stopTargetOffset = (bridgeCount + decelRows) * step; // land exactly on outcome rows
+        setTrackOffset(offset);
       }
 
       if (stopping) {
         const t = Math.min(1, (now - stopStartTime) / decelDuration);
-        // Strong ease-out: fast at start of decel, smooth settle at end
-        const ease = 1 - Math.pow(1 - t, 4);
+        // Smooth natural deceleration (ease-out quint)
+        const ease = 1 - Math.pow(1 - t, 5);
         const y = stopStartOffset + (stopTargetOffset - stopStartOffset) * ease;
         // Reduce blur as reel slows
-        const blur = (1 - ease) * 0.9;
+        const blur = (1 - ease) * (state.turbo ? 0.7 : 0.9);
         track.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
         setTrackOffset(y);
         if (t >= 1) {
@@ -1428,6 +1433,7 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
         }
       } else {
         offset += maxSpeed * dt;
+        // recycle rows for endless spin
         while (offset >= step) {
           offset -= step;
           const first = track.firstElementChild;
@@ -1436,7 +1442,7 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
             track.appendChild(first);
           }
         }
-        track.style.filter = 'blur(1px)';
+        track.style.filter = state.turbo ? 'blur(0.8px)' : 'blur(0.65px)';
         setTrackOffset(offset);
       }
 
