@@ -3318,7 +3318,6 @@ function finishSpin(grid,bet,isFree){
   const megaWin = winTier==='mega';
   renderGrid(result.wins, {bigWin, megaWin, winTier});renderLineHighlights(result.wins, winTier);renderWinLineOverlay(result.wins, winTier);setMessage(state.lastResult);
   state.spinning=false;$('spinStatus').textContent=result.total?'Gewinn!':'Bereit';renderUI();save();
-  if (cloud?.enabled && cloud?.user) { cloud.flush().catch(()=>{}); }
   if(result.total>0){ showWinBanner(result.total, winTier); animateWinAmount(result.total, winTier); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE!`);audio('tick',.6);}
     if(left===0){setTimeout(startCapitalistFinale,900);return;}}
@@ -3338,6 +3337,7 @@ function finishSpin(grid,bet,isFree){
   }).catch(()=>{
     awardXpServerSide({ totalWin: result.total, hasBonus: hadBonusEvent, hasScatter: hadScatter, jackpot: false }).catch(()=>{});
   }).finally(()=>{
+    if (cloud?.enabled && cloud?.user) { cloud.flush().catch(()=>{}); }
     if(state.auto&&!state.gameOver&&!state.spinning){
       clearTimeout(autoTimer);autoTimer=setTimeout(startSpin,state.turbo?240:620);
     }
