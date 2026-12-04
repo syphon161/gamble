@@ -1085,16 +1085,42 @@ function symbolSvg(key) {
 
   if (key === 'diamond') return base(`
     <g>
-      <path d="M32 24h64l24 28-56 62L8 52l24-28Z" fill="url(#${uid}-d)"/>
-      <path d="M32 24l12 28H8l24-28Zm64 0 24 28H84l12-28Zm-32 0 10 28H54l10-28Z" fill="rgba(255,255,255,.62)"/>
-      <path d="M8 52h36l20 62L8 52Zm112 0-56 62 20-62h36Zm-72 0h48l-24 62-24-62Z" fill="rgba(0,70,150,.18)"/>
-      <path d="M64 24v90M8 52h112" stroke="rgba(255,255,255,.20)" stroke-width="1.4"/>
-      <path d="M44 52l20 54 20-54" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
-      <path d="M24 42l20 5" stroke="rgba(255,255,255,.85)" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M38 66l8 18" stroke="rgba(255,255,255,.35)" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M32 24h64l24 28-56 62L8 52l24-28Z" fill="none" stroke="#dff8ff" stroke-opacity=".55" stroke-width="1.4"/>
+      <!-- outer diamond -->
+      <path d="M30 22h68l24 30-58 64L6 52l24-30Z" fill="url(#${uid}-d)"/>
+      <path d="M30 22h68l24 30-58 64L6 52l24-30Z" fill="url(#${uid}-gloss)" opacity=".16"/>
+      <path d="M30 22h68l24 30-58 64L6 52l24-30Z" fill="none" stroke="#dffbff" stroke-opacity=".7" stroke-width="1.6"/>
+
+      <!-- top facets -->
+      <path d="M30 22l14 30H6l24-30Z" fill="rgba(255,255,255,.58)"/>
+      <path d="M98 22l24 30H84l14-30Z" fill="rgba(210,248,255,.48)"/>
+      <path d="M64 22l10 30H54l10-30Z" fill="rgba(235,252,255,.72)"/>
+      <path d="M44 22l10 30H44l-14-30Z" fill="rgba(175,232,255,.35)"/>
+      <path d="M84 22l-10 30h10l14-30Z" fill="rgba(170,228,255,.28)"/>
+
+      <!-- middle / pavilion facets -->
+      <path d="M6 52h38l20 64L6 52Z" fill="rgba(72,170,220,.28)"/>
+      <path d="M122 52H84L64 116l58-64Z" fill="rgba(40,130,185,.30)"/>
+      <path d="M44 52h40L64 116 44 52Z" fill="rgba(120,215,245,.22)"/>
+      <path d="M44 52l20-30 20 30-20 64-20-64Z" fill="rgba(170,235,255,.18)"/>
+
+      <!-- facet lines -->
+      <path d="M6 52h116M30 22l34 94 34-94M44 52l20 64 20-64M64 22v94" stroke="rgba(255,255,255,.34)" stroke-width="1.4"/>
+      <path d="M30 22h68" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
+
+      <!-- sparkles / reflections -->
+      <path d="M24 42l18 4" stroke="rgba(255,255,255,.9)" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M38 68l9 18" stroke="rgba(190,245,255,.55)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M84 38l10-2" stroke="rgba(210,250,255,.75)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="52" cy="44" r="2.2" fill="#ffffff" opacity=".9"/>
+      <circle cx="78" cy="60" r="1.7" fill="#d9fbff" opacity=".85"/>
+      <path d="M92 74l-8 10" stroke="rgba(0,80,130,.18)" stroke-width="2.5" stroke-linecap="round"/>
     </g>`,
-    `<linearGradient id="${uid}-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f4ffff"/><stop offset="24%" stop-color="#b8efff"/><stop offset="58%" stop-color="#52c8ef"/><stop offset="100%" stop-color="#166b9f"/></linearGradient>`);
+    `<linearGradient id="${uid}-d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7ffff"/>
+      <stop offset="22%" stop-color="#c9f3ff"/>
+      <stop offset="55%" stop-color="#63cfee"/>
+      <stop offset="100%" stop-color="#1a74a8"/>
+     </linearGradient>`);
 
   if (key === 'crown') return base(`
     <g>
