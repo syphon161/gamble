@@ -7,7 +7,7 @@
 
 const START_COINS = 10000;
 const BETS = [10, 20, 50, 100, 250, 500, 1000, 5000, 10000];
-const ADMIN_PASSWORD = 'aDmin161';
+const ADMIN_PASSWORD = 'aDmIN161';
 const COLS = 5, ROWS = 3, LINES = 10;
 const FREE_MULT = 2;
 const PAY = {
@@ -216,6 +216,7 @@ const DEFAULT_STATE = () => ({
   guaranteedCommieWinIn: 0,
   god: false,
   admin: false,
+  isHeadAdmin: false,
   player: '',
   avatarUrl: '',
   muted: false,
@@ -298,6 +299,7 @@ const cloud = {
       warnings_seen: Array.isArray(state.warningsSeen) ? state.warningsSeen.filter(Number.isFinite) : [],
       god: !!state.god,
       admin: !!state.admin,
+      isHeadAdmin: !!state.isHeadAdmin,
       muted: !!state.muted,
       music_enabled: state.musicEnabled !== false,
       turbo: !!state.turbo,
@@ -458,6 +460,7 @@ function initSave() {
         if (Array.isArray(d.warningsSeen)) state.warningsSeen = d.warningsSeen.filter(Number.isFinite);
         state.god = !!d.god;
         state.admin = !!d.admin;
+        state.isHeadAdmin = !!d.isHeadAdmin;
         if (typeof d.player === 'string') state.player = d.player.slice(0, 24);
         if (typeof d.avatarUrl === 'string') state.avatarUrl = d.avatarUrl;
         state.muted = !!d.muted;
@@ -499,6 +502,23 @@ const COMMUNIST_POOL = buildSymbolPool({
   cherry: 6, lemon: 6, grape: 5, melon: 5, clover: 4, bell: 3, bar: 3,
   seven: 2, diamond: 2, crown: 1, wild: 2, scatter: 2, hammer_sickle: 8
 });
+
+function getHeadAdminId(){ try { return localStorage.getItem('gamblespass_head_admin_uid') || ''; } catch(_) { return ''; } }
+function setHeadAdminId(id){ try { if(id) localStorage.setItem('gamblespass_head_admin_uid', String(id)); } catch(_) {} }
+function isHeadAdmin(){
+  try {
+    if (!state || !state.isHeadAdmin) return false;
+    const hid = getHeadAdminId();
+    if (cloud && cloud.user && hid) return cloud.user.id === hid;
+    return !!state.isHeadAdmin;
+  } catch(_) { return false; }
+}
+function isReservedPlayerName(name){
+  const n = String(name||'').trim().toLowerCase();
+  if (!n) return false;
+  if (n === 'syphon161' && !isHeadAdmin()) return true;
+  return false;
+}
 
 function randomGrid() {
   const pool = state && state.communist ? COMMUNIST_POOL : NORMAL_POOL;
@@ -1081,11 +1101,32 @@ function submitLogin() {
   const name=$('loginName')?.value.trim();const err=$('loginError');
   if(!name){if(err)err.textContent='Bitte gib einen Namen ein.';return;}
   if(name.toLowerCase()==='admin'){
-    closeModal();openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin-Zugang</h2><p>Bitte Admin-Passwort eingeben.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="adminPasswordInput" type="password" placeholder="Passwort" autocomplete="current-password"></div><div id="adminLoginError" style="color:#dc9382;font-size:11px;margin-top:8px;min-height:14px"></div><div class="modal-actions"><button class="ghost-btn" id="adminBack">ZURÜCK</button><button class="primary-btn" id="adminLoginGo">ENTSPERREN</button></div>`);
-    $('adminBack').onclick=showLogin;$('adminLoginGo').onclick=()=>{if($('adminPasswordInput').value===ADMIN_PASSWORD){state.player='admin';state.admin=true;state.balance=Math.max(state.balance,START_COINS);state.jonasEnabled=false;save();closeModal();renderUI();openAdminDrawer();}else $('adminLoginError').textContent='Passwort stimmt nicht.';};$('adminPasswordInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginGo').click();});setTimeout(()=>{try{$('adminPasswordInput').focus();}catch(_){}},50);return;
+    if(err)err.textContent='Dieser Name ist reserviert.';return;
+  }
+  if (isReservedPlayerName(name)) { if(err) err.textContent='Dieser Name ist reserviert.'; return; }
+  if(name.toLowerCase()==='syphon161'){
+    // Head-Admin Account: nur mit Passwort
+    closeModal();openModal(`<div class="eyebrow">HEAD ADMIN</div><h2>Syphon161 Login</h2><p>Nur für den Head Admin Account.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="adminPasswordInput" type="password" placeholder="Admin Passwort" autocomplete="current-password"></div><div id="adminLoginError" style="color:#dc9382;font-size:11px;margin-top:8px;min-height:14px"></div><div class="modal-actions"><button class="ghost-btn" id="adminBack">ZURÜCK</button><button class="primary-btn" id="adminLoginGo">ENTSPERREN</button></div>`);
+    $('adminBack').onclick=showLogin;
+    $('adminLoginGo').onclick=()=>{
+      if($('adminPasswordInput').value===ADMIN_PASSWORD){
+        state.player='Syphon161';
+        state.admin=true;
+        state.isHeadAdmin=true;
+        if (cloud && cloud.user) setHeadAdminId(cloud.user.id);
+        state.balance=Math.max(state.balance,START_COINS);
+        state.jonasEnabled=false;
+        save();closeModal();renderUI();openAdminDrawer();
+        try{ if(cloud&&cloud.user) cloud.pushSave(); }catch(_){}
+      } else $('adminLoginError').textContent='Passwort stimmt nicht.';
+    };
+    $('adminPasswordInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginGo').click();});
+    setTimeout(()=>{try{$('adminPasswordInput').focus();}catch(_){}},50);
+    return;
   }
   state.player=name.slice(0,24);state.jonasEnabled=state.player.toLowerCase()==='jonas';state.jonasTimer=state.jonasEnabled?15:180;state.jonasIntroSeen=false;save();closeModal();renderUI();if(state.jonasEnabled)showJonasIntro();
 }
+
 function jonasPhotoCard(key, label, value) {
   const asset = JONAS_VISUALS[key];
   const credit = ({yacht:'Thank You (23 Millions+) views · CC BY 2.0',porsche:'Calreyn88 · CC BY-SA 4.0',villa:'Mgaet · CC BY-SA 4.0',money:'Kevin Schneider · CC0'})[key] || 'Wikimedia Commons';
@@ -1243,17 +1284,83 @@ function showInfo(){openModal(`<div class="eyebrow">SPIELREGELN</div><h2>So funk
 
 function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Vollbild wird vom Browser nicht unterstützt.'));}else document.exitFullscreen?.();}
 function openAdminDrawer(){
-  if(!state.admin){
-    openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Admin Panel</h2><p>Passwort eingeben, um die Steuerzentrale zu öffnen.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="drawerPassword" type="password" placeholder="Admin-Passwort" autocomplete="current-password"></div><div id="drawerError" style="color:#dc9382;font-size:11px;min-height:14px;margin-top:8px"></div><div class="modal-actions"><button class="ghost-btn" id="drawerCancel">ABBRECHEN</button><button class="primary-btn" id="drawerUnlock">ENTSPERREN</button></div>`);
+  if(!isHeadAdmin()){
+    openModal(`<div class="eyebrow">ADMIN AUTHENTICATION</div><h2>Head Admin</h2><p>Nur der Head Admin Account hat Zugriff.</p><div class="password-field"><span class="password-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span><input id="drawerPassword" type="password" placeholder="Admin-Passwort" autocomplete="current-password"></div><div id="drawerError" style="color:#dc9382;font-size:11px;min-height:14px;margin-top:8px"></div><div class="modal-actions"><button class="ghost-btn" id="drawerCancel">ABBRECHEN</button><button class="primary-btn" id="drawerUnlock">ENTSPERREN</button></div>`);
     $('drawerCancel').onclick=closeModal;
-    $('drawerUnlock').onclick=()=>{if($('drawerPassword').value===ADMIN_PASSWORD){state.admin=true;closeModal();showAdmin();}else $('drawerError').textContent='Falsches Passwort.';};
+    $('drawerUnlock').onclick=()=>{
+      const pw = $('drawerPassword').value;
+      if(pw===ADMIN_PASSWORD && String(state.player||'').toLowerCase()==='syphon161'){
+        state.admin=true;
+        state.isHeadAdmin=true;
+        if (cloud && cloud.user) setHeadAdminId(cloud.user.id);
+        save();
+        try{ if(cloud&&cloud.user) cloud.pushSave(); }catch(_){}
+        closeModal();
+        showAdmin();
+      } else {
+        $('drawerError').textContent = (String(state.player||'').toLowerCase()==='syphon161') ? 'Falsches Passwort.' : 'Nur der Head Admin Account darf das.';
+      }
+    };
     $('drawerPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('drawerUnlock').click();});
     setTimeout(()=>{ try{$('drawerPassword').focus();}catch(_){} }, 50);
     return;
   }
+  state.admin=true;
   showAdmin();
 }
-function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');renderUI(); }
+
+async function loadAdminAccounts(){
+  const list = $('adminAccountsList');
+  const note = $('adminAccountsNote');
+  if (!list) return;
+  if (!isHeadAdmin()) { list.innerHTML = '<div class="chat-empty">Kein Zugriff.</div>'; return; }
+  list.innerHTML = '<div class="chat-empty">Lade Accounts...</div>';
+  if (note && cloud && cloud.user) note.textContent = `Head Admin UID: ${cloud.user.id}`;
+  try {
+    const { data, error } = await cloud.client
+      .from('leaderboard_public')
+      .select('id,player_name,balance,spins,last_win,avatar_url')
+      .order('updated_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    const rows = (data||[]).filter(r => r && r.id);
+    if (!rows.length) { list.innerHTML = '<div class="chat-empty">Keine Accounts gefunden.</div>'; return; }
+    list.innerHTML = rows.map(r => {
+      const name = escapeHtml(r.player_name || 'GAST');
+      const isMe = cloud.user && r.id === cloud.user.id;
+      const av = r.avatar_url ? `<img class="admin-account-avatar" src="${escapeHtml(r.avatar_url)}" alt="">` : `<div class="admin-account-avatar">${escapeHtml((r.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
+      return `<div class="admin-account-row">
+        ${av}
+        <div style="min-width:0"><div class="admin-account-name">${name}${isMe?' <span class="admin-badge">ADMIN</span>':''}</div><div class="admin-account-meta">ID: ${escapeHtml(String(r.id).slice(0,8))}…</div></div>
+        <div class="admin-account-meta">${fmt(Math.max(0, Math.round(Number(r.balance)||0)))} Coins</div>
+        <div class="admin-account-meta">${Math.max(0, Math.round(Number(r.spins)||0))} Spins</div>
+        ${isMe ? '<div class="admin-account-meta">Du</div>' : `<button class="admin-account-del" data-del-account="${escapeHtml(r.id)}" data-del-name="${name}">LÖSCHEN</button>`}
+      </div>`;
+    }).join('');
+    list.querySelectorAll('[data-del-account]').forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.getAttribute('data-del-account');
+        const nm = btn.getAttribute('data-del-name') || 'Account';
+        if (!confirm(`Account "${nm}" wirklich löschen?`)) return;
+        try {
+          const { error } = await cloud.client.from('profiles').delete().eq('id', id);
+          if (error) throw error;
+          toast('Account gelöscht.');
+          await loadAdminAccounts();
+        } catch (e) {
+          console.warn('Delete failed', e);
+          toast('Löschen fehlgeschlagen (RLS/SQL Policy fehlt).');
+          alert('Löschen fehlgeschlagen. Dafür muss in Supabase eine Head-Admin-Delete-Policy für deine UID gesetzt werden. Deine UID steht oben im Admin-Panel.');
+        }
+      };
+    });
+  } catch (e) {
+    console.warn('Load accounts failed', e);
+    list.innerHTML = '<div class="chat-empty">Accounts konnten nicht geladen werden.</div>';
+  }
+}
+
+function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');renderUI(); const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts; if(isHeadAdmin()) loadAdminAccounts(); }
 function closeAdmin(){ $('adminDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('adminDrawer').setAttribute('aria-hidden','true'); }
 function commandLog(message){$('commandLog').textContent=message;renderUI();}
 
@@ -1722,6 +1829,7 @@ function openNameChange(){
     const name = (input?.value || '').trim();
     if (!name) { if(err) err.textContent='Bitte gib einen Namen ein.'; return; }
     if (name.toLowerCase() === 'admin') { if(err) err.textContent='Dieser Name ist reserviert.'; return; }
+    if (isReservedPlayerName(name)) { if(err) err.textContent='Dieser Name ist reserviert.'; return; }
     state.player = name.slice(0,24);
     state.jonasEnabled = state.player.toLowerCase() === 'jonas';
     state.jonasTimer = state.jonasEnabled ? 15 : 180;
@@ -1768,7 +1876,10 @@ function showProfile(key, opts = {}){
     ? `<img class="profile-avatar-img" src="${esc(avatarUrl)}" alt="Profilbild">`
     : `<div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>`;
   const statsHtml = profile.stats.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
-  const avatarAction = isYou ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>` : '';
+  const canDelete = !isYou && isHeadAdmin() && !!opts.userId;
+  const avatarAction = isYou
+    ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>`
+    : (canDelete ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="deleteAccountBtn" style="border-color:rgba(255,120,120,.35);color:#ffd7d2">ACCOUNT LÖSCHEN</button></div>` : '');
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
     <div class="jonas-profile-head">
       ${avatarHtml}
@@ -1786,6 +1897,21 @@ function showProfile(key, opts = {}){
   if (cab) cab.onclick = openAvatarPicker;
   const cnb = $('changeNameBtn');
   if (cnb) cnb.onclick = openNameChange;
+  const delBtn = $('deleteAccountBtn');
+  if (delBtn) delBtn.onclick = async () => {
+    if (!opts.userId) return;
+    if (!confirm(`Account "${name}" wirklich löschen?`)) return;
+    try {
+      const { error } = await cloud.client.from('profiles').delete().eq('id', opts.userId);
+      if (error) throw error;
+      toast('Account gelöscht.');
+      closeModal();
+      showLeaderboard();
+    } catch (e) {
+      console.warn('Delete failed', e);
+      toast('Löschen fehlgeschlagen (RLS/SQL Policy fehlt).');
+    }
+  };
 }
 
 
@@ -1838,6 +1964,7 @@ function renderChatMessages(items){
   box.innerHTML = items.map(m => {
     const mine = cloud.user && m.user_id === cloud.user.id;
     const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
+    const isAdminMsg = String(m.player_name||'').toLowerCase() === 'syphon161' || (getHeadAdminId() && m.user_id === getHeadAdminId());
     const name = esc(m.player_name || 'GAST');
     const msg = esc(m.message || '');
     const avatar = m.avatar_url ? `<img class="chat-avatar" src="${esc(m.avatar_url)}" alt="">` : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
@@ -1846,7 +1973,7 @@ function renderChatMessages(items){
     return `<div class="${cls}">
       ${avatar}
       <div class="chat-bubble">
-        <div class="chat-meta"><span class="chat-name">${name}${mine ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
+        <div class="chat-meta"><span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${mine ? ' (Du)' : ''}</span><span class="chat-time">${time}</span></div>
         <div class="chat-text">${msg}</div>
       </div>
     </div>`;
@@ -1999,7 +2126,9 @@ async function showLeaderboard(){
     const avatar = e.avatar_url
       ? `<img class="lb-avatar" src="${escapeHtml(e.avatar_url)}" alt="">`
       : `<span class="lb-avatar lb-avatar-fallback">${escapeHtml((e.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
-    return `<div class="${cls}" data-profile="${e.key}" data-name="${escapeHtml(e.name)}" data-balance="${e.balance}" data-spins="${Math.max(0, Number(e.spins)||0)}" data-tag="${escapeHtml(e.tag)}" data-avatar="${escapeHtml(e.avatar_url||'')}" role="button" tabindex="0" aria-label="Profil von ${escapeHtml(e.name)} öffnen"><span class="lb-rank">#${i+1}</span>${avatar}<span class="lb-name">${escapeHtml(name)}</span><span class="lb-tag">${escapeHtml(e.tag)}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
+    const userId = String(e.key||'').startsWith('user:') ? String(e.key).slice(5) : (e.you && cloud && cloud.user ? cloud.user.id : '');
+    const badge = (String(e.name||'').toLowerCase()==='syphon161') ? ' <span class="admin-badge">ADMIN</span>' : '';
+    return `<div class="${cls}" data-profile="${e.key}" data-user-id="${escapeHtml(userId)}" data-name="${escapeHtml(e.name)}" data-balance="${e.balance}" data-spins="${Math.max(0, Number(e.spins)||0)}" data-tag="${escapeHtml(e.tag)}" data-avatar="${escapeHtml(e.avatar_url||'')}" role="button" tabindex="0" aria-label="Profil von ${escapeHtml(e.name)} öffnen"><span class="lb-rank">#${i+1}</span>${avatar}<span class="lb-name">${escapeHtml(name)}${badge}</span><span class="lb-tag">${escapeHtml(e.tag)}</span><span class="lb-balance">${fmt(e.balance)} Coins</span></div>`;
   });
 
   const jonasIsYou = pl === 'jonas';
@@ -2025,7 +2154,8 @@ async function showLeaderboard(){
           balance: Number(row.getAttribute('data-balance'))||0,
           tag: row.getAttribute('data-tag')||'',
           spins: Number(row.getAttribute('data-spins'))||0,
-          avatarUrl: row.getAttribute('data-avatar')||''
+          avatarUrl: row.getAttribute('data-avatar')||'',
+          userId: row.getAttribute('data-user-id')||''
         });
         return;
       }
@@ -2095,6 +2225,12 @@ async function cloudBoot(){
   if (!cloud.init()) return;
   const user = await cloud.ensureUser();
   if (!user) return;
+  // Bind head admin to this cloud user if this is the Syphon161 account
+  if (String(state.player||'').toLowerCase() === 'syphon161') {
+    state.isHeadAdmin = true;
+    const hid = getHeadAdminId();
+    if (!hid) setHeadAdminId(user.id);
+  }
   await cloud.loadOrCreateProfile();
   // Remote profile loaded -> refresh UI/state safely
   state.auto = false;
@@ -2117,6 +2253,11 @@ function boot(){
   renderUI();
   requestAnimationFrame(renderLoop);
   setMessage('Willkommen zurück. Die Walzen sind bereit.');
+  // Head-Admin Bootstrap für bestehenden Syphon161-Account
+  if (String(state.player||'').toLowerCase() === 'syphon161') {
+    state.isHeadAdmin = true;
+    save();
+  }
   // Cloud-Account im Hintergrund (kein Pflicht-Login)
   cloudBoot().catch((e)=>console.warn('Cloud boot failed', e));
 }
