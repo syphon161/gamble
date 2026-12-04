@@ -5901,3 +5901,36 @@ body.animations-off .reel.spinning .reel-track {
 .chat-msg-time, .chat-time{
   color:var(--text-2) !important;
 }
+
+
+/* Message grouping */
+.chat-date-sep{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:10px 0 8px;
+}
+.chat-date-sep span{
+  font-size:11px;
+  line-height:1;
+  color:var(--text-2);
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);
+}
+.chat-list, #globalChatMessages, .chat-messages{
+  gap:12px !important;
+}
+.chat-msg + .chat-msg.grouped{ margin-top:-10px !important; } /* 12px gap container minus 10 = 2px */
+.chat-msg + .chat-msg:not(.grouped){ margin-top:0 !important; }
+.chat-avatar-spacer{
+  visibility:hidden !important;
+}
+.chat-time-end{ display:block; margin-top:6px; font-size:11px; color:var(--text-2); text-align:right; }
+.chat-time-hover{ display:none; margin-top:6px; font-size:11px; color:var(--text-2); text-align:right; }
+.chat-bubble:hover .chat-time-hover,
+.chat-bubble:focus-within .chat-time-hover{ display:block; }
+@media (hover:none), (pointer:coarse){
+  .chat-bubble:active .chat-time-hover{ display:block; }
+}

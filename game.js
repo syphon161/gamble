@@ -3693,7 +3693,30 @@ function renderChatMessages(items){
   const sig = renderItems.length + ':' + String(last?.id||'') + ':' + String(last?.created_at||'') + ':' + String(state.jonasChatEnabled) + ':' + String(isHeadAdmin());
   if (_chatRenderSig === sig) return;
   _chatRenderSig = sig;
-  box.innerHTML = renderItems.map(m => {
+  const dayKey = (dt) => { if(!dt) return ''; return `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`; };
+  const dayLabel = (dt) => {
+    if(!dt) return '';
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const that = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const diff = Math.round((today - that) / 86400000);
+    if (diff === 0) return 'Heute';
+    if (diff === 1) return 'Gestern';
+    return dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  };
+  const senderKey = (m) => {
+    const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
+    const msgType = String(m.type || m.kind || (isJonas ? 'jonas' : 'user')).toLowerCase();
+    if (msgType === 'system') return 'system';
+    if (m.user_id) return `u:${m.user_id}`;
+    return `n:${String(m.player_name||'').toLowerCase()}:${isJonas?'jonas':'user'}`;
+  };
+
+  let html = '';
+  for (let i=0;i<renderItems.length;i++){
+    const m = renderItems[i];
+    const prev = renderItems[i-1];
+    const next = renderItems[i+1];
     const mine = cloud.user && m.user_id === cloud.user.id;
     const isJonas = m.kind === 'jonas' || String(m.player_name||'').toLowerCase() === 'jonas';
     const msgType = String(m.type || m.kind || (isJonas ? 'jonas' : 'user')).toLowerCase();
@@ -3704,13 +3727,21 @@ function renderChatMessages(items){
     const displayMsg = (isJonas ? rawMsg.replace(/^\s*Jonas\s*:\s*/i, '') : rawMsg);
     const msg = esc(displayMsg);
     const level = isJonas ? 0 : Math.max(1, Math.round(Number(m.level)||1));
-    const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
-      ? `<img class="chat-avatar" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="" loading="lazy" decoding="async">`
-      : `<div class="chat-avatar chat-avatar-fallback">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
-    const cls = `chat-msg${(mine && !isJonas && !isSystem) ? ' mine' : ''}${isJonas ? ' jonas' : ''}${isSystem ? ' system' : ''}`;
     const dt = m.created_at ? new Date(m.created_at) : null;
     const time = dt ? dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
-    const date = dt ? dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) : '';
+    const dk = dayKey(dt);
+    const prevDt = prev?.created_at ? new Date(prev.created_at) : null;
+    const nextDt = next?.created_at ? new Date(next.created_at) : null;
+    const samePrev = !!prev && senderKey(prev) === senderKey(m) && dayKey(prevDt) === dk;
+    const sameNext = !!next && senderKey(next) === senderKey(m) && dayKey(nextDt) === dk;
+    const showDate = !prev || dayKey(prevDt) !== dk;
+    const showName = !samePrev;
+    const showAvatar = !sameNext;
+    const showTime = !sameNext;
+    const avatar = (isJonas ? 'assets/portraits/jonas_avatar.jpg' : m.avatar_url)
+      ? `<img class="chat-avatar${showAvatar?'':' chat-avatar-spacer'}" src="${esc(isJonas ? 'assets/portraits/jonas_avatar.jpg' : (m.avatar_url||''))}" alt="" loading="lazy" decoding="async">`
+      : `<div class="chat-avatar chat-avatar-fallback${showAvatar?'':' chat-avatar-spacer'}">${esc((m.player_name||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
+    const cls = `chat-msg${(mine && !isJonas && !isSystem) ? ' mine' : ''}${isJonas ? ' jonas' : ''}${isSystem ? ' system' : ''}${samePrev ? ' grouped' : ''}${sameNext ? ' group-continues' : ''}`;
     const canMod = isHeadAdmin() && !!m.id;
     const modBtns = canMod ? `<div class="chat-mod-actions">
         <button class="chat-mod-btn chat-mod-btn-icon danger" data-chat-del="${esc(String(m.id))}" title="Nachricht löschen" aria-label="Nachricht löschen">
@@ -3726,20 +3757,22 @@ function renderChatMessages(items){
       </div>` : '';
     const typeBadge = isJonas ? '<span class="chat-type-badge jonas">JONAS</span>' : isSystem ? '<span class="chat-type-badge system">SYSTEM</span>' : '';
     const levelBadge = (!isSystem) ? `<span class="chat-level-badge">LVL ${level}</span>` : '';
-    return `<div class="${cls}">
+    if (showDate) html += `<div class="chat-date-sep"><span>${esc(dayLabel(dt))}</span></div>`;
+    html += `<div class="${cls}">
       ${avatar}
       <div class="chat-bubble">
-        <div class="chat-meta">
+        ${showName ? `<div class="chat-meta">
           <span class="chat-name">${name}${isAdminMsg ? ' <span class="admin-badge">ADMIN</span>' : ''}${(mine && !isJonas && !isSystem) ? ' (Du)' : ''}</span>
           ${levelBadge}
           ${typeBadge}
-          <span class="chat-time">${esc(date)} ${esc(time)}</span>
-        </div>
+        </div>` : ''}
         <div class="chat-text">${msg}</div>
+        ${showTime ? `<div class="chat-time chat-time-end">${esc(time)}</div>` : `<div class="chat-time chat-time-hover">${esc(time)}</div>`}
         ${modBtns}
       </div>
     </div>`;
-  }).join('');
+  }
+  box.innerHTML = html;
   if (last && last.id) chatLastRenderedId = Math.max(chatLastRenderedId, Number(last.id)||0);
   box.scrollTop = box.scrollHeight;
   box.querySelectorAll('[data-chat-del]').forEach(btn => {
