@@ -5172,3 +5172,24 @@ body.reduced-motion .reel.spinning .reel-track,
 body.animations-off .reel.spinning .reel-track {
   filter: none !important;
 }
+
+
+/* Status bar cleanup */
+.cabinet-footer {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+.cabinet-footer .footer-col { min-width: 0; }
+.cabinet-footer .footer-col-left { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.cabinet-footer .footer-col-center { justify-self: center; text-align: center; }
+.cabinet-footer .footer-col-right { justify-self: end; text-align: right; }
+.cabinet-footer .status-pip,
+.status-pip {
+  width: 7px; height: 7px;
+  background: var(--gold) !important;
+  box-shadow: none !important;
+}

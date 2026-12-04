@@ -1779,7 +1779,7 @@ function renderWinLineOverlay(wins, winTier='small'){
 function renderUI() {
   $('balanceValue').textContent=fmt(state.balance);$('betValue').textContent=fmt(BETS[state.betIndex]);$('winValue').textContent=fmt(state.lastWin);
   $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE · ×${state.freeMult}`:'';
-  $('spinCountLabel').textContent=`SPINS ${String(state.spins).padStart(5,'0')}`;
+  $('spinCountLabel').textContent = `${state.spins} ${state.spins === 1 ? 'Spin' : 'Spins'}`;
   const playerName = (state.player||'GAST');
 $('playerLabel').textContent=playerName.toUpperCase()||'GAST';
 const topAvatar=$('topAvatar'); if(topAvatar) topAvatar.textContent = (playerName.trim().charAt(0)||'G').toUpperCase();
@@ -2698,7 +2698,7 @@ function startSpin(){
   if(!isFree&&!state.god&&state.balance<bet){toast('Nicht genug Coins für diesen Einsatz.');audio('error',.5);if(state.balance<BETS[0]&&!state.admin)showGameOver('Keine Coins mehr.');return;}
   if(!isFree&&!state.god)state.balance-=bet;if(isFree)state.freeSpins--;
   hideWinBanner(); clearWinLineOverlay(); if(winAnimFrame){cancelAnimationFrame(winAnimFrame);winAnimFrame=null;}
-  state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.55);$('spinStatus').textContent=state.turbo?'TURBO':'DIE WALZEN LAUFEN';
+  state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.55);$('spinStatus').textContent=state.turbo?'Turbo':'Läuft...';
   let outcome;
   if(state.forceJackpot){outcome=forcePattern('crown');state.forceJackpot=false;}
   else if(state.guaranteedCommieWinIn > 0 && isFree){
@@ -3266,7 +3266,7 @@ function finishSpin(grid,bet,isFree){
   const bigWin = winTier==='big' || winTier==='mega';
   const megaWin = winTier==='mega';
   renderGrid(result.wins, {bigWin, megaWin, winTier});renderLineHighlights(result.wins, winTier);renderWinLineOverlay(result.wins, winTier);setMessage(state.lastResult);
-  state.spinning=false;$('spinStatus').textContent=result.total?'GEWINN!':'BEREIT';renderUI();save();
+  state.spinning=false;$('spinStatus').textContent=result.total?'Gewinn!':'Bereit';renderUI();save();
   if (cloud?.enabled && cloud?.user) { cloud.flush().catch(()=>{}); }
   if(result.total>0){ showWinBanner(result.total, winTier); animateWinAmount(result.total, winTier); }
   if(state.communist){state.communistSpins++;state.communistSpinsLeft=Math.max(0,10-state.communistSpins);const left=state.communistSpinsLeft;if([5,3,2,1].includes(left)&&!state.warningsSeen.includes(left)){state.warningsSeen.push(left);toast(`ACHTUNG: ${left} SPIN${left===1?'':'S'} BIS ZUM FINALE!`);audio('tick',.6);}
