@@ -1479,3 +1479,5 @@ body {
 .luck-panel{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
 .luck-panel input[type=range]{width:100%;margin-top:8px}
 .luck-panel-note{margin-top:6px;font-size:11px;color:#b8b1aa}
+
+.admin-version{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);text-align:right;font-size:11px;color:#a9a39c}
