@@ -2203,6 +2203,7 @@ async function loadAdminAuditLog(){
   }
 }
 
+function openAdminDrawer(){ showAdmin(); }
 function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI();
   const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts;
   const ab=$('refreshAuditBtn'); if(ab) ab.onclick=loadAdminAuditLog;
