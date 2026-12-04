@@ -1702,6 +1702,7 @@ function renderUI() {
   const musicLabel=$('musicLabel');
   if(musicLabel)musicLabel.textContent=state.musicEnabled?'MUSIK AN':'MUSIK AUS';
   $('spinBtn').disabled=state.spinning||state.gameOver;
+  renderXpUI(true);
   $('adminBalance').textContent=fmt(state.balance);$('adminPlayer').textContent=state.player||'GAST';$('adminSpins').textContent=state.spins;$('adminMode').textContent=state.communist?'KOMMUNISMUS':state.god?'GOD':'STANDARD';
   const luckVal = (Number.isFinite(Number(state.luckMult)) ? Number(state.luckMult) : 1);
   const luckSlider = $('luckMultSlider'); if (luckSlider && document.activeElement !== luckSlider) luckSlider.value = String(luckVal);
@@ -2622,8 +2623,7 @@ async function rollJackpotServerSide(){
       state.totalWon = Math.max(0, Math.round(Number(state.totalWon)||0) + Math.max(0, Math.round(amount)));
       if(amount > (Number(state.biggestWin)||0)) state.biggestWin = Math.max(0, Math.round(amount));
       state.jackpotHits = Math.max(0, Math.round(Number(state.jackpotHits)||0) + 1);
-      state.xp = Math.max(0, Math.round(Number(state.xp)||0) + 250);
-      state.level = Math.max(1, Math.floor(state.xp / 1000) + 1);
+      // XP/Level serverseitig (RPC)
       state.lastResult = `JACKPOT! ${tier.toUpperCase()} +${formatCoinsShort(amount)} COINS`;
       pulseJackpotCard(tier);
       showJackpotWin(tier, amount);
@@ -2721,6 +2721,119 @@ function updateBonusBadge(){
   }
 }
 
+function getLevelInfo(xp=state.xp, level=state.level){
+  const safeXp = Math.max(0, Math.round(Number(xp)||0));
+  const safeLevel = Math.max(1, Math.round(Number(level)||Math.floor(safeXp/1000)+1));
+  const inLevel = safeXp % 1000;
+  const pct = Math.max(0, Math.min(100, (inLevel/1000)*100));
+  return { xp:safeXp, level:safeLevel, inLevel, pct, next:1000, toNext: 1000 - inLevel };
+}
+
+function getLevelReward(level){
+  const l = Math.max(1, Math.round(Number(level)||1));
+  // Virtuelle Belohnungen nur kosmetisch/info
+  if(l >= 50) return 'Titel: Casino-Legende + goldener Rahmen';
+  if(l >= 25) return 'Titel: High Roller + violetter Rahmen';
+  if(l >= 10) return 'Titel: Profi + Neon-Rahmen';
+  if(l >= 5) return 'Titel: Aufsteiger + Silber-Rahmen';
+  return 'Titel: Rookie + Starter-Badge';
+}
+
+function renderXpUI(anim=true){
+  const info = getLevelInfo();
+  const badge = $('levelBadge');
+  const fill = $('xpBarFill');
+  const text = $('xpText');
+  if(badge) badge.textContent = `LVL ${info.level}`;
+  if(text) text.textContent = `${fmt(info.inLevel)} / 1000 XP`;
+  if(fill){
+    if(!anim) fill.style.transition = 'none';
+    fill.style.width = `${info.pct}%`;
+    if(!anim) { fill.offsetHeight; fill.style.transition = ''; }
+  }
+}
+
+function showLevelUp(level, rewardText){
+  let el = document.getElementById('levelUpOverlay');
+  if(!el){
+    el = document.createElement('div');
+    el.id='levelUpOverlay';
+    el.className='level-up-overlay';
+    el.innerHTML = `
+      <div class="level-up-card" role="dialog" aria-modal="true">
+        <div class="level-up-kicker">LEVEL UP</div>
+        <div class="level-up-level" id="levelUpLevel">1</div>
+        <div class="level-up-reward" id="levelUpReward"></div>
+        <div class="level-up-sub">XP wird serverseitig berechnet und vergeben (nur virtuelle Belohnungen).</div>
+        <div class="modal-actions" style="justify-content:center;margin-top:18px">
+          <button class="primary-btn" id="levelUpClose" type="button">WEITER</button>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click',(e)=>{ if(e.target===el) hideLevelUp(); });
+    el.querySelector('#levelUpClose').onclick = hideLevelUp;
+  }
+  $('levelUpLevel').textContent = String(level);
+  $('levelUpReward').textContent = `Belohnung: ${rewardText || getLevelReward(level)}`;
+  el.classList.add('show');
+  audio('win2', .75);
+  setTimeout(()=>audio('fs', .5), 180);
+}
+function hideLevelUp(){
+  const el=document.getElementById('levelUpOverlay');
+  if(el) el.classList.remove('show');
+}
+
+function showLevelsOverview(){
+  const cur = Math.max(1, Math.round(Number(state.level)||1));
+  const milestones = [1,2,3,5,10,15,20,25,30,50];
+  const items = milestones.map(l=>{
+    const unlocked = cur >= l;
+    const current = cur === l;
+    return `<div class="level-item ${current?'current':''} ${!unlocked?'locked':''}">
+      <div class="li-top"><span class="li-lvl">Level ${l}</span><span class="li-badge">${current?'AKTUELL':(unlocked?'FREI':'GESPERRT')}</span></div>
+      <div class="li-xp">Ab ${fmt((l-1)*1000)} XP</div>
+      <div class="li-xp" style="margin-top:6px;color:#e9ddbf">Belohnung: ${escapeHtml(getLevelReward(l))}</div>
+    </div>`;
+  }).join('');
+  openModal(`<div class="eyebrow">LEVEL & XP</div>
+    <h2>Level-Übersicht</h2>
+    <p>XP werden serverseitig für Spielaktivitäten vergeben. Belohnungen sind virtuell.</p>
+    <div class="profile-level-row"><span class="profile-level-badge">LEVEL ${cur}</span><span class="profile-xp-text">${fmt(Math.max(0,Number(state.xp)||0))} XP gesamt</span></div>
+    <div class="profile-xp-bar" style="margin-top:10px"><div class="profile-xp-fill" style="width:${getLevelInfo().pct}%"></div></div>
+    <div class="levels-grid">${items}</div>
+    <div class="modal-actions"><button class="primary-btn" id="closeLevels">SCHLIESSEN</button></div>`, 'levels-modal');
+  const c=$('closeLevels'); if(c) c.onclick=closeModal;
+}
+
+async function awardXpServerSide(ctx){
+  if(!supabaseClient) return null;
+  try{
+    const payload = {
+      p_spin_seq: Math.max(0, Math.round(Number(state.spins)||0)),
+      p_total_win: Math.max(0, Math.round(Number(ctx?.totalWin)||0)),
+      p_has_bonus: !!ctx?.hasBonus,
+      p_has_scatter: !!ctx?.hasScatter,
+      p_jackpot: !!ctx?.jackpot
+    };
+    const { data, error } = await supabaseClient.rpc('award_xp', payload);
+    if(error) throw error;
+    if(!data || data.ok === false) return data;
+    const oldLevel = Math.max(1, Math.round(Number(state.level)||1));
+    if(Number.isFinite(Number(data.xp))) state.xp = Math.max(0, Math.round(Number(data.xp)));
+    if(Number.isFinite(Number(data.level))) state.level = Math.max(1, Math.round(Number(data.level)));
+    renderXpUI(true);
+    save();
+    if(data.leveled_up || state.level > oldLevel){
+      showLevelUp(state.level, getLevelReward(state.level));
+    }
+    return data;
+  }catch(e){
+    console.warn('award_xp RPC unavailable:', e?.message || e);
+    return null;
+  }
+}
+
 async function logSpinResult(result, bet, isFree){
   if(!supabaseClient) return;
   try{
@@ -2784,9 +2897,7 @@ function finishSpin(grid,bet,isFree){
   state.totalLost = Math.max(0, Math.round(Number(state.totalLost)||0) + Math.max(0, Math.round(spent)));
   if(result.total > (Number(state.biggestWin)||0)) state.biggestWin = Math.max(0, Math.round(result.total));
   if(state.bonusEvent) state.bonusHits = Math.max(0, Math.round(Number(state.bonusHits)||0) + 1);
-  const xpGain = 10 + (result.total>0 ? Math.min(120, Math.floor(result.total/250)) : 0) + (state.bonusEvent ? 15 : 0) + (result.scatter ? 20 : 0);
-  state.xp = Math.max(0, Math.round(Number(state.xp)||0) + xpGain);
-  state.level = Math.max(1, Math.floor(state.xp / 1000) + 1);
+  // XP/Level werden serverseitig vergeben (siehe award_xp RPC). Kein clientseitiges Hochrechnen als Quelle.
   const multNote = (bonusMult>1 ? ` · BONUS x${bonusMult}` : '');
   state.lastResult=result.total?`GEWINN ${fmt(result.total)} COINS${multNote}${result.scatter?` +${result.scatter.fs} FREISPIELE`:''}`:(state.bonusEvent?`Kein Gewinn · ${state.bonusEvent.label} aktiv`:'Kein Gewinn - die nächste Runde wartet.');
   if(result.scatter){state.freeSpins+=result.scatter.fs;}
@@ -2800,13 +2911,20 @@ function finishSpin(grid,bet,isFree){
     if(left===0){setTimeout(startCapitalistFinale,900);return;}}
   // Spin-Ergebnis protokollieren (Nachvollziehbarkeit, optional)
   logSpinResult(result, bet, isFree);
+  const hadBonusEvent = !!state.bonusEvent;
+  const hadScatter = !!result.scatter;
   // Bonus-Event Status zurücksetzen (Event war nur für diesen Spin)
   state.activeSpinMultiplier = 1;
   state.bonusEvent = null;
   updateBonusBadge();
   if(state.balance<BETS[0]&&!state.freeSpins&&!state.admin&&!state.god){setTimeout(()=>showGameOver('Dein Kontostand ist aufgebraucht.'),700); /* trotzdem Jackpot-Roll nicht nötig */ }
   // Serverseitige Jackpot-Berechnung (nur virtuelle Coins). Ergebnis darf nicht vom Client bestimmt werden.
-  rollJackpotServerSide().finally(()=>{
+  rollJackpotServerSide().then((jp)=>{
+    // Serverseitige XP/Level-Vergabe (nur virtuelle Belohnungen)
+    awardXpServerSide({ totalWin: result.total, hasBonus: hadBonusEvent, hasScatter: hadScatter, jackpot: !!(jp && jp.hit) }).catch(()=>{});
+  }).catch(()=>{
+    awardXpServerSide({ totalWin: result.total, hasBonus: hadBonusEvent, hasScatter: hadScatter, jackpot: false }).catch(()=>{});
+  }).finally(()=>{
     if(state.auto&&!state.gameOver&&!state.spinning){
       clearTimeout(autoTimer);autoTimer=setTimeout(startSpin,state.turbo?240:620);
     }
@@ -3604,6 +3722,7 @@ function setupEvents(){
   window.addEventListener('pointerdown', unlockOnce, {passive:true});
   window.addEventListener('keydown', unlockOnce);
   $('spinBtn').addEventListener('click',startSpin);$('betDown').addEventListener('click',()=>changeBet(-1));$('betUp').addEventListener('click',()=>changeBet(1));$('maxBetBtn').addEventListener('click',maxBet);
+  const levelsBtn=$('levelsBtn'); if(levelsBtn) levelsBtn.addEventListener('click', ()=>{ audio('click',.25); showLevelsOverview(); });
   $('turboBtn').addEventListener('click',()=>{state.turbo=!state.turbo;renderUI();audio('click',.25);});$('autoBtn').addEventListener('click',toggleAuto);$('infoBtn').addEventListener('click',showInfo);
   const leaderboardBtn=$('leaderboardBtn'); if(leaderboardBtn) leaderboardBtn.addEventListener('click', showLeaderboard);
   const chatBtn=$('chatBtn'); if(chatBtn) chatBtn.addEventListener('click', showGlobalChat);
