@@ -1704,6 +1704,9 @@ function runCommand(raw){
 }
 
 function forcePattern(symbol='crown'){const g=randomGrid();for(let c=0;c<COLS;c++)g[c][1]=symbol;return g;}
+function changeBet(delta){const next=clamp(state.betIndex+delta,0,BETS.length-1);if(next===state.betIndex)return;state.betIndex=next;renderUI();save();audio('click',.25);}
+function maxBet(){let i=BETS.length-1;while(i>0&&BETS[i]>state.balance&&!state.god)i--;state.betIndex=i;renderUI();save();toast('Maximal möglicher Einsatz gesetzt.');audio('click',.25);}
+
 function startSpin(){
   if(state.spinning||state.gameOver||state.currentModal==='jonas-intro'||state.currentModal==='jonas-cinematic-modal'||state.currentModal==='jonas-gameover-modal'||state.currentModal==='commie-modal'||state.currentModal==='finale-screen')return;
   unlockAudio();if(state.musicEnabled && !state.musicStarted)startMusic(state.communist?'communist_theme':'capitalist_theme');
