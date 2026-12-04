@@ -5128,3 +5128,41 @@ body.reduced-motion *::after {
 .symbol-cell svg * {
   vector-effect: non-scaling-stroke;
 }
+
+
+/* Win highlight */
+.reels:has(.symbol-cell.winning) .symbol-cell:not(.winning),
+.cabinet-inner:has(.symbol-cell.winning) .symbol-cell:not(.winning) {
+  opacity: .4 !important;
+  transition: opacity 180ms ease;
+}
+.reels:has(.symbol-cell.winning) .symbol-cell.winning,
+.cabinet-inner:has(.symbol-cell.winning) .symbol-cell.winning {
+  opacity: 1 !important;
+  z-index: 2;
+}
+.symbol-cell.winning {
+  box-shadow: 0 0 0 2px rgba(232,194,106,.85), 0 0 0 6px rgba(232,194,106,.10) !important;
+  border-color: rgba(232,194,106,.55) !important;
+  animation: winPulseRing 900ms ease-in-out infinite !important;
+  filter: none !important;
+}
+.symbol-cell.winning::after {
+  border-color: rgba(232,194,106,.45) !important;
+}
+@keyframes winPulseRing {
+  0%,100% { box-shadow: 0 0 0 2px rgba(232,194,106,.85), 0 0 0 6px rgba(232,194,106,.08); }
+  50% { box-shadow: 0 0 0 2px rgba(242,210,131,.95), 0 0 0 10px rgba(232,194,106,.16); }
+}
+.win-line-path {
+  stroke-width: 2.2 !important;
+  opacity: .95;
+  animation: winLineDraw 600ms cubic-bezier(.2,.8,.2,1) forwards !important;
+}
+.win-line-shadow {
+  stroke-width: 5 !important;
+  opacity: .18 !important;
+}
+.win-line-dot {
+  fill: #f2d283 !important;
+}

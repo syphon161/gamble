@@ -1726,11 +1726,7 @@ function renderWinLineOverlay(wins, winTier='small'){
   const grad = document.createElementNS(ns,'linearGradient');
   const gid = 'wlg';
   grad.setAttribute('id', gid); grad.setAttribute('x1','0%'); grad.setAttribute('y1','0%'); grad.setAttribute('x2','100%'); grad.setAttribute('y2','0%');
-  const stops = winTier==='mega'
-    ? [['0%','#fff7cf'],['45%','#ffd978'],['100%','#b8ffea']]
-    : winTier==='big'
-    ? [['0%','#fff2c0'],['50%','#f0c96e'],['100%','#d9b5ff']]
-    : [['0%','#ffe9a8'],['100%','#d8b86a']];
+  const stops = [['0%','#fff1bf'],['50%','#f0d27a'],['100%','#d7ae58']];
   stops.forEach(([o,c])=>{ const st=document.createElementNS(ns,'stop'); st.setAttribute('offset',o); st.setAttribute('stop-color',c); grad.appendChild(st); });
   const filter = document.createElementNS(ns,'filter');
   filter.setAttribute('id','wlgGlow');
