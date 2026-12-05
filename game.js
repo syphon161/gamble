@@ -3176,6 +3176,15 @@ const CHAT_BADGES = {
   elite: { label:'Elite', icon:'★' },
 };
 
+function badgeSvg(id, size=44){
+  const common = `width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"`;
+  if(id==='spark') return `<svg ${common}><defs><linearGradient id="gSpark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f6e7a8"/><stop offset="100%" stop-color="#cfa84a"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="rgba(216,184,106,.10)" stroke="rgba(216,184,106,.45)"/><path d="M12 5l1.2 3.2L16.5 9.5l-3.3 1.3L12 14l-1.2-3.2L7.5 9.5l3.3-1.3L12 5Z" fill="url(#gSpark)"/></svg>`;
+  if(id==='crown') return `<svg ${common}><defs><linearGradient id="gCrown" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7e8a6"/><stop offset="100%" stop-color="#d2a84e"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="rgba(216,184,106,.10)" stroke="rgba(216,184,106,.45)"/><path d="M7 15h10l-1-6-2.2 2.2L12 8l-1.8 3.2L8 9l-1 6Z" fill="url(#gCrown)" stroke="#8a6a22" stroke-width=".6"/></svg>`;
+  if(id==='diamond') return `<svg ${common}><defs><linearGradient id="gDia" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3bf"/><stop offset="100%" stop-color="#d8b86a"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="rgba(216,184,106,.10)" stroke="rgba(216,184,106,.45)"/><path d="M8 9l4-3 4 3-4 9-4-9Z" fill="url(#gDia)" stroke="#8a6a22" stroke-width=".6"/><path d="M8 9h8l-4 9-4-9Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".6"/></svg>`;
+  if(id==='elite') return `<svg ${common}><defs><linearGradient id="gElite" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0a8"/><stop offset="100%" stop-color="#d4a93f"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="rgba(216,184,106,.10)" stroke="rgba(216,184,106,.45)"/><path d="M12 5.5l1.8 3.7 4.1.6-3 2.9.7 4.1-3.6-1.9-3.6 1.9.7-4.1-3-2.9 4.1-.6L12 5.5Z" fill="url(#gElite)" stroke="#8a6a22" stroke-width=".6"/></svg>`;
+  return '';
+}
+
 function getDailyRewardForDay(day){
   const d = Math.max(1, Math.min(7, Math.round(Number(day)||1)));
   return DAILY_REWARDS[d-1] || 500;
@@ -3244,7 +3253,7 @@ function renderDailyRewardModal(stateData){
     const unlocked = hasCosmetic(cos.type, cos.id);
     const cls = ['daily-day', claimed ? 'claimed':'', isToday ? 'today':'', (isToday && canClaim) ? 'can-claim':''].filter(Boolean).join(' ');
     const icon = cos.type === 'badge'
-      ? `<svg class="daily-cos-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.9 6.2 20l1.1-6.6L2.6 8.8l6.5-.9L12 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`
+      ? badgeSvg(cos.id, 40)
       : `<svg class="daily-cos-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
     return `<div class="${cls}">
       <span class="day-num">TAG ${day}</span>
@@ -3265,7 +3274,8 @@ function renderDailyRewardModal(stateData){
   const badgeOptions = Object.keys(CHAT_BADGES).filter(id => id==='none' || c.unlockedBadges.includes(id)).map(id=>{
     const o = CHAT_BADGES[id];
     const active = c.badge === id;
-    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-badge="${escapeHtml(id)}">${o.icon ? `<span class="cos-badge-icon">${escapeHtml(o.icon)}</span>`:''}${escapeHtml(o.label)}</button>`;
+    const img = (id!=='none') ? `<span class="cos-badge-icon">${badgeSvg(id,18)}</span>` : '';
+    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-badge="${escapeHtml(id)}">${img}${escapeHtml(o.label)}</button>`;
   }).join('');
 
   openModal(`<div class="eyebrow">TÄGLICHE BELOHNUNG</div>
@@ -3365,8 +3375,9 @@ async function claimDailyReward(){
     animateDailyClaim(claimedDay);
     const note = $('dailyClaimNote');
     const cos = getDailyCosmeticForDay(claimedDay);
-    if(note) note.innerHTML = `Belohnung abgeholt: <b style="color:#f0d78a">+${fmt(Number(data.reward)||0)} Coins</b> (Tag ${claimedDay})${cos ? ` · ${escapeHtml(cos.label)}` : ''}`;
-    toast(`Daily Reward: +${fmt(Number(data.reward)||0)} Coins`);
+    const cosImg = (cos && cos.type === 'badge') ? `<span class="daily-unlock-badge">${badgeSvg(cos.id, 28)}</span>` : '';
+    if(note) note.innerHTML = `Belohnung abgeholt: <b style="color:#f0d78a">+${fmt(Number(data.reward)||0)} Coins</b> (Tag ${claimedDay})${cos ? `<span class="daily-unlock-inline">${cosImg}<span>Freigeschaltet: ${escapeHtml(cos.label)}</span></span>` : ''}`;
+    toast(`Daily Reward: +${fmt(Number(data.reward)||0)} Coins${cos && cos.type==='badge' ? ' + Badge!' : ''}`);
     // Refresh modal state after animation
     setTimeout(async ()=>{
       try{ const s = await fetchDailyRewardState(); renderDailyRewardModal(s); }catch(_){}

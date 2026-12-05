@@ -6790,3 +6790,11 @@ body.animations-off .skeleton::after{
 .top-avatar-img{
   width:100%; height:100%; object-fit:cover; display:block;
 }
+
+
+/* Badge unlock visuals */
+.daily-day-icon svg{ width:34px; height:34px; display:block; }
+.daily-unlock-inline{ display:inline-flex; align-items:center; gap:8px; margin-left:8px; vertical-align:middle; }
+.daily-unlock-badge{ display:inline-flex; align-items:center; justify-content:center; }
+.daily-unlock-badge svg{ display:block; }
+.cos-chip .cos-badge-icon svg{ width:18px; height:18px; display:block; }
