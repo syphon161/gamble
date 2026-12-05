@@ -7382,3 +7382,72 @@ body.animations-off .skeleton::after{
 .daily-day.claimed .day-status{ color:var(--gold); background:rgba(216,184,106,.08); border-color:rgba(216,184,106,.18); }
 .daily-day.can-claim .day-status{ color:#111; background:var(--gold); border-color:var(--gold); }
 .daily-day.today:not(.can-claim) .day-status{ color:var(--text-2); }
+
+
+/* Avatar/profile fixes */
+.profile-avatar-img{
+  width:84px !important;
+  height:84px !important;
+  min-width:84px !important;
+  min-height:84px !important;
+  border-radius:50% !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  background:rgba(255,255,255,.04) !important;
+  padding:4px !important;
+  border:1px solid rgba(216,184,106,.35) !important;
+  box-shadow:none !important;
+  flex:0 0 84px !important;
+  display:block !important;
+}
+.profile-avatar-fallback{
+  width:84px !important; height:84px !important; flex:0 0 84px !important;
+}
+.top-avatar-img{
+  width:100% !important; height:100% !important;
+  object-fit:contain !important; object-position:center !important;
+  background:rgba(255,255,255,.04) !important;
+  padding:2px !important; border-radius:50% !important; display:block !important;
+}
+.admin-account-avatar img, img.admin-account-avatar{
+  object-fit:contain !important; background:rgba(255,255,255,.04) !important; padding:1px !important;
+}
+.avatar-choice-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin-top:14px;
+}
+.avatar-choice-btn{
+  width:100%;
+  min-height:48px;
+  justify-content:center;
+}
+.starter-avatar-grid-modal{
+  max-height:min(52vh, 420px);
+  overflow:auto;
+  padding-right:4px;
+}
+.starter-avatar{
+  aspect-ratio:1/1;
+  padding:6px !important;
+  border-radius:14px !important;
+  background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  cursor:pointer;
+}
+.starter-avatar img{
+  width:100% !important; height:100% !important; object-fit:contain !important; border-radius:10px !important;
+  background:transparent !important;
+}
+.starter-avatar:focus-visible,
+.cos-chip:focus-visible{
+  outline:2px solid rgba(216,184,106,.85) !important;
+  outline-offset:2px;
+}
+.cos-chip{
+  pointer-events:auto !important;
+  position:relative;
+  z-index:1;
+}
+.cosmetics-block, .daily-cos-chips, .daily-cos-group{ position:relative; z-index:1; }

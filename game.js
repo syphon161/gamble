@@ -2800,6 +2800,10 @@ const NAME_COLORS = {
   gold: { label:'Gold', color:'#e6c76a' },
   silver: { label:'Silber', color:'#d7dbe2' },
   ruby: { label:'Rubin', color:'#e58a8a' },
+  sky: { label:'Blau', color:'#7fb6ff' },
+  mint: { label:'Mint', color:'#7fd6b2' },
+  rose: { label:'Rosé', color:'#e7a3b5' },
+  amber: { label:'Amber', color:'#f0b06a' },
 };
 const CHAT_BADGES = {
   none: { label:'Keins', icon:'' },
@@ -2917,7 +2921,8 @@ function renderDailyRewardModal(stateData){
   }).join('');
 
   const c = ensureCosmetics();
-  const colorOptions = Object.keys(NAME_COLORS).filter(id => id==='default' || c.unlockedColors.includes(id)).map(id=>{
+  const STANDARD_NAME_COLORS = ['default','silver','sky','mint','rose','amber'];
+  const colorOptions = Object.keys(NAME_COLORS).filter(id => STANDARD_NAME_COLORS.includes(id) || c.unlockedColors.includes(id)).map(id=>{
     const o = NAME_COLORS[id];
     const active = c.nameColor === id;
     const dot = id==='default' ? '' : `<span class="cos-dot" style="--cos:${o.color}"></span>`;
@@ -3338,20 +3343,9 @@ function showProfile(key, opts = {}){
     : `<div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>`;
   const statsHtml = profile.stats.map(([k,v])=>`<div class="profile-stat-card"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
   const c = ensureCosmetics();
-  const starterAvatars = Array.from({length:25}, (_,i)=>`assets/avatars/avatar-${String(i+1).padStart(2,'0')}.svg`);
-  const avatarPickHtml = isYou ? `
-    <div class="cosmetics-block">
-      <div class="daily-cos-title">Profilbild (Starter)</div>
-      <div class="starter-avatar-grid">
-        ${starterAvatars.map((src,i)=>{
-          const active = (state.avatarUrl||'') === src;
-          return `<button type="button" class="starter-avatar ${active?'active':''}" data-avatar-pick="${esc(src)}" aria-label="Avatar ${i+1}">
-            <img src="${src}" alt="" loading="lazy">
-          </button>`;
-        }).join('')}
-      </div>
-    </div>` : '';
-  const colorOptions = Object.keys(NAME_COLORS).filter(id => id==='default' || c.unlockedColors.includes(id)).map(id=>{
+  const avatarPickHtml = '';
+  const STANDARD_NAME_COLORS = ['default','silver','sky','mint','rose','amber'];
+  const colorOptions = Object.keys(NAME_COLORS).filter(id => STANDARD_NAME_COLORS.includes(id) || c.unlockedColors.includes(id)).map(id=>{
     const o = NAME_COLORS[id]; const active = c.nameColor===id;
     const dot = id==='default' ? '' : `<span class="cos-dot" style="--cos:${o.color}"></span>`;
     return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-color="${esc(id)}">${dot}${esc(o.label)}</button>`;
@@ -3395,7 +3389,6 @@ function showProfile(key, opts = {}){
       </div>
     </div>
     ${avatarAction}
-    ${avatarPickHtml}
     ${cosmeticsHtml}
     <div class="profile-stats-grid">${statsHtml}</div>
     <p style="font-size:12px;color:#b8b1aa;margin-top:10px">${esc(profile.note)}</p>
@@ -3513,12 +3506,55 @@ async function uploadOwnAvatar(file){
   }
 }
 
-function openAvatarPicker(){
+function openAvatarUploadPicker(){
   const inp = document.createElement('input');
   inp.type = 'file';
   inp.accept = 'image/png,image/jpeg,image/webp,image/gif';
   inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) uploadOwnAvatar(f); };
   inp.click();
+}
+
+function openStarterAvatarPicker(){
+  const starterAvatars = Array.from({length:25}, (_,i)=>`assets/avatars/avatar-${String(i+1).padStart(2,'0')}.svg`);
+  const current = (state.avatarUrl||'').trim();
+  const grid = starterAvatars.map((src,i)=>{
+    const active = current === src;
+    return `<button type="button" class="starter-avatar ${active?'active':''}" data-avatar-pick="${escapeHtml(src)}" aria-label="Starter-Profilbild ${i+1}" aria-pressed="${active?'true':'false'}">
+      <img src="${src}" alt="" loading="lazy">
+    </button>`;
+  }).join('');
+  openModal(`<div class="eyebrow">PROFILBILD</div>
+    <h2>Starter-Profilbild auswählen</h2>
+    <p>Wähle ein Standard-Profilbild aus dem vorhandenen Set.</p>
+    <div class="starter-avatar-grid starter-avatar-grid-modal">${grid}</div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="avatarChoiceBack" type="button">ZURÜCK</button>
+      <button class="primary-btn" id="avatarChoiceDone" type="button">FERTIG</button>
+    </div>`, 'profile-modal avatar-choice-modal');
+  $('avatarChoiceBack').onclick = ()=>{ audio('click',.2); showProfile('__player'); };
+  $('avatarChoiceDone').onclick = ()=>{ audio('click',.2); showProfile('__player'); };
+  document.querySelectorAll('[data-avatar-pick]').forEach(b=> b.onclick = ()=>{
+    state.avatarUrl = b.getAttribute('data-avatar-pick') || '';
+    save(); renderUI();
+    toast('Profilbild übernommen.');
+    showProfile('__player');
+  });
+}
+
+function openAvatarPicker(){
+  openModal(`<div class="eyebrow">PROFILBILD</div>
+    <h2>Profilbild ändern</h2>
+    <p>Wähle eine Option.</p>
+    <div class="avatar-choice-actions">
+      <button class="primary-btn avatar-choice-btn" id="avatarChooseUpload" type="button">Hochladen</button>
+      <button class="ghost-btn avatar-choice-btn" id="avatarChooseStarter" type="button">Starter-Profilbild auswählen</button>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="avatarChoiceCancel" type="button">ABBRECHEN</button>
+    </div>`, 'profile-modal avatar-choice-modal');
+  $('avatarChoiceCancel').onclick = ()=>{ audio('click',.2); showProfile('__player'); };
+  $('avatarChooseUpload').onclick = ()=>{ audio('click',.2); openAvatarUploadPicker(); };
+  $('avatarChooseStarter').onclick = ()=>{ audio('click',.2); openStarterAvatarPicker(); };
 }
 
 let _chatRenderSig = '';
