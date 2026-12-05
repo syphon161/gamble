@@ -2700,6 +2700,17 @@ async function adminAdjustBalance({delta=0, setValue=null, reason='' } = {}){
   return data;
 }
 
+function adminGiveXp(amount){
+  const add = Math.max(1, Math.round(Number(amount)||0));
+  const oldLevel = Math.max(1, Math.round(Number(state.level)||1));
+  state.xp = Math.max(0, Math.round(Number(state.xp)||0)) + add;
+  state.level = Math.max(1, Math.floor(state.xp / 1000) + 1);
+  renderXpUI(true); renderUI(); save();
+  if(state.level > oldLevel){ try{ showLevelUp(state.level, getLevelReward(state.level)); }catch(_){} }
+  commandLog(`+${fmt(add)} XP hinzugefügt.`);
+  toast(`+${fmt(add)} XP`);
+}
+
 async function adminAction(action){
   if(!isHeadAdmin()){ toast('Keine Admin-Berechtigung.'); return; }
   try{ logAdminAction('admin_action', 'local', String(action||''), {action:String(action||'')}); }catch(_){}
@@ -2718,6 +2729,10 @@ async function adminAction(action){
       catch(e){ console.warn(e); commandLog('Coins-Update fehlgeschlagen (Server-Check).'); toast('Aktion fehlgeschlagen.'); }
       break;
     case 'freespins':state.freeSpins+=10;renderUI();commandLog('10 Freispiele hinzugef\u00fcgt.');break;
+    case 'xp':
+      if (!(await uiConfirm({title:'XP geben', message:'Wirklich +1.000 XP hinzufügen?', confirmText:'Hinzufügen', cancelText:'Abbrechen', danger:false}))) return;
+      adminGiveXp(1000);
+      break;
     case 'jackpot':state.forceJackpot=true;commandLog('Jackpot f\u00fcr den n\u00e4chsten Spin vorgemerkt.');toast('Jackpot bereit.');break;
         case 'reset':
       if (!(await uiConfirm({title:'Spiel neu starten', message:'Spielstand wirklich zurücksetzen?', confirmText:'Zurücksetzen', cancelText:'Abbrechen', danger:true}))) return;
@@ -2740,6 +2755,7 @@ async function runCommand(raw){
         break;
       case 'bet':{const i=BETS.reduce((best,b,idx)=>Math.abs(b-n)<Math.abs(BETS[best]-n)?idx:best,0);state.betIndex=i;renderUI();commandLog(`Einsatz auf ${fmt(BETS[i])} gesetzt.`);break;}
       case 'fs':state.freeSpins+=clamp(n,0,1000);renderUI();commandLog(`${fmt(n)} Freispiele hinzugef\u00fcgt.`);break;
+      case 'xp': if(Number.isFinite(n) && n>0){ adminGiveXp(Math.trunc(n)); } else { commandLog('Nutzung: xp <anzahl>'); } break;
       case 'god':state.god=!state.god;commandLog(`God Mode ${state.god?'AN':'AUS'}.`);break;
       case 'luck':commandLog('Gl\u00fccksboost ist in der Web Edition nicht aktiv.');break;
       case 'win':
@@ -2750,7 +2766,7 @@ async function runCommand(raw){
       case 'kapitalismus':case 'finale':adminAction('finale');break;
       case 'jonas':adminAction('jonas-toggle');break;
       case 'jonas_test':case 'jonas-test':adminAction('jonas-test');break;
-      default:commandLog('Unbekannter Befehl. Verf\u00fcgbar: give, set, bet, fs, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
+      default:commandLog('Unbekannter Befehl. Verfügbar: give, set, bet, fs, xp, god, win, jackpot, kommunismus, kapitalismus, jonas, jonas_test.');
     }
   } catch(e) {
     console.warn('Admin command failed', e);
