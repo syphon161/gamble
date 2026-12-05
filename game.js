@@ -3360,8 +3360,8 @@ function showProfile(key, opts = {}){
     return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-title="${esc(id)}">${esc(o.label)}</button>`;
   }).join('');
   const cosmeticsHtml = isYou ? `
-    <div class="cosmetics-block">
-      <div class="daily-cos-title">Chat-Aussehen</div>
+    <div class="profile-section">
+      <div class="profile-section-title">Aussehen</div>
       <div class="daily-cos-group"><div class="daily-cos-label">Namensfarbe</div><div class="daily-cos-chips">${colorOptions}</div></div>
       <div class="daily-cos-group"><div class="daily-cos-label">Badge</div><div class="daily-cos-chips">${badgeOptions}</div></div>
       <div class="daily-cos-group"><div class="daily-cos-label">Titel</div><div class="daily-cos-chips">${titleOptions}</div></div>
@@ -3374,8 +3374,14 @@ function showProfile(key, opts = {}){
     </div>` : '';
   const canDelete = !isYou && isHeadAdmin() && !!opts.userId;
   const avatarAction = isYou
-    ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>`
-    : (canDelete ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="deleteAccountBtn" style="border-color:rgba(255,120,120,.35);color:#ffd7d2">ACCOUNT LÖSCHEN</button></div>` : '');
+    ? `<div class="profile-section profile-actions-section">
+        <div class="profile-section-title">Account</div>
+        <div class="profile-action-row">
+          <button class="ghost-btn" id="changeAvatarBtn" type="button">Profilbild ändern</button>
+          <button class="ghost-btn" id="changeNameBtn" type="button">Name ändern</button>
+        </div>
+      </div>`
+    : (canDelete ? `<div class="profile-section profile-actions-section"><div class="profile-section-title">Aktionen</div><div class="profile-action-row"><button class="ghost-btn" id="deleteAccountBtn" style="border-color:rgba(255,120,120,.35);color:#ffd7d2">ACCOUNT LÖSCHEN</button></div></div>` : '');
   const backFn = typeof opts.back === 'function' ? opts.back : state.modalBack;
   const backLabel = backFn ? 'ZURÜCK' : 'SCHLIESSEN';
   openModal(`<div class="eyebrow">SPIELERPROFIL</div>
@@ -3383,15 +3389,17 @@ function showProfile(key, opts = {}){
       ${avatarHtml}
       <div style="min-width:0;flex:1">
         <h2 style="margin:0 0 4px">${esc(profile.name)}</h2>
-        <p style="margin:0;color:#cfc8be;font-weight:700">${esc(profile.subtitle)}</p>
+        <p class="profile-subtitle">${esc(isYou ? 'Dein Account' : 'Öffentliches Profil')}</p>
         <div class="profile-level-row"><span class="profile-level-badge">LEVEL ${level}</span><span class="profile-xp-text">${xpInLevel} / 1000 XP</span></div>
         <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${xpPct}%"></div></div>
       </div>
     </div>
     ${avatarAction}
     ${cosmeticsHtml}
-    <div class="profile-stats-grid">${statsHtml}</div>
-    <p style="font-size:12px;color:#b8b1aa;margin-top:10px">${esc(profile.note)}</p>
+    <div class="profile-section">
+      <div class="profile-section-title">Statistik</div>
+      <div class="profile-stats-grid">${statsHtml}</div>
+    </div>
     <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">${backLabel}</button></div>`, isYou ? 'profile-modal profile-modal-self' : 'profile-modal', {back: backFn});
   $('closeProfileModal').onclick = () => { if (backFn) { audio('click',.2); backFn(); } else closeModal(); };
   const cab = $('changeAvatarBtn');
