@@ -2905,12 +2905,14 @@ function renderDailyRewardModal(stateData){
     const icon = cos.type === 'badge'
       ? badgeSvg(cos.id, 40)
       : `<svg class="daily-cos-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    const status = claimed ? 'Abgeholt' : ((isToday && canClaim) ? 'Verfügbar' : (isToday ? 'Heute' : 'Gesperrt'));
     return `<div class="${cls}">
       <span class="day-num">TAG ${day}</span>
       <span class="daily-day-icon" aria-hidden="true">${icon}</span>
       <span class="day-reward">${fmt(reward)}</span>
       <span class="day-sub">Coins</span>
       <span class="day-cosmetic ${unlocked?'is-unlocked':''}">${escapeHtml(cos.label)}</span>
+      <span class="day-status">${status}</span>
     </div>`;
   }).join('');
 

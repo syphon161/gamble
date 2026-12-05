@@ -7362,3 +7362,23 @@ body.animations-off .skeleton::after{
 /* XP rail clickability */
 .xp-rail{ position:relative !important; z-index:6 !important; }
 .level-badge-btn{ position:relative; z-index:7; }
+
+
+/* Daily reward status clarity */
+.daily-day{ position:relative; }
+.day-status{
+  display:inline-flex;
+  margin-top:8px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:10px;
+  line-height:1;
+  font-weight:700;
+  letter-spacing:.04em;
+  color:var(--text-3);
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);
+}
+.daily-day.claimed .day-status{ color:var(--gold); background:rgba(216,184,106,.08); border-color:rgba(216,184,106,.18); }
+.daily-day.can-claim .day-status{ color:#111; background:var(--gold); border-color:var(--gold); }
+.daily-day.today:not(.can-claim) .day-status{ color:var(--text-2); }
