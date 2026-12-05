@@ -26,7 +26,7 @@
 
     <div class="top-meta top-status-pill" id="topStatusPill">
       <span class="live-dot" id="connectionDot" aria-hidden="true"></span>
-      <button class="top-profile-link" id="playerProfileBtn" type="button" title="Dein Profil">
+      <button class="top-profile-link" id="playerProfileBtn" type="button" title="Dein Profil" aria-label="Profil öffnen">
         <span class="top-avatar" id="topAvatar">G</span>
         <span class="top-profile-text">
           <span id="playerLabel" class="top-player-name">GAST</span>
@@ -101,7 +101,7 @@
           </div>
         </div>
         <div class="cabinet-footer">
-          <span class="footer-col footer-col-left"><i class="status-pip"></i><span id="spinStatus">Bereit</span></span>
+          <span class="footer-col footer-col-left"><i class="status-pip"></i><span id="spinStatus" role="status" aria-live="polite">Bereit</span></span>
           <span class="footer-col footer-col-center" id="spinCountLabel">0 Spins</span>
           <span class="footer-col footer-col-right">Nur Spielcoins</span>
         </div>

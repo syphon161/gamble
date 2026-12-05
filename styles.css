@@ -10,8 +10,8 @@
   --surface-3: #24242a;
   --stroke: rgba(255,255,255,.09);
   --text: #F5F5F7;
-  --text-2: rgba(245,245,247,.62);
-  --text-3: rgba(245,245,247,.40);
+  --text-2: rgba(245,245,247,.74);
+  --text-3: rgba(245,245,247,.58);
   --gold: #E8C26A;
   --gold-strong: #F2D283;
   --gold-deep: #80613a;
@@ -6656,3 +6656,23 @@ html[data-theme="oled-black"] .admin-drawer{
 .lb-skel-podium{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:6px; }
 .lb-skel-pod{ height:120px; border-radius:14px; }
 .lb-skel-row{ height:52px; border-radius:12px; }
+
+
+/* A11y and performance */
+button, [role="button"]{ -webkit-tap-highlight-color: transparent; }
+.icon-close, .modal-x, .chat-close-btn, .chat-emoji-btn, .chat-send, .ghost-btn, .primary-btn, .top-button, .soft-button, .max-button, .xp-levels-btn {
+  min-height:44px;
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+body.reduced-motion .skeleton::after,
+body.animations-off .skeleton::after{
+  animation:none !important;
+  display:none !important;
+}
