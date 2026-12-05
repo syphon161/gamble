@@ -1828,9 +1828,18 @@ function renderUI() {
   $('freeSpinBadge').textContent=state.freeSpins?`${state.freeSpins} FREISPIELE · ×${state.freeMult}`:'';
   $('spinCountLabel').textContent = `${state.spins} ${state.spins === 1 ? 'Spin' : 'Spins'}`;
   const playerName = (state.player||'GAST');
-$('playerLabel').textContent=playerName.toUpperCase()||'GAST';
-const topAvatar=$('topAvatar'); if(topAvatar) topAvatar.textContent = (playerName.trim().charAt(0)||'G').toUpperCase();
-$('modeLabel').textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
+const playerLabelEl = $('playerLabel'); if (playerLabelEl) playerLabelEl.textContent=playerName.toUpperCase()||'GAST';
+const topAvatar=$('topAvatar');
+if(topAvatar) {
+  const initial = (playerName.trim().charAt(0)||'G').toUpperCase();
+  const url = (state.avatarUrl||'').trim();
+  if (url) {
+    topAvatar.innerHTML = `<img src="${escapeHtml(url)}" alt="" class="top-avatar-img" onerror="this.style.display='none';this.parentElement.textContent='${initial}'">`;
+  } else {
+    topAvatar.textContent = initial;
+  }
+}
+const modeLabelEl = $('modeLabel'); if (modeLabelEl) modeLabelEl.textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
   $('turboBtn').classList.toggle('active',state.turbo);$('autoBtn').classList.toggle('active',state.auto);
   const turboState=$('turboBtn').querySelector('.control-state');if(turboState)turboState.textContent=state.turbo?'AN':'AUS';
   const autoState=$('autoBtn').querySelector('.control-state');if(autoState)autoState.textContent=state.auto?'AN':'AUS';

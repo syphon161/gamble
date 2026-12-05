@@ -30,15 +30,10 @@
       </span>
     </a>
 
-    <div class="top-meta top-status-pill" id="topStatusPill">
+    <div class="top-meta top-status-pill" id="topStatusPill" aria-hidden="true">
       <span class="live-dot" id="connectionDot" aria-hidden="true"></span>
-      <button class="top-profile-link" id="playerProfileBtn" type="button" title="Dein Profil" aria-label="Profil öffnen">
-        <span class="top-avatar" id="topAvatar">G</span>
-        <span class="top-profile-text">
-          <span id="playerLabel" class="top-player-name">GAST</span>
-          <span class="top-mode" id="modeLabel">STANDARD</span>
-        </span>
-      </button>
+      <span id="playerLabel" class="sr-only">GAST</span>
+      <span id="modeLabel" class="sr-only">STANDARD</span>
     </div>
 
     <nav class="top-actions" aria-label="Navigation">
@@ -62,7 +57,10 @@
         <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.7-4"/></svg></span>
         <span class="nav-label">Admin</span>
       </button>
-    </nav>
+          <button class="top-profile-link topbar-avatar-btn" id="playerProfileBtn" type="button" title="Dein Profil" aria-label="Profil öffnen">
+        <span class="top-avatar" id="topAvatar">G</span>
+      </button>
+</nav>
   </header>
 
   <main class="app-shell" id="top">

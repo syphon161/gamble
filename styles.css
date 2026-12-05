@@ -6753,3 +6753,40 @@ body.animations-off .skeleton::after{
   .daily-cos-svg{ width:16px; height:16px; }
   .daily-day .day-cosmetic{ font-size:11px; min-height:24px; }
 }
+
+
+/* Topbar profile avatar (right) */
+.top-meta{ display:none !important; }
+.topbar-avatar-btn{
+  margin-left:6px;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  width:40px; height:40px;
+  min-width:40px; min-height:40px;
+  border-radius:999px !important;
+  display:inline-flex !important;
+  align-items:center; justify-content:center;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.topbar-avatar-btn .top-avatar{
+  width:40px; height:40px;
+  border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  overflow:hidden;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(216,184,106,.35);
+  color:#f5ecd0;
+  font-size:14px; font-weight:700;
+  box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.topbar-avatar-btn:hover .top-avatar,
+.topbar-avatar-btn:focus-visible .top-avatar{
+  border-color:rgba(216,184,106,.65);
+  background:rgba(216,184,106,.08);
+}
+.top-avatar-img{
+  width:100%; height:100%; object-fit:cover; display:block;
+}
