@@ -4598,6 +4598,24 @@ function showSettings(){
   });
 }
 
+function bindHoldRepeat(el, fn){
+  if(!el || typeof fn !== 'function') return;
+  let t = 0;
+  let i = 0;
+  const clear = ()=>{ if(t){ clearTimeout(t); t=0; } if(i){ clearInterval(i); i=0; } };
+  const start = (e)=>{
+    if(e) e.preventDefault();
+    clear();
+    fn();
+    t = setTimeout(()=>{ i = setInterval(fn, 90); }, 320);
+  };
+  el.addEventListener('mousedown', start);
+  el.addEventListener('touchstart', start, {passive:false});
+  ['mouseup','mouseleave','touchend','touchcancel','blur'].forEach(ev=>el.addEventListener(ev, clear));
+  el.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); fn(); } });
+  el.addEventListener('click', (e)=>{ e.preventDefault(); });
+}
+
 function setupEvents(){
   const unlockOnce = () => { unlockAudio(); window.removeEventListener('pointerdown', unlockOnce); window.removeEventListener('keydown', unlockOnce); };
   window.addEventListener('pointerdown', unlockOnce, {passive:true});
