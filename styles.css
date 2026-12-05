@@ -7200,3 +7200,28 @@ body.animations-off .skeleton::after{
 @media (max-width: 680px){
   #spinBtn.spin-button{ width:72px !important; height:72px !important; min-width:72px !important; min-height:72px !important; }
 }
+
+
+/* Jackpot clarity */
+.jackpot-card{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  gap:4px !important;
+}
+.jackpot-sub{
+  font-size:10px;
+  line-height:1.2;
+  color:var(--text-3);
+  letter-spacing:.04em;
+}
+.jackpot-rule-note{
+  margin:-2px 0 10px 0;
+  padding:0 2px;
+  font-size:11px;
+  line-height:1.4;
+  color:var(--text-3);
+}
+@media (max-width: 700px){
+  .jackpot-rule-note{ margin:0 0 8px 0; font-size:11px; }
+}
