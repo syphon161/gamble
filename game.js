@@ -3699,7 +3699,7 @@ function renderChatMessages(items){
     const sigEmpty = 'empty:' + String(state.jonasChatEnabled);
     if (_chatRenderSig === sigEmpty) return;
     _chatRenderSig = sigEmpty;
-    box.innerHTML = '<div class="chat-empty">Noch keine Nachrichten. Schreib was!</div>';
+    box.innerHTML = '<div class="chat-empty">Noch keine Nachrichten hier.<br>Sei der Erste und sag hallo.</div>';
     return;
   }
   const renderItems = list;
@@ -4222,7 +4222,13 @@ function showGlobalChat(){
 
       <div class="chat-mod-status" id="chatModStatus">Moderationsstatus wird geprüft...</div>
 
-      <div class="chat-messages" id="globalChatMessages"><div class="chat-empty">Lade Chat...</div></div>
+      <div class="chat-messages" id="globalChatMessages">
+        <div class="chat-skeleton" aria-label="Chat lädt">
+          <div class="chat-skel-row"><div class="skeleton chat-skel-avatar"></div><div class="chat-skel-lines"><div class="skeleton chat-skel-line short"></div><div class="skeleton chat-skel-line bubble"></div></div></div>
+          <div class="chat-skel-row"><div class="skeleton chat-skel-avatar"></div><div class="chat-skel-lines"><div class="skeleton chat-skel-line short"></div><div class="skeleton chat-skel-line bubble"></div></div></div>
+          <div class="chat-skel-row"><div class="skeleton chat-skel-avatar"></div><div class="chat-skel-lines"><div class="skeleton chat-skel-line short"></div><div class="skeleton chat-skel-line bubble"></div></div></div>
+        </div>
+      </div>
 
       <div class="chat-compose">
         <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="Emoji auswählen" title="Emoji">
@@ -4277,6 +4283,23 @@ async function showLeaderboard(opts = {}){
 
   let entries = [];
   let generatedAt = null;
+  const lbSkeleton = `
+    <div class="lb-skeleton" aria-label="Rangliste lädt">
+      <div class="lb-skel-podium">
+        <div class="skeleton lb-skel-pod"></div>
+        <div class="skeleton lb-skel-pod"></div>
+        <div class="skeleton lb-skel-pod"></div>
+      </div>
+      <div class="skeleton lb-skel-row"></div>
+      <div class="skeleton lb-skel-row"></div>
+      <div class="skeleton lb-skel-row"></div>
+    </div>`;
+  if (state.currentModal !== 'leaderboard-modal') {
+    openModal(`<div class="eyebrow">RANGLISTE</div><div class="lb-head"><div><h2>Leaderboard</h2></div></div><div class="leaderboard-list lb-list-modern">${lbSkeleton}</div>`, 'leaderboard-modal');
+  } else {
+    const list = document.querySelector('.leaderboard-list.lb-list-modern');
+    if (list) list.innerHTML = lbSkeleton;
+  }
   if (cloud.enabled && cloud.client) {
     try {
       const { data, error } = await cloud.client.rpc('get_leaderboard', { p_period: period });
