@@ -7225,3 +7225,35 @@ body.animations-off .skeleton::after{
 @media (max-width: 700px){
   .jackpot-rule-note{ margin:0 0 8px 0; font-size:11px; }
 }
+
+
+/* Win lines clarity */
+.line-card-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:6px;
+}
+.line-card .line-id{
+  font-size:11px !important;
+  line-height:1.2;
+  color:var(--text) !important;
+  font-weight:700;
+}
+.line-name{
+  font-size:10px;
+  line-height:1.2;
+  color:var(--text-3);
+  white-space:nowrap;
+}
+.line-card svg{
+  height:28px !important;
+}
+.lines-summary-text{
+  line-height:1.35;
+}
+@media (max-width: 700px){
+  .line-cards{ grid-template-columns: 1fr 1fr !important; }
+  .line-name{ font-size:10px; }
+}

@@ -1086,15 +1086,31 @@ function renderPaytable() {
 }
 function renderLineCards() {
   const total = PAYLINES.length;
-  $('lineCards').innerHTML=PAYLINES.map((line,i)=>{
-    const pts=line.map((r,c)=>`${c*22+5},${r*9+5}`).join(' ');
-    const dots=line.map((r,c)=>`<circle cx="${c*22+5}" cy="${r*9+5}" r="2"/>`).join('');
-    const guides=[5,14,23].map(y=>`<line x1="5" y1="${y}" x2="93" y2="${y}" />`).join('');
-    return `<div class="line-card active" data-line="${i}" aria-label="Linie ${i+1} aktiv">
-      <span class="line-id">L${i+1}</span>
-      <svg viewBox="0 0 100 28" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <g class="line-guides" stroke="currentColor" stroke-opacity=".10" stroke-width="1">${guides}</g>
-        <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  const names = [
+    'Mitte',
+    'Oben',
+    'Unten',
+    'V-Form',
+    'Umgekehrtes V',
+    'Stufe abwärts',
+    'Stufe aufwärts',
+    'Mulde',
+    'Berg',
+    'Zickzack'
+  ];
+  $('lineCards').innerHTML = PAYLINES.map((line, i) => {
+    const pts = line.map((r,c)=>`${c*24+8},${r*10+6}`).join(' ');
+    const dots = line.map((r,c)=>`<circle cx="${c*24+8}" cy="${r*10+6}" r="2.4"/>`).join('');
+    const guides = [6,16,26].map(y=>`<line x1="8" y1="${y}" x2="104" y2="${y}" />`).join('');
+    const name = names[i] || `Muster ${i+1}`;
+    return `<div class="line-card active" data-line="${i}" aria-label="Linie ${i+1}: ${name}">
+      <div class="line-card-head">
+        <span class="line-id">Linie ${i+1}</span>
+        <span class="line-name">${name}</span>
+      </div>
+      <svg viewBox="0 0 112 32" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g class="line-guides" stroke="currentColor" stroke-opacity=".12" stroke-width="1">${guides}</g>
+        <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         <g class="line-dots" fill="currentColor">${dots}</g>
       </svg>
     </div>`;
@@ -1103,7 +1119,7 @@ function renderLineCards() {
   const summary = $('linesSummaryText');
   const summaryWrap = $('linesSummary');
   if (kicker) kicker.textContent = `${total}/${total}`;
-  if (summary) summary.textContent = `Alle ${total} Linien aktiv`;
+  if (summary) summary.textContent = `Alle ${total} Linien aktiv · Gewinn zählt von links nach rechts`;
   if (summaryWrap) summaryWrap.classList.toggle('all-active', true);
 }
 function renderGrid(highlights=[], opts={}) {
