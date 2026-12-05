@@ -7066,3 +7066,57 @@ body.animations-off .skeleton::after{
   .side-panel.paytable-panel .scatter-note.scatter-card{ padding:12px !important; }
   .scatter-value strong{ font-size:16px; }
 }
+
+
+/* Bet controls */
+.bet-control{
+  gap:10px !important;
+  align-items:center !important;
+}
+.bet-control button{
+  width:44px !important;
+  height:44px !important;
+  min-width:44px !important;
+  border-radius:12px !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  background:rgba(255,255,255,.04) !important;
+  color:var(--text) !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-shadow:none !important;
+  transition:background .15s ease, border-color .15s ease, transform .1s ease !important;
+}
+.bet-control button:hover{
+  background:rgba(216,184,106,.10) !important;
+  border-color:rgba(216,184,106,.28) !important;
+  color:var(--gold) !important;
+}
+.bet-control button:active{ transform:scale(.98) !important; }
+.bet-control button svg{ width:18px !important; height:18px !important; display:block; }
+.bet-control strong#betValue{
+  min-width:96px !important;
+  font-size:28px !important;
+  line-height:1 !important;
+  font-weight:700 !important;
+  letter-spacing:-.02em !important;
+  color:var(--text) !important;
+  font-variant-numeric:tabular-nums;
+}
+.max-button{
+  min-height:44px !important;
+  padding:0 16px !important;
+  border-radius:12px !important;
+  border:1px solid rgba(216,184,106,.28) !important;
+  background:rgba(216,184,106,.08) !important;
+  color:var(--gold) !important;
+  font-size:13px !important;
+  font-weight:700 !important;
+  letter-spacing:.01em !important;
+  box-shadow:none !important;
+}
+.max-button:hover{
+  background:rgba(216,184,106,.14) !important;
+  border-color:rgba(216,184,106,.40) !important;
+}
+.max-button:active{ transform:translateY(0) !important; }

@@ -2778,19 +2778,19 @@ async function runCommand(raw){
 
 function forcePattern(symbol='crown'){const g=randomGrid();for(let c=0;c<COLS;c++)g[c][1]=symbol;return g;}
 function changeBet(delta){const next=clamp(state.betIndex+delta,0,BETS.length-1);if(next===state.betIndex)return;state.betIndex=next;renderUI();save();audio('click',.25);}
-function maxBet(){let i=BETS.length-1;while(i>0&&BETS[i]>state.balance&&!state.god)i--;state.betIndex=i;renderUI();save();toast('Maximal möglicher Einsatz gesetzt.');audio('click',.25);}
-
-function bindHoldRepeat(btn, fn){
-  if(!btn) return;
-  let t=null, i=null, fired=false;
-  const clear=()=>{ clearTimeout(t); clearInterval(i); t=null; i=null; };
-  const start=(e)=>{ if(e.button!==undefined && e.button!==0) return; e.preventDefault(); fired=true; fn(); clear(); t=setTimeout(()=>{ i=setInterval(fn, 90); }, 320); };
-  const end=()=>{ clear(); };
-  btn.addEventListener('pointerdown', start);
-  btn.addEventListener('pointerup', end);
-  btn.addEventListener('pointerleave', end);
-  btn.addEventListener('pointercancel', end);
-  btn.addEventListener('click', (e)=>{ if(fired){ e.preventDefault(); e.stopPropagation(); fired=false; } });
+function maxBet(){
+  let i = 0;
+  for (let j = 0; j < BETS.length; j++) {
+    const bet = BETS[j];
+    const allowed = state.god || (Number(state.balance) || 0) >= bet;
+    if (allowed) i = j;
+  }
+  if (i === state.betIndex) { toast('Maximaler Einsatz ist bereits gesetzt.'); audio('click', .2); return; }
+  state.betIndex = i;
+  renderUI();
+  save();
+  toast(`Maximaler Einsatz: ${fmt(BETS[i])} Coins.`);
+  audio('click', .25);
 }
 
 function startSpin(){
