@@ -7559,3 +7559,71 @@ body.animations-off .skeleton::after{
     grid-column:3 / -1 !important;
   }
 }
+
+
+/* Chat cleanup */
+.chat-subtitle{ display:none !important; }
+.chat-eyebrow-row{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.chat-mod-shield{
+  display:inline-flex; align-items:center; gap:6px;
+  min-height:24px; padding:0 8px;
+  border-radius:999px;
+  border:1px solid rgba(216,184,106,.28);
+  background:rgba(216,184,106,.08);
+  color:var(--gold);
+  font-size:10px; font-weight:700; letter-spacing:.04em;
+}
+.chat-mod-shield svg{ display:block; }
+.chat-topbar{ gap:12px !important; align-items:flex-start !important; }
+.chat-title-row{ gap:10px !important; align-items:center !important; }
+.chat-jonas-toggle{
+  min-height:40px;
+  padding:0 10px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.03);
+  color:var(--text-2);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+}
+.chat-jonas-toggle:hover{ background:rgba(255,255,255,.05); color:var(--text); }
+.chat-jonas-toggle.is-on{
+  border-color:rgba(216,184,106,.28);
+  background:rgba(216,184,106,.08);
+  color:var(--gold);
+}
+.chat-jonas-toggle:focus-visible{ outline:2px solid rgba(216,184,106,.85); outline-offset:2px; }
+.chat-jonas-toggle-icon{ display:inline-flex; align-items:center; justify-content:center; }
+.chat-jonas-label{ font-size:13px; font-weight:600; }
+.chat-jonas-state{
+  font-size:11px; font-weight:700; color:var(--text-3);
+  padding-left:8px; border-left:1px solid rgba(255,255,255,.10);
+}
+.chat-jonas-toggle.is-on .chat-jonas-state{ color:var(--gold); }
+.chat-mod-status{
+  margin:0 0 10px !important;
+  padding:8px 0 !important;
+  font-size:12px !important;
+  color:var(--text-3) !important;
+  background:transparent !important;
+  border:0 !important;
+}
+.chat-messages{ gap:10px !important; }
+.chat-msg{ align-items:flex-start !important; gap:10px !important; }
+.chat-avatar, .chat-msg .chat-avatar{
+  width:36px !important; height:36px !important; min-width:36px !important;
+  border-radius:50% !important;
+  object-fit:contain !important;
+  background:rgba(255,255,255,.05) !important;
+  padding:1px !important;
+}
+.chat-name{ font-size:13px !important; font-weight:700 !important; }
+.chat-text{ line-height:1.45 !important; }
+.chat-time{ margin-top:4px !important; font-size:11px !important; color:var(--text-3) !important; }
+.chat-bubble{ padding:10px 12px !important; }
+@media (max-width: 700px){
+  .chat-topbar{ flex-wrap:wrap; }
+  .chat-topbar-actions{ width:100%; justify-content:flex-start; flex-wrap:wrap; }
+}

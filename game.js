@@ -3930,7 +3930,7 @@ async function refreshChatModerationStatus(){
       el.innerHTML = `<span class="mod-bad">TIMEOUT AKTIV</span> Du kannst noch ${mins} Min nicht schreiben.`;
       return;
     }
-    el.innerHTML = `<span class="mod-ok">CHAT FREI</span> ${isHeadAdmin() ? 'Du bist Moderator (Löschen/Timeout möglich).' : 'Du kannst schreiben. Serverseitige Regeln aktiv.'}`;
+    el.innerHTML = `<span class=\"mod-ok\">CHAT FREI</span>`;
   }catch(_){
     el.textContent = 'Moderationsstatus konnte nicht geprüft werden.';
   }
@@ -4073,11 +4073,12 @@ function showGlobalChat(){
   audio('click', .25);
   _chatRenderSig = '';
   const jonasChatOn = state.jonasChatEnabled !== false;
+  const modPill = isHeadAdmin() ? `<span class="chat-mod-shield" title="Moderation aktiv" aria-label="Moderation aktiv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 20 5.5V11c0 5.25-3.4 8.9-8 11-4.6-2.1-8-5.75-8-11V5.5L12 2Z"/><path d="m9 12 2 2 4-5"/></svg><span>Mod</span></span>` : '';
     openModal(`
     <div class="chat-shell">
       <div class="chat-topbar">
         <div class="chat-title-wrap">
-          <div class="eyebrow">COMMUNITY</div>
+          <div class="chat-eyebrow-row"><div class="eyebrow">COMMUNITY</div>${modPill}</div>
           <div class="chat-title-row">
             <h2 class="chat-title">Chat</h2>
             <span class="chat-conn-pill ${cloud.enabled && cloud.user ? 'is-online' : 'is-connecting'}" id="chatConnStatus">
@@ -4085,15 +4086,13 @@ function showGlobalChat(){
               <span class="chat-conn-text">${cloud.enabled && cloud.user ? 'Verbunden' : 'Verbinde...'}</span>
             </span>
           </div>
-          <p class="chat-subtitle">Echte Nachrichten von echten Accounts. Avatare, Level-Badges & Moderation aktiv.</p>
         </div>
         <div class="chat-topbar-actions">
-          <div class="chat-jonas-toggle-wrap" title="Jonas-Nachrichten ein/ausblenden">
-            <span class="chat-jonas-label">Jonas-Nachrichten</span>
-            <button class="toggle-switch chat-jonas-switch ${jonasChatOn ? 'is-on active' : ''}" id="chatJonasToggle" type="button" role="switch" aria-checked="${jonasChatOn ? 'true' : 'false'}" aria-label="Jonas-Nachrichten ein/ausblenden">
-              <span class="toggle-dot" aria-hidden="true"></span>
-            </button>
-          </div>
+          <button class="chat-jonas-toggle ${jonasChatOn ? 'is-on' : ''}" id="chatJonasToggle" type="button" role="switch" aria-checked="${jonasChatOn ? 'true' : 'false'}" aria-label="Jonas-Nachrichten anzeigen" title="Jonas-Nachrichten anzeigen">
+            <span class="chat-jonas-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span class="chat-jonas-label">Jonas</span>
+            <span class="chat-jonas-state">${jonasChatOn ? 'An' : 'Aus'}</span>
+          </button>
           <button class="ghost-btn chat-retry-btn" id="chatRetryBtn" type="button" aria-label="Verbindung neu versuchen" ${(cloud.enabled && cloud.user) ? 'hidden' : ''}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15"/></svg>
             <span>Retry</span>
@@ -4107,7 +4106,7 @@ function showGlobalChat(){
         </div>
       </div>
 
-      <div class="chat-mod-status" id="chatModStatus">Moderationsstatus wird geprüft...</div>
+      <div class="chat-mod-status" id="chatModStatus">Verbindungsstatus wird geprüft...</div>
 
       <div class="chat-messages" id="globalChatMessages">
         <div class="chat-skeleton" aria-label="Chat lädt">
