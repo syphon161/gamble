@@ -6827,3 +6827,27 @@ body.animations-off .skeleton::after{
   .starter-avatar-grid{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
   .title-input-row{ flex-direction:column; align-items:stretch; }
 }
+
+
+/* Head-admin only floating button */
+.admin-fab{
+  position:fixed;
+  right:16px;
+  bottom:16px;
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  border:1px solid rgba(216,184,106,.28);
+  background:rgba(20,20,24,.88);
+  color:#e6c76a;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:80;
+  box-shadow:0 10px 24px rgba(0,0,0,.28);
+  cursor:pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.admin-fab:hover{ background:rgba(216,184,106,.10); border-color:rgba(216,184,106,.42); }
+.admin-fab:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(216,184,106,.14), 0 10px 24px rgba(0,0,0,.28); }

@@ -1860,6 +1860,7 @@ const modeLabelEl = $('modeLabel'); if (modeLabelEl) modeLabelEl.textContent=sta
   $('adminBalance').textContent=fmt(state.balance);$('adminPlayer').textContent=state.player||'GAST';$('adminSpins').textContent=state.spins;$('adminMode').textContent=state.communist?'KOMMUNISMUS':state.god?'GOD':'STANDARD';
   const al=$('adminLevel'); if(al) al.textContent = String(Math.max(1, Math.round(Number(state.level)||1)));
   const ax=$('adminXp'); if(ax) ax.textContent = fmt(Math.max(0, Math.round(Number(state.xp)||0)));
+const adminToggle=$('adminToggle'); if(adminToggle){ const show=isHeadAdmin(); adminToggle.hidden=!show; adminToggle.style.display = show ? 'inline-flex' : 'none'; adminToggle.setAttribute('aria-hidden', show ? 'false' : 'true'); }
   const as=$('adminSessionState'); if(as) as.textContent = state.spinning ? 'SPINNT' : (state.auto ? 'AUTO' : 'LIVE');
   const cloudConnected = !!(cloud && cloud.enabled && cloud.user);
 const ac=$('adminCloudState'); if(ac) ac.textContent = cloudConnected ? 'VERBUNDEN' : 'OFFLINE';
@@ -2348,8 +2349,8 @@ async function loadAdminAuditLog(){
   }
 }
 
-function openAdminDrawer(){ showAdmin(); }
-function showAdmin(){ $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); initRangeVisuals(document);
+function openAdminDrawer(){ if(!isHeadAdmin()) return; showAdmin(); }
+function showAdmin(){ if(!isHeadAdmin()) return; $('adminDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('adminDrawer').setAttribute('aria-hidden','false');setActiveNav('admin');renderUI(); initRangeVisuals(document);
   const btn=$('refreshAccountsBtn'); if(btn) btn.onclick=loadAdminAccounts;
   const ab=$('refreshAuditBtn'); if(ab) ab.onclick=loadAdminAuditLog;
   const saveJonas=$('saveJonasGlobalSettingsBtn'); if(saveJonas) saveJonas.onclick = async ()=>{
@@ -3574,7 +3575,7 @@ function setProfileAfterGame(){state.player='';state.admin=false;showLogin();}
 function handleKey(e){
   if(e.key==='F11'){e.preventDefault();toggleFullscreen();return;}
   if(e.key==='Escape'){if($('adminDrawer').classList.contains('open'))closeAdmin();else if(state.currentModal)closeModal();return;}
-  if(e.key==='F1'){e.preventDefault();openAdminDrawer();return;}
+  if(e.key==='F1'){ if(isHeadAdmin()){ e.preventDefault(); openAdminDrawer(); } return;}
   if(state.currentModal){if(e.key==='Enter'&&state.currentModal===''){closeModal();}return;}
   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();startSpin();}
   else if(e.key==='ArrowUp')changeBet(1);else if(e.key==='ArrowDown')changeBet(-1);
