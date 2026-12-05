@@ -1423,12 +1423,8 @@ const playerLabelEl = $('playerLabel'); if (playerLabelEl) playerLabelEl.textCon
 const topAvatar=$('topAvatar');
 if(topAvatar) {
   const initial = (playerName.trim().charAt(0)||'G').toUpperCase();
-  const url = (state.avatarUrl||'').trim();
-  if (url) {
-    topAvatar.innerHTML = `<img src="${escapeHtml(url)}" alt="" class="top-avatar-img" onerror="this.style.display='none';this.parentElement.textContent='${initial}'">`;
-  } else {
-    topAvatar.textContent = initial;
-  }
+  const url = (state.avatarUrl||'').trim() || 'assets/avatars/avatar-01.svg';
+  topAvatar.innerHTML = `<img src="${escapeHtml(url)}" alt="Profilbild" class="top-avatar-img" width="40" height="40" onerror="this.remove();this.parentElement && (this.parentElement.textContent='${initial}')">`;
 }
 const modeLabelEl = $('modeLabel'); if (modeLabelEl) modeLabelEl.textContent=state.communist?'KOMMUNISMUS EDIT':state.gameOver?'GAME OVER':'STANDARD';
   $('turboBtn').classList.toggle('active',state.turbo);$('autoBtn').classList.toggle('active',state.auto);

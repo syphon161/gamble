@@ -7627,3 +7627,37 @@ body.animations-off .skeleton::after{
   .chat-topbar{ flex-wrap:wrap; }
   .chat-topbar-actions{ width:100%; justify-content:flex-start; flex-wrap:wrap; }
 }
+
+
+/* Top-right avatar: perfect circle */
+.topbar-avatar-btn .top-avatar,
+#topAvatar.top-avatar{
+  width:40px !important;
+  height:40px !important;
+  min-width:40px !important;
+  min-height:40px !important;
+  aspect-ratio:1 / 1 !important;
+  border-radius:50% !important;
+  overflow:hidden !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 40px !important;
+  box-sizing:border-box !important;
+  padding:0 !important;
+}
+.topbar-avatar-btn .top-avatar .top-avatar-img,
+#topAvatar .top-avatar-img{
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  aspect-ratio:1 / 1 !important;
+  object-fit:cover !important;
+  object-position:center !important;
+  border-radius:50% !important;
+  padding:0 !important;
+  margin:0 !important;
+  display:block !important;
+  background:rgba(255,255,255,.04) !important;
+}
