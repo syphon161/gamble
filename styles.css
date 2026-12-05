@@ -6851,3 +6851,39 @@ body.animations-off .skeleton::after{
 }
 .admin-fab:hover{ background:rgba(216,184,106,.10); border-color:rgba(216,184,106,.42); }
 .admin-fab:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(216,184,106,.14), 0 10px 24px rgba(0,0,0,.28); }
+
+
+/* Spin button fix */
+#spinBtn.spin-button{
+  background: linear-gradient(180deg, #f0d97a 0%, #d8b44f 100%) !important;
+  border: 1px solid rgba(255,236,170,.75) !important;
+  box-shadow:
+    0 0 0 2px rgba(216,180,79,.28),
+    0 10px 24px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.65) !important;
+  color:#2a1d06 !important;
+}
+#spinBtn.spin-button b,
+#spinBtn .spin-label{
+  color:#2a1d06 !important;
+  text-shadow:none !important;
+  opacity:1 !important;
+}
+#spinBtn.spin-button small,
+#spinBtn .spin-sub{
+  color:rgba(42,29,6,.78) !important;
+  text-shadow:none !important;
+  opacity:1 !important;
+}
+#spinBtn.spin-button:hover{
+  filter:brightness(1.03) !important;
+  box-shadow:
+    0 0 0 2px rgba(216,180,79,.34),
+    0 14px 30px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.72) !important;
+}
+#spinBtn.spin-button:disabled{
+  filter:grayscale(.15) brightness(.88) !important;
+  opacity:.72 !important;
+  color:#3a2d12 !important;
+}
