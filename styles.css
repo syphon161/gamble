@@ -5940,11 +5940,11 @@ body.animations-off .reel.spinning .reel-track {
   visibility:hidden !important;
 }
 .chat-time-end{ display:block; margin-top:6px; font-size:11px; color:var(--text-2); text-align:right; }
-.chat-time-hover{ display:none; margin-top:6px; font-size:11px; color:var(--text-2); text-align:right; }
+.chat-time-hover{ position:absolute; right:10px; bottom:6px; margin:0 !important; font-size:11px; color:var(--text-2); opacity:0; pointer-events:none; transition:opacity .15s ease; background:transparent; }
 .chat-bubble:hover .chat-time-hover,
-.chat-bubble:focus-within .chat-time-hover{ display:block; }
+.chat-bubble:focus-within .chat-time-hover{ opacity:1; }
 @media (hover:none), (pointer:coarse){
-  .chat-bubble:active .chat-time-hover{ display:block; }
+  .chat-bubble:active .chat-time-hover{ opacity:1; }
 }
 
 
