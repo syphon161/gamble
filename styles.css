@@ -6552,3 +6552,43 @@ html[data-theme="oled-black"] .admin-drawer{
   .jackpot-tier{ font-size:9px !important; }
   .balance-meter strong, .win-meter strong{ font-size:24px !important; }
 }
+
+
+/* Bottom sheets (mobile modals) */
+@media (max-width: 680px){
+  .modal-backdrop{
+    align-items:flex-end !important;
+    justify-content:center !important;
+    padding:0 !important;
+  }
+  .modal{
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 !important;
+    border-radius:24px 24px 0 0 !important;
+    border-bottom-left-radius:0 !important;
+    border-bottom-right-radius:0 !important;
+    max-height:calc(100dvh - 12px) !important;
+    overflow-y:auto !important;
+    animation:modalSheetUp 280ms ease-out both !important;
+    position:relative !important;
+  }
+  .modal::before{
+    content:'';
+    display:block;
+    width:36px;
+    height:5px;
+    border-radius:999px;
+    background:rgba(255,255,255,.22);
+    margin:0 auto 12px auto;
+  }
+  .modal.chat-modal{
+    border-radius:24px 24px 0 0 !important;
+    animation:modalSheetUp 280ms ease-out both !important;
+  }
+  .modal.chat-modal::before{ display:none; }
+}
+@keyframes modalSheetUp{
+  from{ transform:translateY(100%); opacity:.98; }
+  to{ transform:translateY(0); opacity:1; }
+}
