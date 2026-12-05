@@ -251,7 +251,7 @@ const DEFAULT_STATE = () => ({
   xp: 0,
   level: 1,
   lastResult: 'Willkommen bei GambleSpaß. Viel Glück!',
-  cosmetics: { unlockedBadges: [], unlockedColors: [], badge: 'none', nameColor: 'default' },
+  cosmetics: { unlockedBadges: [], unlockedColors: [], badge: 'none', nameColor: 'default', title: 'none', customTitle: '' },
   forceJackpot: false,
   musicStarted: false,
   audioUnlocked: false,
@@ -591,6 +591,8 @@ function initSave() {
           if (Array.isArray(d.cosmetics.unlockedColors)) c.unlockedColors = d.cosmetics.unlockedColors.filter(x=>NAME_COLORS[x]);
           if (typeof d.cosmetics.badge === 'string') c.badge = d.cosmetics.badge;
           if (typeof d.cosmetics.nameColor === 'string') c.nameColor = d.cosmetics.nameColor;
+          if (typeof d.cosmetics.title === 'string') c.title = d.cosmetics.title;
+          if (typeof d.cosmetics.customTitle === 'string') c.customTitle = d.cosmetics.customTitle.slice(0,18);
           state.cosmetics = c;
         }
         if (Array.isArray(d.grid) && d.grid.length === COLS && d.grid.every(col => Array.isArray(col) && col.length === ROWS)) {
@@ -3175,6 +3177,14 @@ const CHAT_BADGES = {
   diamond: { label:'Diamant', icon:'◆' },
   elite: { label:'Elite', icon:'★' },
 };
+const CHAT_TITLES = {
+  none: { label:'Kein Titel' },
+  starter: { label:'Starter' },
+  grinder: { label:'Grinder' },
+  highroller: { label:'High Roller' },
+  lucky: { label:'Lucky' },
+  vip: { label:'VIP' },
+};
 
 function badgeSvg(id, size=44){
   const common = `width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"`;
@@ -3194,12 +3204,21 @@ function getDailyCosmeticForDay(day){
   return DAILY_COSMETICS[d] || null;
 }
 function ensureCosmetics(){
-  if(!state.cosmetics || typeof state.cosmetics !== 'object') state.cosmetics = { unlockedBadges: [], unlockedColors: [], badge:'none', nameColor:'default' };
+  if(!state.cosmetics || typeof state.cosmetics !== 'object') state.cosmetics = { unlockedBadges: [], unlockedColors: [], badge:'none', nameColor:'default', title:'none', customTitle:'' };
   if(!Array.isArray(state.cosmetics.unlockedBadges)) state.cosmetics.unlockedBadges = [];
   if(!Array.isArray(state.cosmetics.unlockedColors)) state.cosmetics.unlockedColors = [];
   if(typeof state.cosmetics.badge !== 'string') state.cosmetics.badge = 'none';
   if(typeof state.cosmetics.nameColor !== 'string') state.cosmetics.nameColor = 'default';
+  if(typeof state.cosmetics.title !== 'string') state.cosmetics.title = 'none';
+  if(typeof state.cosmetics.customTitle !== 'string') state.cosmetics.customTitle = '';
   return state.cosmetics;
+}
+function getActiveTitle(){
+  const c = ensureCosmetics();
+  const custom = (c.customTitle||'').trim().slice(0,18);
+  if(custom) return custom;
+  const id = c.title;
+  return (CHAT_TITLES[id] && id !== 'none') ? CHAT_TITLES[id].label : '';
 }
 function hasCosmetic(type, id){
   const c = ensureCosmetics();
@@ -3685,6 +3704,47 @@ function showProfile(key, opts = {}){
     ? `<img class="profile-avatar-img" src="${esc(avatarUrl)}" alt="Profilbild">`
     : `<div class="profile-avatar-fallback" style="--avatar-color:${esc(profile.color)}">${initial}</div>`;
   const statsHtml = profile.stats.map(([k,v])=>`<div class="profile-stat-card"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+  const c = ensureCosmetics();
+  const starterAvatars = Array.from({length:25}, (_,i)=>`assets/avatars/avatar-${String(i+1).padStart(2,'0')}.svg`);
+  const avatarPickHtml = isYou ? `
+    <div class="cosmetics-block">
+      <div class="daily-cos-title">Profilbild (Starter)</div>
+      <div class="starter-avatar-grid">
+        ${starterAvatars.map((src,i)=>{
+          const active = (state.avatarUrl||'') === src;
+          return `<button type="button" class="starter-avatar ${active?'active':''}" data-avatar-pick="${esc(src)}" aria-label="Avatar ${i+1}">
+            <img src="${src}" alt="" loading="lazy">
+          </button>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+  const colorOptions = Object.keys(NAME_COLORS).filter(id => id==='default' || c.unlockedColors.includes(id)).map(id=>{
+    const o = NAME_COLORS[id]; const active = c.nameColor===id;
+    const dot = id==='default' ? '' : `<span class="cos-dot" style="--cos:${o.color}"></span>`;
+    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-color="${esc(id)}">${dot}${esc(o.label)}</button>`;
+  }).join('');
+  const badgeOptions = Object.keys(CHAT_BADGES).filter(id => id==='none' || c.unlockedBadges.includes(id)).map(id=>{
+    const o = CHAT_BADGES[id]; const active = c.badge===id;
+    const img = (id!=='none') ? `<span class="cos-badge-icon">${badgeSvg(id,18)}</span>` : '';
+    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-badge="${esc(id)}">${img}${esc(o.label)}</button>`;
+  }).join('');
+  const titleOptions = Object.keys(CHAT_TITLES).map(id=>{
+    const o = CHAT_TITLES[id]; const active = (c.title||'none')===id && !(c.customTitle||'').trim();
+    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-title="${esc(id)}">${esc(o.label)}</button>`;
+  }).join('');
+  const cosmeticsHtml = isYou ? `
+    <div class="cosmetics-block">
+      <div class="daily-cos-title">Chat-Aussehen</div>
+      <div class="daily-cos-group"><div class="daily-cos-label">Namensfarbe</div><div class="daily-cos-chips">${colorOptions}</div></div>
+      <div class="daily-cos-group"><div class="daily-cos-label">Badge</div><div class="daily-cos-chips">${badgeOptions}</div></div>
+      <div class="daily-cos-group"><div class="daily-cos-label">Titel</div><div class="daily-cos-chips">${titleOptions}</div></div>
+      <div class="daily-cos-group"><div class="daily-cos-label">Eigener Titel</div>
+        <div class="title-input-row">
+          <input id="customTitleInput" class="title-input" type="text" maxlength="18" placeholder="z. B. Legende" value="${esc((c.customTitle||'').slice(0,18))}">
+          <button type="button" class="ghost-btn" id="saveCustomTitleBtn">Speichern</button>
+        </div>
+      </div>
+    </div>` : '';
   const canDelete = !isYou && isHeadAdmin() && !!opts.userId;
   const avatarAction = isYou
     ? `<div class="modal-actions" style="margin-top:8px"><button class="ghost-btn" id="changeAvatarBtn">PROFILBILD ÄNDERN</button><button class="ghost-btn" id="changeNameBtn">NAME ÄNDERN</button></div>`
@@ -3702,6 +3762,8 @@ function showProfile(key, opts = {}){
       </div>
     </div>
     ${avatarAction}
+    ${avatarPickHtml}
+    ${cosmeticsHtml}
     <div class="profile-stats-grid">${statsHtml}</div>
     <p style="font-size:12px;color:#b8b1aa;margin-top:10px">${esc(profile.note)}</p>
     <div class="modal-actions"><button class="primary-btn" id="closeProfileModal">${backLabel}</button></div>`, isYou ? 'profile-modal profile-modal-self' : 'profile-modal', {back: backFn});
@@ -3710,6 +3772,14 @@ function showProfile(key, opts = {}){
   if (cab) cab.onclick = openAvatarPicker;
   const cnb = $('changeNameBtn');
   if (cnb) cnb.onclick = openNameChange;
+  if (isYou) {
+    document.querySelectorAll('[data-cos-color]').forEach(b=> b.onclick = ()=>{ ensureCosmetics().nameColor = b.getAttribute('data-cos-color') || 'default'; save(); renderUI(); showProfile('__player'); });
+    document.querySelectorAll('[data-cos-badge]').forEach(b=> b.onclick = ()=>{ ensureCosmetics().badge = b.getAttribute('data-cos-badge') || 'none'; save(); renderUI(); showProfile('__player'); });
+    document.querySelectorAll('[data-cos-title]').forEach(b=> b.onclick = ()=>{ const c=ensureCosmetics(); c.title = b.getAttribute('data-cos-title') || 'none'; c.customTitle=''; save(); renderUI(); showProfile('__player'); });
+    const saveTitleBtn = $('saveCustomTitleBtn');
+    if (saveTitleBtn) saveTitleBtn.onclick = ()=>{ const inp=$('customTitleInput'); const c=ensureCosmetics(); c.customTitle=(inp?.value||'').trim().slice(0,18); if(c.customTitle) c.title='none'; save(); renderUI(); showProfile('__player'); toast(c.customTitle ? 'Titel gespeichert.' : 'Titel entfernt.'); };
+    document.querySelectorAll('[data-avatar-pick]').forEach(b=> b.onclick = ()=>{ state.avatarUrl = b.getAttribute('data-avatar-pick') || ''; save(); renderUI(); showProfile('__player'); toast('Profilbild übernommen.'); });
+  }
   const delBtn = $('deleteAccountBtn');
   if (delBtn) delBtn.onclick = async () => {
     if (!opts.userId) return;
@@ -3906,13 +3976,15 @@ function renderChatMessages(items){
     const isOwn = mine && !isJonas && !isSystem;
     const ownColor = isOwn ? getActiveNameColor() : '';
     const ownBadgeIcon = isOwn ? getActiveBadgeIcon() : '';
+    const ownTitle = isOwn ? getActiveTitle() : '';
     const nameStyle = ownColor ? ` style="color:${escapeHtml(ownColor)}"` : '';
-    const showOwnName = isOwn && (ownColor || ownBadgeIcon);
+    const showOwnName = isOwn && (ownColor || ownBadgeIcon || ownTitle);
     const displayName = isOwn ? escapeHtml(state.player||'Du') : name;
     const metaName = (isOwn && !showOwnName) ? '' : `<span class="chat-name"${nameStyle}>${displayName}</span>`;
     const adminBadge = isAdminMsg ? `<span class="admin-badge">ADMIN</span>` : '';
     const cosmeticBadge = ownBadgeIcon ? `<span class="chat-cos-badge" title="Badge">${escapeHtml(ownBadgeIcon)}</span>` : '';
-    const metaInner = `${metaName}${adminBadge}${cosmeticBadge}${levelBadge}${typeBadge}`.trim();
+    const titleBadge = ownTitle ? `<span class="chat-title-badge">${escapeHtml(ownTitle)}</span>` : '';
+    const metaInner = `${metaName}${adminBadge}${cosmeticBadge}${titleBadge}${levelBadge}${typeBadge}`.trim();
     if (showDate) html += `<div class="chat-date-sep"><span>${esc(dayLabel(dt))}</span></div>`;
     html += `<div class="${cls}">
       ${avatar}
@@ -4349,6 +4421,9 @@ function showGlobalChat(){
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15"/></svg>
             <span>Retry</span>
           </button>
+          <button class="chat-close-btn" id="chatCosmeticsBtn" type="button" aria-label="Profil und Cosmetics" title="Profil & Cosmetics">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
           <button class="chat-close-btn" id="chatCloseTop" type="button" aria-label="Chat schließen" title="Schließen">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
@@ -4381,6 +4456,7 @@ function showGlobalChat(){
     </div>`, 'chat-modal');
   const closeChat = () => { stopChatPolling(); closeModal(); };
   const chatCloseTop = $('chatCloseTop'); if (chatCloseTop) chatCloseTop.onclick = closeChat;
+  const chatCosmeticsBtn = $('chatCosmeticsBtn'); if (chatCosmeticsBtn) chatCosmeticsBtn.onclick = () => { audio('click',.2); showProfile('__player', { back: () => showGlobalChat() }); };
   $('globalChatSend').onclick = sendChatMessage;
   const jt = $('chatJonasToggle'); if (jt) jt.onclick = () => { state.jonasChatEnabled = !state.jonasChatEnabled; save(); showGlobalChat(); };
   const retryBtn = $('chatRetryBtn'); if (retryBtn) retryBtn.onclick = async ()=>{ retryBtn.disabled=true; const st=$('chatConnStatus'); if(st){ const t=st.querySelector('.chat-conn-text'); if(t) t.textContent='Verbinde...'; else st.textContent='Verbinde...'; st.classList.toggle('is-online',false); st.classList.toggle('is-offline',false); st.classList.toggle('is-connecting',true); } retryBtn.hidden=false; await cloud.ensureConnected(); await loadChatMessages(); refreshChatModerationStatus(); retryBtn.disabled=false; };

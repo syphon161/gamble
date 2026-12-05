@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Avatar 4">
+  <defs>
+    <radialGradient id="g4" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#2a2a2d"/>
+      <stop offset="100%" stop-color="#141416"/>
+    </radialGradient>
+  </defs>
+  <rect x="10" y="10" width="108" height="108" rx="54" fill="url(#g4)" stroke="#bfa15a" stroke-width="2"/>
+  <circle cx="64" cy="58" r="16" fill="rgba(216,184,106,.08)" stroke="#bfa15a" stroke-width="1.4"/>
+  <circle cx="48" cy="58" r="3" fill="#f3e6c2"/>
+  <circle cx="80" cy="58" r="3" fill="#f3e6c2"/>
+  <path d="M52 82 Q64 90 76 82" fill="none" stroke="#f3e6c2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M44 104c4-14 14-22 20-22s16 8 20 22" fill="none" stroke="#bfa15a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M52 40l12-12 12 12-12 12-12-12Z" fill="none" stroke="#bfa15a" stroke-width="1.6"/>
+</svg>
