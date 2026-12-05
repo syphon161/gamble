@@ -7512,3 +7512,50 @@ body.animations-off .skeleton::after{
   .profile-action-row{ flex-direction:column; }
   .profile-action-row .ghost-btn{ width:100%; }
 }
+
+
+/* Leaderboard/profile visual fixes */
+.lb-avatar{
+  object-fit:contain !important;
+  background:rgba(255,255,255,.05) !important;
+  padding:2px !important;
+  border-radius:50% !important;
+}
+.lb-avatar-fallback{
+  object-fit:unset !important;
+  padding:0 !important;
+}
+.lb-list-modern .leaderboard-row{
+  grid-template-columns: 52px 44px minmax(0,1fr) auto !important;
+  gap:12px !important;
+  padding:14px 14px !important;
+  align-items:center !important;
+}
+.lb-rank{
+  font-size:13px !important;
+  color:var(--gold) !important;
+  font-weight:800 !important;
+}
+.lb-name-wrap{ gap:3px; }
+.lb-name{ font-size:15px !important; line-height:1.2; }
+.lb-tag{ font-size:12px !important; color:var(--text-3) !important; }
+.lb-balance{ font-size:15px !important; color:var(--text) !important; }
+.podium-card{
+  padding:16px 14px 0 !important;
+}
+.podium-name{ font-size:15px !important; margin-top:2px; }
+.podium-balance{ font-size:16px !important; margin-top:10px !important; }
+.podium-sub{ font-size:12px !important; margin-top:6px !important; color:var(--text-3) !important; }
+.podium-top{ padding-bottom:12px; }
+@media (max-width: 760px){
+  .lb-list-modern .leaderboard-row{
+    grid-template-columns: 44px 40px minmax(0,1fr) !important;
+    gap:8px 10px !important;
+    padding:12px !important;
+  }
+  .lb-list-modern .leaderboard-row .lb-balance{
+    padding-left:0 !important;
+    margin-top:2px !important;
+    grid-column:3 / -1 !important;
+  }
+}

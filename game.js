@@ -3390,8 +3390,8 @@ function showProfile(key, opts = {}){
       <div style="min-width:0;flex:1">
         <h2 style="margin:0 0 4px">${esc(profile.name)}</h2>
         <p class="profile-subtitle">${esc(isYou ? 'Dein Account' : 'Öffentliches Profil')}</p>
-        <div class="profile-level-row"><span class="profile-level-badge">LEVEL ${level}</span><span class="profile-xp-text">${xpInLevel} / 1000 XP</span></div>
-        <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${xpPct}%"></div></div>
+        <div class="profile-level-row"><span class="profile-level-badge">LEVEL ${level}</span>${isYou ? `<span class="profile-xp-text">${xpInLevel} / 1000 XP</span>` : ''}</div>
+        ${isYou ? `<div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${xpPct}%"></div></div>` : ''}
       </div>
     </div>
     ${avatarAction}
