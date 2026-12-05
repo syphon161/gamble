@@ -1,4 +1,4 @@
-.DS_Store
+﻿.DS_Store
 Thumbs.db
 __pycache__/
 *.pyc
@@ -6,9 +6,5 @@ __pycache__/
 node_modules/
 .wrangler/
 .dev.vars
-
-supabase_setup_v3_head_admin_delete.sql
-
-
-supabase_setup_v4_chat_moderation.sql
-
+test-results/
+artifacts/

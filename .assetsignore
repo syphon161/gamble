@@ -3,6 +3,9 @@ node_modules/
 artifacts/
 test-results/
 tests/
+docs/
+tools/
+supabase/
 package.json
 package-lock.json
 playwright.config.cjs
@@ -10,9 +13,4 @@ playwright.config.cjs
 .mcp.json
 AGENTS.md
 CLAUDE.md
-CHAT_CLOUD_STATUS.md
-SECURITY_REVIEW.md
-OPENCODE_MCP_CLOUDFLARE_SETUP.md
-CLOUDFLARE_LOGIN_FIX.md
-cloudflare-worker/
 *.md

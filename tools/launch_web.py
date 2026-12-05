@@ -1,10 +1,10 @@
-"""Start a local HTTP server for GambleSpaß Web Edition (standard library only)."""
+﻿"""Start a local HTTP server for GambleSpaß Web Edition (standard library only)."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import webbrowser
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -16,8 +16,7 @@ server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
 server.daemon_threads = True
 host, port = server.server_address
 url = f"http://{host}:{port}/index.html"
-print("GambleSpaß Web Edition v16 — Real Art & Jonas Cutscene")
-print("Web Edition v16 · Kein Pygame erforderlich.")
+print("GambleSpaß Web Edition")
 print(f"Lokaler Server: {url}")
 print("Dieses Fenster offen lassen. Mit STRG+C wird das Spiel beendet.")
 webbrowser.open(url)

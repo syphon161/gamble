@@ -1,6 +1,6 @@
-@echo off
+﻿@echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 if not exist "assets\symbols\slots_symbols_sheet.png" goto setup_assets
 if not exist "assets\portraits\karl_marx.jpg" goto setup_assets
 if not exist "assets\jonas\yacht.jpg" goto setup_assets
