@@ -1265,7 +1265,7 @@ function renderRollingGrid(outcome, rollDuration, stagger) {
           reel.classList.remove('spinning');
           reel.classList.add('landed');
           setTimeout(() => reel.classList.remove('landed'), 260);
-          audio('land', .42);
+          audio('land', .28);
           return;
         }
       } else {
@@ -2390,7 +2390,7 @@ function startSpin(){
   if(!isFree&&!state.god&&state.balance<bet){toast('Nicht genug Coins für diesen Einsatz.');audio('error',.5);if(state.balance<BETS[0]&&!state.admin)showGameOver('Keine Coins mehr.');return;}
   if(!isFree&&!state.god)state.balance-=bet;if(isFree)state.freeSpins--;
   hideWinBanner(); clearWinLineOverlay(); if(winAnimFrame){cancelAnimationFrame(winAnimFrame);winAnimFrame=null;}
-  state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.55);$('spinStatus').textContent=state.turbo?'Turbo':'Läuft...';
+  state.spinning=true;state.lastWin=0;state.spins++;save();renderUI();audio('start',.40);$('spinStatus').textContent=state.turbo?'Turbo':'Läuft...';
   let outcome;
   if(state.forceJackpot){outcome=forcePattern('crown');state.forceJackpot=false;}
   else if(state.guaranteedCommieWinIn > 0 && isFree){
@@ -3079,17 +3079,17 @@ function getWinTier(total, bet){
 }
 
 function playWinSfx(tier, hasScatter){
-  if(hasScatter){ audio('scatter',.82); setTimeout(()=>audio('fs',.72),260); }
+  if(hasScatter){ audio('scatter',.70); setTimeout(()=>audio('fs',.58),260); }
   if(tier==='mega'){
-    audio('win2',.9); setTimeout(()=>audio('win1',.75),120); setTimeout(()=>audio('win2',.7),260);
+    audio('win2',.82); setTimeout(()=>audio('win1',.62),140); setTimeout(()=>audio('win2',.55),300);
   } else if(tier==='big'){
-    audio('win2',.86); setTimeout(()=>audio('win1',.55),140);
+    audio('win2',.74); setTimeout(()=>audio('win1',.48),160);
   } else if(tier==='medium'){
-    if(!hasScatter) audio('win1',.78);
+    if(!hasScatter) audio('win1',.62);
   } else if(tier==='small'){
-    if(!hasScatter) audio('win1',.58);
+    if(!hasScatter) audio('win1',.42);
   } else {
-    audio('stop',.48);
+    // no extra no-win sound: reel land sounds already provide feedback
   }
 }
 
