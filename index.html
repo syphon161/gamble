@@ -184,11 +184,20 @@
 
     <section class="xp-rail" id="xpRail" aria-label="Level und Erfahrung">
       <div class="xp-rail-left">
-        <span class="level-badge" id="levelBadge">LVL 1</span>
-        <span class="xp-rail-label">ERFAHRUNG</span>
+        <button class="level-badge level-badge-btn" id="levelsBtn" type="button" aria-label="Level-Übersicht öffnen" title="Level-Übersicht">
+          <span class="level-badge-label">LEVEL</span>
+          <strong id="levelBadgeValue">1</strong>
+        </button>
+        <div class="xp-rail-meta">
+          <span class="xp-rail-label">Fortschritt</span>
+          <span class="xp-next" id="xpNextText">Noch 1000 XP bis Level 2</span>
+        </div>
       </div>
-      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
-      <div class="xp-rail-right"><span id="xpText">0 / 1000 XP</span><button class="xp-levels-btn" id="levelsBtn" type="button">LEVELS</button><button class="xp-levels-btn daily-btn" id="dailyRewardBtn" type="button">DAILY</button></div>
+      <div class="xp-bar-wrap" aria-hidden="true"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+      <div class="xp-rail-right">
+        <span id="xpText" class="xp-text">0 / 1000 XP</span>
+        <button class="xp-levels-btn daily-btn" id="dailyRewardBtn" type="button">DAILY</button>
+      </div>
     </section>
     <section class="message-rail" id="messageRail"><span class="rail-label">ERGEBNIS</span><span id="messageText">Willkommen bei GambleSpaß. Viel Glück!</span><span class="rail-right"><span id="bonusEventBadge" class="bonus-event-badge"></span><span id="freeSpinBadge"></span></span></section>
   </main>

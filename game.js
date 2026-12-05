@@ -2649,11 +2649,13 @@ function getLevelReward(level){
 
 function renderXpUI(anim=true){
   const info = getLevelInfo();
-  const badge = $('levelBadge');
+  const badge = $('levelBadgeValue');
   const fill = $('xpBarFill');
   const text = $('xpText');
-  if(badge) badge.textContent = `LVL ${info.level}`;
-  if(text) text.textContent = `${fmt(info.inLevel)} / 1000 XP`;
+  const next = $('xpNextText');
+  if(badge) badge.textContent = String(info.level);
+  if(text) text.textContent = `${fmt(info.inLevel)} / 1.000 XP`;
+  if(next) next.textContent = `Noch ${fmt(info.toNext)} XP bis Level ${info.level + 1}`;
   if(fill){
     if(!anim) fill.style.transition = 'none';
     fill.style.width = `${info.pct}%`;
@@ -2694,26 +2696,49 @@ function hideLevelUp(){
 
 function showLevelsOverview(){
   const cur = Math.max(1, Math.round(Number(state.level)||1));
+  const info = getLevelInfo();
   const milestones = [1,2,3,5,10,15,20,25,30,50];
+  if (!milestones.includes(cur)) milestones.push(cur);
+  milestones.sort((a,b)=>a-b);
   const items = milestones.map(l=>{
     const unlocked = cur >= l;
     const current = cur === l;
-    return `<div class="level-item ${current?'current':''} ${!unlocked?'locked':''}">
-      <div class="li-top"><span class="li-lvl">Level ${l}</span><span class="li-badge">${current?'AKTUELL':(unlocked?'FREI':'GESPERRT')}</span></div>
-      <div class="li-xp">Ab ${fmt((l-1)*1000)} XP</div>
-      <div class="li-xp" style="margin-top:6px;color:#e9ddbf">Belohnung: ${escapeHtml(getLevelReward(l))}</div>
-    </div>`;
+    const reward = getLevelReward(l);
+    const xpStart = (l-1)*1000;
+    const stateLabel = current ? 'Aktuell' : (unlocked ? 'Erreicht' : 'Nächstes Ziel');
+    const statusClass = current ? 'current' : (unlocked ? 'unlocked' : 'locked');
+    return `<li class="level-item ${statusClass}" ${current ? 'aria-current="step"' : ''}>
+      <div class="level-item-marker" aria-hidden="true"><span></span></div>
+      <div class="level-item-body">
+        <div class="li-top">
+          <span class="li-lvl">Level ${l}</span>
+          <span class="li-badge">${stateLabel}</span>
+        </div>
+        <div class="li-xp">Ab ${fmt(xpStart)} XP</div>
+        <div class="li-reward">Belohnung: ${escapeHtml(reward)}</div>
+      </div>
+    </li>`;
   }).join('');
   openModal(`<div class="eyebrow">LEVEL & XP</div>
     <h2>Level-Übersicht</h2>
-    <p>XP werden serverseitig für Spielaktivitäten vergeben. Belohnungen sind virtuell.</p>
-    <div class="profile-level-row"><span class="profile-level-badge">LEVEL ${cur}</span><span class="profile-xp-text">${fmt(Math.max(0,Number(state.xp)||0))} XP gesamt</span></div>
-    <div class="profile-xp-bar" style="margin-top:10px"><div class="profile-xp-fill" style="width:${getLevelInfo().pct}%"></div></div>
-    <div class="levels-grid">${items}</div>
-    <div class="modal-actions"><button class="primary-btn" id="closeLevels">SCHLIESSEN</button></div>`, 'levels-modal');
+    <p class="levels-intro">Fortschritt basiert auf deinen vorhandenen XP-Daten. Belohnungen werden nur angezeigt, wie sie im Spiel definiert sind.</p>
+    <div class="levels-current-card">
+      <div>
+        <div class="profile-level-badge">LEVEL ${cur}</div>
+        <div class="profile-xp-text">${fmt(info.xp)} XP gesamt</div>
+      </div>
+      <div class="levels-current-next">
+        <strong>${fmt(info.inLevel)} / 1.000 XP</strong>
+        <span>Noch ${fmt(info.toNext)} XP bis Level ${cur + 1}</span>
+      </div>
+    </div>
+    <div class="profile-xp-bar levels-progress-bar" aria-label="Aktueller Level-Fortschritt">
+      <div class="profile-xp-fill" style="width:${info.pct}%"></div>
+    </div>
+    <ol class="levels-grid levels-timeline" aria-label="Level-Timeline">${items}</ol>
+    <div class="modal-actions"><button class="primary-btn" id="closeLevels" type="button">SCHLIESSEN</button></div>`, 'levels-modal');
   const c=$('closeLevels'); if(c) c.onclick=closeModal;
 }
-
 function awardXpLocalFallback(ctx){
   const oldLevel = Math.max(1, Math.round(Number(state.level)||1));
   const gain = 10
