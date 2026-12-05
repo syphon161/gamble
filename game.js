@@ -1747,38 +1747,43 @@ function showInfo(){
   openModal(`
     <div class="eyebrow">SPIELREGELN & BONUS</div>
     <h2>So funktioniert's</h2>
-    <p>5 Walzen · 3 Reihen · 10 Gewinnlinien. Gewinne werden von links nach rechts gewertet. Nur virtuelle Coins.</p>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <h3>WILD</h3>
+    <p class="info-lead">5 Walzen, 3 Reihen, 10 Gewinnlinien. Gewinne werden von links nach rechts gewertet.</p>
+
+    <div class="info-notice" role="note" aria-label="Hinweis virtuelle Währung">
+      <strong>Nur virtuelle Währung.</strong>
+      <span>Alle Coins, Gewinne und Belohnungen sind Spielwerte ohne echten Geldwert und ohne Auszahlung.</span>
+    </div>
+
+    <div class="info-sections">
+      <section class="info-section">
+        <h3>Grundregeln</h3>
+        <p>Wähle deinen Einsatz und starte einen Spin. Gleiche Symbole auf einer aktiven Gewinnlinie zählen von links nach rechts.</p>
+      </section>
+
+      <section class="info-section">
+        <h3>Wild</h3>
         <p>Ersetzt normale Symbole und hilft, Gewinnlinien zu vervollständigen.</p>
-        <span class="tag">Ersetzt Symbole</span>
-      </div>
-      <div class="feature-card">
-        <h3>SCATTER</h3>
-        <p>Ab 3 Scatter gibt es Freispiele und Scatter-Auszahlung (siehe Auszahlungstabelle).</p>
-        <span class="tag">3+ = Freispiele</span>
-      </div>
-      <div class="feature-card">
-        <h3>FREISPIELE</h3>
-        <p>Freispiele laufen automatisch mit deinem Einsatz und erhöhen Gewinne mit Multiplikator.</p>
-        <span class="tag">Bonus-Runden</span>
-      </div>
-      <div class="feature-card">
-        <h3>MULTIPLIKATOREN</h3>
-        <p>Freispiele nutzen x2. Zufällige Bonus-Events können x2/x3 für einen Spin auslösen.</p>
-        <span class="tag">x2 / x3</span>
-      </div>
-      <div class="feature-card" style="grid-column:1/-1">
-        <h3>ZUFÄLLIGE BONUS-EVENTS</h3>
-        <p>Manchmal erscheint ein Bonus-Event: <b>Wild Boost</b> (extra Wilds), <b>Multiplikator</b> (x2/x3) oder <b>Freispiel-Drop</b> (+2 Freispiele). Das Event wird beim Spin visuell angezeigt.</p>
-        <span class="tag">Zufällig & visuell angezeigt</span>
-      </div>
+      </section>
+
+      <section class="info-section">
+        <h3>Scatter & Freispiele</h3>
+        <p>Ab 3 Scatter gibt es Freispiele und eine Scatter-Auszahlung (siehe Auszahlungstabelle). Freispiele laufen automatisch mit deinem Einsatz und nutzen einen Gewinn-Multiplikator.</p>
+      </section>
+
+      <section class="info-section">
+        <h3>Multiplikatoren & Bonus-Events</h3>
+        <p>Freispiele nutzen x2. Zufällige Bonus-Events können für einen Spin <b>Wild Boost</b> (extra Wilds), <b>Multiplikator</b> (x2/x3) oder einen <b>Freispiel-Drop</b> (+2 Freispiele) auslösen. Das Event wird beim Spin visuell angezeigt.</p>
+      </section>
     </div>
-    <div class="admin-stats" style="grid-template-columns:repeat(2,1fr); margin-top:12px">
-      <div><small>SPIN</small><b>SPACE / ENTER</b></div><div><small>EINSATZ</small><b>↑ / ↓</b></div><div><small>AUTO</small><b>A</b></div><div><small>TURBO</small><b>T</b></div>
+
+    <div class="info-controls" aria-label="Steuerung">
+      <div class="info-control"><small>Spin</small><b>Leertaste / Enter</b></div>
+      <div class="info-control"><small>Einsatz</small><b>Pfeil ↑ / ↓</b></div>
+      <div class="info-control"><small>Auto</small><b>A</b></div>
+      <div class="info-control"><small>Turbo</small><b>T</b></div>
     </div>
-    <p style="font-size:10px; margin-top:10px">Jackpot-Berechnung läuft serverseitig (Supabase RPC). Normale Spin-Ergebnisse werden lokal berechnet und zur Nachvollziehbarkeit in der Konsole/Logik konsistent ausgewertet.</p>
+
+    <p class="info-footnote">Jackpot-Berechnung läuft serverseitig (Supabase RPC). Normale Spin-Ergebnisse werden lokal berechnet.</p>
     <div class="modal-actions"><button class="primary-btn" id="infoClose">ZURÜCK</button></div>
   `, 'info-modal');
   $('infoClose').onclick=closeModal;
