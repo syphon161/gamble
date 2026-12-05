@@ -6592,3 +6592,35 @@ html[data-theme="oled-black"] .admin-drawer{
   from{ transform:translateY(100%); opacity:.98; }
   to{ transform:translateY(0); opacity:1; }
 }
+
+
+/* Toast system */
+.toast{
+  top:76px !important;
+  bottom:auto !important;
+  left:50% !important;
+  transform:translate(-50%,-14px) !important;
+  max-width:min(92vw, 520px) !important;
+  padding:12px 18px !important;
+  border-radius:12px !important;
+  background:rgba(28,28,32,.72) !important;
+  backdrop-filter: blur(16px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.28) !important;
+  color:#f5f5f7 !important;
+  font-size:14px !important;
+  line-height:1.35 !important;
+  text-align:center !important;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .28s ease, transform .28s ease !important;
+  z-index:120 !important;
+}
+.toast.show{
+  opacity:1 !important;
+  transform:translate(-50%,0) !important;
+}
+.toast.toast-win{ border-color:rgba(216,184,106,.28) !important; }
+.toast.toast-error{ border-color:rgba(255,95,87,.28) !important; }
+.toast.toast-info{ border-color:rgba(255,255,255,.10) !important; }

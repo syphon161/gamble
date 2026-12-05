@@ -1851,7 +1851,14 @@ const dot=$('connectionDot'); if(dot) dot.classList.toggle('is-connected', cloud
   $('messageText').textContent=state.lastResult||'Bereit für den nächsten Spin.';
 }
 function setMessage(msg){state.lastResult=msg;$('messageText').textContent=msg;}
-function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
+function toast(msg, type='info'){
+  const el = $('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = `toast toast-${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.classList.remove('show'); }, 3000);
+}
 let winAnimFrame=null;
 function showWinBanner(amount, tier='small'){
   const el=$('winBanner'); if(!el) return;
