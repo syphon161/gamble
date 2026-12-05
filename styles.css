@@ -2801,6 +2801,10 @@ button, .top-button, .soft-button, .max-button, .ghost-btn, .primary-btn, .chat-
 .daily-btn:hover{ border-color: rgba(124,247,212,.45); background: rgba(255,255,255,.03); }
 .daily-modal .daily-head{
   display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:14px;
+  padding-right:52px;
+}
+@media (max-width: 560px){
+  .daily-modal .daily-head{ padding-right:44px; }
 }
 .daily-streak{
   padding:10px 14px; border-radius:14px;
