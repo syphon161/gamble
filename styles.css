@@ -6887,3 +6887,94 @@ body.animations-off .skeleton::after{
   opacity:.72 !important;
   color:#3a2d12 !important;
 }
+
+
+/* Header / brand refinement */
+.topbar{
+  min-height:68px !important;
+  padding:10px 24px !important;
+  align-items:center !important;
+  gap:16px !important;
+}
+.brand-lockup{
+  gap:12px !important;
+  align-items:center !important;
+  min-width:0 !important;
+  max-width:none !important;
+}
+.topbar .brand-mark{
+  width:40px !important;
+  height:40px !important;
+  flex:0 0 40px !important;
+  border-radius:12px !important;
+  color:var(--gold) !important;
+  background:rgba(216,184,106,.08) !important;
+  border:1px solid rgba(216,184,106,.24) !important;
+  box-shadow:none !important;
+}
+.topbar .brand-mark svg{
+  width:20px !important;
+  height:20px !important;
+  display:block !important;
+}
+.topbar .brand-name{
+  font-size:24px !important;
+  line-height:1 !important;
+  font-weight:650 !important;
+  letter-spacing:-.02em !important;
+  align-items:baseline !important;
+}
+.topbar .brand-wordmark-gamble{
+  color:var(--text) !important;
+  -webkit-text-fill-color:var(--text) !important;
+}
+.topbar .brand-wordmark-spass{
+  color:var(--gold) !important;
+  -webkit-text-fill-color:var(--gold) !important;
+  margin-left:4px !important;
+}
+.top-actions{
+  gap:8px !important;
+  align-items:center !important;
+}
+.topbar .nav-btn{
+  min-height:40px !important;
+  padding:0 10px !important;
+  border-radius:10px !important;
+  color:var(--text-2) !important;
+}
+.topbar .nav-btn:hover{
+  color:var(--text) !important;
+  background:rgba(255,255,255,.04) !important;
+}
+.topbar .nav-btn .nav-label{
+  font-size:14px !important;
+  font-weight:500 !important;
+  letter-spacing:0 !important;
+}
+.topbar .btn-icon svg{
+  width:18px !important;
+  height:18px !important;
+}
+@media (max-width: 900px){
+  .topbar{ padding:10px 16px !important; gap:12px !important; }
+  .topbar .nav-label{ display:none; }
+  .topbar .nav-btn{ width:40px; padding:0 !important; justify-content:center; }
+}
+@media (max-width: 700px){
+  .topbar{
+    min-height:56px !important;
+    padding:8px 12px !important;
+    gap:10px !important;
+  }
+  .brand-lockup{ gap:10px !important; }
+  .topbar .brand-mark{ width:36px !important; height:36px !important; flex-basis:36px !important; }
+  .topbar .brand-mark svg{ width:18px !important; height:18px !important; }
+  .topbar .brand-name{ font-size:22px !important; }
+  .top-actions{ gap:6px !important; }
+}
+@media (max-width: 420px){
+  .topbar .brand-name{ font-size:20px !important; }
+  .topbar .brand-wordmark-spass{ margin-left:3px !important; }
+  .topbar-avatar-btn{ margin-left:2px !important; }
+}
