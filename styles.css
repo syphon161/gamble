@@ -6402,3 +6402,153 @@ html[data-theme="oled-black"] .admin-drawer{
   background:rgba(216,184,106,.10) !important;
   color:#f5f5f7 !important;
 }
+
+
+/* Mobile layout */
+@media (max-width: 680px){
+  html, body{ overflow-x:hidden !important; }
+  .topbar{
+    padding:8px 12px !important;
+    min-height:52px !important;
+    gap:8px !important;
+  }
+  .topbar .brand-name{ font-size:22px !important; }
+  .top-meta{ display:none !important; }
+  .top-actions .nav-btn{ padding:8px !important; min-width:40px !important; }
+
+  .app-shell{
+    height:auto !important;
+    min-height:calc(100dvh - 52px) !important;
+    padding:10px 10px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    grid-template-rows:auto !important;
+    row-gap:10px !important;
+    overflow-x:hidden !important;
+  }
+  .hero-row{ margin:0 !important; gap:8px !important; align-items:flex-start !important; }
+  .hero-row h1{ font-size:24px !important; }
+  .hero-row p{ font-size:12px !important; }
+
+  .machine-shell{
+    grid-template-columns:1fr !important;
+    gap:10px !important;
+    overflow:visible !important;
+  }
+  .cabinet-wrap{ order:1; min-width:0 !important; }
+  .paytable-panel{ order:2; }
+  .lines-panel{ order:3; }
+
+  .jackpot-strip{
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:8px !important;
+  }
+  .jackpot-card{
+    min-width:0 !important;
+    padding:10px 8px !important;
+    border-radius:12px !important;
+  }
+  .jackpot-tier{ font-size:10px !important; letter-spacing:.08em !important; }
+  .jackpot-amount{ font-size:20px !important; line-height:1.1 !important; }
+
+  .cabinet-frame, .cabinet-inner, .reels{ width:100% !important; max-width:100% !important; min-width:0 !important; }
+  .reels{ gap:6px !important; }
+  .cabinet-caption{ font-size:12px !important; }
+
+  .control-deck{
+    display:grid !important;
+    grid-template-columns:1fr 1fr !important;
+    grid-template-areas:
+      "balance win"
+      "bet bet"
+      "spin spin"
+      "actions actions" !important;
+    gap:12px !important;
+    align-items:stretch !important;
+    padding:14px 12px !important;
+  }
+  .control-deck .balance-meter{ grid-area:balance; }
+  .control-deck .win-meter{ grid-area:win; }
+  .control-deck .bet-meter{ grid-area:bet; }
+  .control-deck .action-deck{ grid-area:actions; }
+  .control-deck #spinBtn{ grid-area:spin; justify-self:center; align-self:center; }
+  .meter, .bet-meter{
+    min-width:0 !important;
+    padding:0 !important;
+    border-right:0 !important;
+  }
+  .meter-label{ font-size:10px !important; }
+  .balance-meter strong, .win-meter strong{ font-size:28px !important; }
+  .bet-meter .bet-control{ justify-content:center !important; gap:14px !important; }
+  #spinBtn.spin-button{
+    width:72px !important;
+    height:72px !important;
+    min-width:72px !important;
+    min-height:72px !important;
+    margin:4px auto !important;
+  }
+  #spinBtn .spin-label, #spinBtn .spin-sub{ display:none !important; }
+  .action-deck{
+    width:100% !important;
+    display:flex !important;
+    flex-direction:column !important;
+    gap:10px !important;
+    align-items:stretch !important;
+  }
+  .secondary-actions{
+    width:100% !important;
+    display:flex !important;
+    gap:8px !important;
+    justify-content:space-between !important;
+  }
+  .secondary-actions .soft-button{ flex:1 1 0; min-width:0; }
+  .max-button{ width:100% !important; }
+
+  /* Bottom sheets for paytable/lines */
+  .side-panel.paytable-panel,
+  .side-panel.lines-panel{
+    position:fixed !important;
+    left:8px !important;
+    right:8px !important;
+    bottom:8px !important;
+    z-index:60 !important;
+    margin:0 !important;
+    max-height:72px !important;
+    overflow:hidden !important;
+    border-radius:16px !important;
+    background:rgba(20,20,24,.96) !important;
+    backdrop-filter: blur(16px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+    box-shadow:0 10px 30px rgba(0,0,0,.35) !important;
+    transition:max-height .25s ease, transform .25s ease;
+  }
+  .side-panel.lines-panel{ bottom:88px !important; }
+  .side-panel.sheet-open{
+    max-height:min(68dvh, 560px) !important;
+    overflow:auto !important;
+    z-index:61 !important;
+  }
+  .side-panel .panel-head{
+    cursor:pointer;
+    min-height:56px;
+    align-items:center;
+  }
+  .side-panel .panel-head::after{
+    content:'';
+    width:8px; height:8px;
+    border-right:2px solid #a7a7ad;
+    border-bottom:2px solid #a7a7ad;
+    transform:rotate(45deg);
+    margin-left:8px;
+    flex:0 0 auto;
+  }
+  .side-panel.sheet-open .panel-head::after{
+    transform:rotate(-135deg);
+  }
+  .machine-shell{ padding-bottom:160px !important; }
+}
+
+@media (max-width: 390px){
+  .jackpot-amount{ font-size:18px !important; }
+  .jackpot-tier{ font-size:9px !important; }
+  .balance-meter strong, .win-meter strong{ font-size:24px !important; }
+}

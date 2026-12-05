@@ -4584,8 +4584,19 @@ function syncRangeVisual(el){
 function initRangeVisuals(root=document){
   root.querySelectorAll('input[type="range"]').forEach(syncRangeVisual);
 }
-document.addEventListener('input', (e)=>{ const t=e.target; if(t && t.matches && t.matches('input[type="range"]')) syncRangeVisual(t); }, true);
-document.addEventListener('change', (e)=>{ const t=e.target; if(t && t.matches && t.matches('input[type="range"]')) syncRangeVisual(t); }, true);
+document.addEventListener('input', (e)=>{ const t=e.target; if(t && t.matches && t.matches('input[type=\"range\"]')) syncRangeVisual(t); }, true);
+document.addEventListener('change', (e)=>{ const t=e.target; if(t && t.matches && t.matches('input[type=\"range\"]')) syncRangeVisual(t); }, true);
+
+document.addEventListener('click', (e)=>{
+  const head = e.target.closest('.side-panel .panel-head');
+  if(!head) return;
+  if(window.innerWidth > 680) return;
+  const panel = head.closest('.side-panel');
+  if(!panel) return;
+  const wasOpen = panel.classList.contains('sheet-open');
+  document.querySelectorAll('.side-panel.sheet-open').forEach(p=>p.classList.remove('sheet-open'));
+  if(!wasOpen) panel.classList.add('sheet-open');
+});
 
 function showSettings(){
   setActiveNav('settings');
