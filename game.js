@@ -251,6 +251,7 @@ const DEFAULT_STATE = () => ({
   xp: 0,
   level: 1,
   lastResult: 'Willkommen bei GambleSpaß. Viel Glück!',
+  cosmetics: { unlockedBadges: [], unlockedColors: [], badge: 'none', nameColor: 'default' },
   forceJackpot: false,
   musicStarted: false,
   audioUnlocked: false,
@@ -584,6 +585,14 @@ function initSave() {
         if (Number.isFinite(Number(d.xp))) state.xp = Math.max(0, Math.round(Number(d.xp)));
         if (Number.isFinite(Number(d.level))) state.level = Math.max(1, Math.round(Number(d.level)));
         if (typeof d.lastResult === 'string' && d.lastResult) state.lastResult = d.lastResult;
+        if (d.cosmetics && typeof d.cosmetics === 'object') {
+          const c = ensureCosmetics();
+          if (Array.isArray(d.cosmetics.unlockedBadges)) c.unlockedBadges = d.cosmetics.unlockedBadges.filter(x=>CHAT_BADGES[x]);
+          if (Array.isArray(d.cosmetics.unlockedColors)) c.unlockedColors = d.cosmetics.unlockedColors.filter(x=>NAME_COLORS[x]);
+          if (typeof d.cosmetics.badge === 'string') c.badge = d.cosmetics.badge;
+          if (typeof d.cosmetics.nameColor === 'string') c.nameColor = d.cosmetics.nameColor;
+          state.cosmetics = c;
+        }
         if (Array.isArray(d.grid) && d.grid.length === COLS && d.grid.every(col => Array.isArray(col) && col.length === ROWS)) {
           state.grid = d.grid.map(col => col.map(s => (SYMBOL_NAMES[s] ? s : 'cherry')));
         }
@@ -3135,10 +3144,72 @@ async function awardXpServerSide(ctx){
 }
 
 const DAILY_REWARDS = [500,750,1000,1500,2000,3000,5000];
+const DAILY_COSMETICS = {
+  1: { type:'badge', id:'spark', label:'Badge: Spark', preview:'✦' },
+  2: { type:'color', id:'gold', label:'Namensfarbe: Gold', color:'#e6c76a' },
+  3: { type:'badge', id:'crown', label:'Badge: Krone', preview:'♛' },
+  4: { type:'color', id:'silver', label:'Namensfarbe: Silber', color:'#d7dbe2' },
+  5: { type:'badge', id:'diamond', label:'Badge: Diamant', preview:'◆' },
+  6: { type:'color', id:'ruby', label:'Namensfarbe: Rubin', color:'#e58a8a' },
+  7: { type:'badge', id:'elite', label:'Badge: Elite', preview:'★' },
+};
+const NAME_COLORS = {
+  default: { label:'Standard', color:'' },
+  gold: { label:'Gold', color:'#e6c76a' },
+  silver: { label:'Silber', color:'#d7dbe2' },
+  ruby: { label:'Rubin', color:'#e58a8a' },
+};
+const CHAT_BADGES = {
+  none: { label:'Keins', icon:'' },
+  spark: { label:'Spark', icon:'✦' },
+  crown: { label:'Krone', icon:'♛' },
+  diamond: { label:'Diamant', icon:'◆' },
+  elite: { label:'Elite', icon:'★' },
+};
 
 function getDailyRewardForDay(day){
   const d = Math.max(1, Math.min(7, Math.round(Number(day)||1)));
   return DAILY_REWARDS[d-1] || 500;
+}
+function getDailyCosmeticForDay(day){
+  const d = Math.max(1, Math.min(7, Math.round(Number(day)||1)));
+  return DAILY_COSMETICS[d] || null;
+}
+function ensureCosmetics(){
+  if(!state.cosmetics || typeof state.cosmetics !== 'object') state.cosmetics = { unlockedBadges: [], unlockedColors: [], badge:'none', nameColor:'default' };
+  if(!Array.isArray(state.cosmetics.unlockedBadges)) state.cosmetics.unlockedBadges = [];
+  if(!Array.isArray(state.cosmetics.unlockedColors)) state.cosmetics.unlockedColors = [];
+  if(typeof state.cosmetics.badge !== 'string') state.cosmetics.badge = 'none';
+  if(typeof state.cosmetics.nameColor !== 'string') state.cosmetics.nameColor = 'default';
+  return state.cosmetics;
+}
+function hasCosmetic(type, id){
+  const c = ensureCosmetics();
+  return type === 'badge' ? c.unlockedBadges.includes(id) : c.unlockedColors.includes(id);
+}
+function unlockCosmetic(type, id){
+  const c = ensureCosmetics();
+  const arr = type === 'badge' ? c.unlockedBadges : c.unlockedColors;
+  if(!arr.includes(id)) arr.push(id);
+}
+function unlockCosmeticsUpToDay(day){
+  const max = Math.max(0, Math.min(7, Math.round(Number(day)||0)));
+  for(let d=1; d<=max; d++){
+    const cos = getDailyCosmeticForDay(d);
+    if(cos) unlockCosmetic(cos.type, cos.id);
+  }
+}
+function getActiveNameColor(){
+  const c = ensureCosmetics();
+  const id = c.nameColor;
+  if(id !== 'default' && !c.unlockedColors.includes(id)) return '';
+  return (NAME_COLORS[id] && NAME_COLORS[id].color) || '';
+}
+function getActiveBadgeIcon(){
+  const c = ensureCosmetics();
+  const id = c.badge;
+  if(id !== 'none' && !c.unlockedBadges.includes(id)) return '';
+  return (CHAT_BADGES[id] && CHAT_BADGES[id].icon) || '';
 }
 
 async function fetchDailyRewardState(){
@@ -3153,35 +3224,70 @@ function renderDailyRewardModal(stateData){
   const canClaim = !!stateData?.can_claim;
   const nextStreak = Math.max(1, Math.min(7, Math.round(Number(stateData?.next_streak)|| (streak>=7?1:streak+1))));
   const todayLabel = stateData?.today ? String(stateData.today) : '';
+  unlockCosmeticsUpToDay(streak);
+  ensureCosmetics();
   const cards = Array.from({length:7}, (_,i)=>{
     const day = i+1;
     const reward = getDailyRewardForDay(day);
+    const cos = getDailyCosmeticForDay(day);
     const claimed = canClaim ? (day <= streak) : (day <= streak);
     const isToday = day === nextStreak;
+    const unlocked = hasCosmetic(cos.type, cos.id);
     const cls = ['daily-day', claimed ? 'claimed':'', isToday ? 'today':'', (isToday && canClaim) ? 'can-claim':''].filter(Boolean).join(' ');
+    const icon = cos.type === 'badge'
+      ? `<svg class="daily-cos-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.9 6.2 20l1.1-6.6L2.6 8.8l6.5-.9L12 2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`
+      : `<svg class="daily-cos-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
     return `<div class="${cls}">
       <span class="day-num">TAG ${day}</span>
+      <span class="daily-day-icon" aria-hidden="true">${icon}</span>
       <span class="day-reward">${fmt(reward)}</span>
       <span class="day-sub">Coins</span>
+      <span class="day-cosmetic ${unlocked?'is-unlocked':''}">${escapeHtml(cos.label)}</span>
     </div>`;
+  }).join('');
+
+  const c = ensureCosmetics();
+  const colorOptions = Object.keys(NAME_COLORS).filter(id => id==='default' || c.unlockedColors.includes(id)).map(id=>{
+    const o = NAME_COLORS[id];
+    const active = c.nameColor === id;
+    const dot = id==='default' ? '' : `<span class="cos-dot" style="--cos:${o.color}"></span>`;
+    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-color="${escapeHtml(id)}">${dot}${escapeHtml(o.label)}</button>`;
+  }).join('');
+  const badgeOptions = Object.keys(CHAT_BADGES).filter(id => id==='none' || c.unlockedBadges.includes(id)).map(id=>{
+    const o = CHAT_BADGES[id];
+    const active = c.badge === id;
+    return `<button type="button" class="cos-chip ${active?'active':''}" data-cos-badge="${escapeHtml(id)}">${o.icon ? `<span class="cos-badge-icon">${escapeHtml(o.icon)}</span>`:''}${escapeHtml(o.label)}</button>`;
   }).join('');
 
   openModal(`<div class="eyebrow">TÄGLICHE BELOHNUNG</div>
     <div class="daily-head">
       <div>
         <h2 style="margin:0 0 6px">Daily Reward</h2>
-        <p style="margin:0;color:#d6d0e5">Hole deine virtuelle Belohnung einmal pro Tag ab. 7 Tage in Folge = voller Streak.</p>
+        <p style="margin:0;color:var(--text-2)">Hole deine Belohnung ab und schalte Chat-Badges & Namensfarben frei.</p>
       </div>
       <div class="daily-streak"><small>AKTUELLE STREAK</small><b id="dailyStreakValue">${streak} / 7</b></div>
     </div>
     <div class="daily-calendar" id="dailyCalendar">${cards}</div>
     <div class="daily-claim-wrap">
-      <div class="daily-claim-note" id="dailyClaimNote">${canClaim ? `Heute verfügbar (Tag ${nextStreak}) · +${fmt(getDailyRewardForDay(nextStreak))} Coins` : `Heute bereits abgeholt. Komm morgen wieder.`}${todayLabel?`<br><small style="color:#a9a2ba">Server-Tag (UTC): ${escapeHtml(todayLabel)}</small>`:''}</div>
+      <div class="daily-claim-note" id="dailyClaimNote">${canClaim ? `Heute verfügbar (Tag ${nextStreak}): +${fmt(getDailyRewardForDay(nextStreak))} Coins · ${escapeHtml(getDailyCosmeticForDay(nextStreak).label)}` : `Heute bereits abgeholt. Komm morgen wieder.`}${todayLabel?`<br><small style="color:var(--text-3)">Server-Tag (UTC): ${escapeHtml(todayLabel)}</small>`:''}</div>
       <button class="daily-claim-btn" id="dailyClaimBtn" ${canClaim?'':'disabled'}>${canClaim ? 'BELOHNUNG ABHOLEN' : 'BEREITS ABGEHOLT'}</button>
+    </div>
+    <div class="daily-cosmetics">
+      <div class="daily-cos-title">Freigeschaltete Chat-Cosmetics</div>
+      <div class="daily-cos-group"><div class="daily-cos-label">Namensfarbe</div><div class="daily-cos-chips">${colorOptions}</div></div>
+      <div class="daily-cos-group"><div class="daily-cos-label">Badge</div><div class="daily-cos-chips">${badgeOptions}</div></div>
     </div>`, 'daily-modal');
 
   const btn = $('dailyClaimBtn');
   if(btn) btn.onclick = claimDailyReward;
+  document.querySelectorAll('[data-cos-color]').forEach(b=> b.onclick = ()=>{
+    ensureCosmetics().nameColor = b.getAttribute('data-cos-color') || 'default';
+    save(); renderDailyRewardModal(stateData);
+  });
+  document.querySelectorAll('[data-cos-badge]').forEach(b=> b.onclick = ()=>{
+    ensureCosmetics().badge = b.getAttribute('data-cos-badge') || 'none';
+    save(); renderDailyRewardModal(stateData);
+  });
 }
 
 async function openDailyReward(){
@@ -3215,7 +3321,7 @@ function animateDailyClaim(day){
     const d=28 + Math.random()*22;
     s.style.setProperty('--bx', `${Math.cos(a)*d}px`);
     s.style.setProperty('--by', `${Math.sin(a)*d}px`);
-    s.style.background = i%2 ? '#ffe8a8' : '#7cf7d4';
+    s.style.background = i%2 ? '#f0d78a' : '#d8b86a';
     burst.appendChild(s);
   }
   card.appendChild(burst);
@@ -3242,12 +3348,15 @@ async function claimDailyReward(){
     }
     // Server hat Belohnung vergeben
     if(Number.isFinite(Number(data.balance))) state.balance = Number(data.balance);
+    const claimedDay = Number(data.streak)||1;
+    unlockCosmeticsUpToDay(claimedDay);
     renderUI(); save();
     audio('win1', .8);
     setTimeout(()=>audio('coin', .6), 120);
-    animateDailyClaim(Number(data.streak)||1);
+    animateDailyClaim(claimedDay);
     const note = $('dailyClaimNote');
-    if(note) note.innerHTML = `Belohnung abgeholt: <b style="color:#ffe8a8">+${fmt(Number(data.reward)||0)} Coins</b> (Tag ${Number(data.streak)||1})`;
+    const cos = getDailyCosmeticForDay(claimedDay);
+    if(note) note.innerHTML = `Belohnung abgeholt: <b style="color:#f0d78a">+${fmt(Number(data.reward)||0)} Coins</b> (Tag ${claimedDay})${cos ? ` · ${escapeHtml(cos.label)}` : ''}`;
     toast(`Daily Reward: +${fmt(Number(data.reward)||0)} Coins`);
     // Refresh modal state after animation
     setTimeout(async ()=>{
@@ -3775,9 +3884,15 @@ function renderChatMessages(items){
     const typeBadge = isJonas ? '<span class="chat-type-badge jonas">JONAS</span>' : isSystem ? '<span class="chat-type-badge system">SYSTEM</span>' : '';
     const levelBadge = (!isSystem && !isJonas) ? `<span class="chat-level-badge">LVL ${level}</span>` : '';
     const isOwn = mine && !isJonas && !isSystem;
-    const metaName = isOwn ? '' : `<span class="chat-name">${name}</span>`;
+    const ownColor = isOwn ? getActiveNameColor() : '';
+    const ownBadgeIcon = isOwn ? getActiveBadgeIcon() : '';
+    const nameStyle = ownColor ? ` style="color:${escapeHtml(ownColor)}"` : '';
+    const showOwnName = isOwn && (ownColor || ownBadgeIcon);
+    const displayName = isOwn ? escapeHtml(state.player||'Du') : name;
+    const metaName = (isOwn && !showOwnName) ? '' : `<span class="chat-name"${nameStyle}>${displayName}</span>`;
     const adminBadge = isAdminMsg ? `<span class="admin-badge">ADMIN</span>` : '';
-    const metaInner = `${metaName}${adminBadge}${levelBadge}${typeBadge}`.trim();
+    const cosmeticBadge = ownBadgeIcon ? `<span class="chat-cos-badge" title="Badge">${escapeHtml(ownBadgeIcon)}</span>` : '';
+    const metaInner = `${metaName}${adminBadge}${cosmeticBadge}${levelBadge}${typeBadge}`.trim();
     if (showDate) html += `<div class="chat-date-sep"><span>${esc(dayLabel(dt))}</span></div>`;
     html += `<div class="${cls}">
       ${avatar}
