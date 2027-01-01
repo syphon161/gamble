@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "test": "node --test tests/game.logic.test.js",
-    "test:ui": "playwright test"
+    "test:ui": "playwright test",
+    "build": "node --check game.js && node -e \"console.log('build ok')\""
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2"

@@ -1103,13 +1103,13 @@ function renderLineCards() {
     const dots = line.map((r,c)=>`<circle cx="${c*24+8}" cy="${r*10+6}" r="2.4"/>`).join('');
     const guides = [6,16,26].map(y=>`<line x1="8" y1="${y}" x2="104" y2="${y}" />`).join('');
     const name = names[i] || `Muster ${i+1}`;
-    return `<div class="line-card active" data-line="${i}" aria-label="Linie ${i+1}: ${name}">
+    return `<div class="line-card active" data-line="${i}" role="button" tabindex="0" aria-pressed="false" aria-label="Linie ${i+1}: ${name}">
       <div class="line-card-head">
         <span class="line-id">Linie ${i+1}</span>
         <span class="line-name">${name}</span>
       </div>
       <svg viewBox="0 0 112 32" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <g class="line-guides" stroke="currentColor" stroke-opacity=".12" stroke-width="1">${guides}</g>
+        <g class="line-guides" stroke="currentColor" stroke-width="1">${guides}</g>
         <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         <g class="line-dots" fill="currentColor">${dots}</g>
       </svg>
@@ -1119,8 +1119,41 @@ function renderLineCards() {
   const summary = $('linesSummaryText');
   const summaryWrap = $('linesSummary');
   if (kicker) kicker.textContent = `${total}/${total}`;
-  if (summary) summary.textContent = `Alle ${total} Linien aktiv · Gewinn zählt von links nach rechts`;
+  if (summary) summary.textContent = `Alle ${total} Linien aktiv – Gewinn zählt von links nach rechts`;
   if (summaryWrap) summaryWrap.classList.toggle('all-active', true);
+  bindLineCardSelection();
+}
+
+function bindLineCardSelection(){
+  const wrap = $('lineCards');
+  if (!wrap || wrap.dataset.bound === '1') return;
+  wrap.dataset.bound = '1';
+  const select = (card) => {
+    if (!card) return;
+    const was = card.classList.contains('selected');
+    wrap.querySelectorAll('.line-card.selected').forEach(c => {
+      c.classList.remove('selected');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    if (!was) {
+      card.classList.add('selected');
+      card.setAttribute('aria-pressed', 'true');
+      try { highlightLinesOnReels([Number(card.dataset.line)].filter(n=>Number.isFinite(n)), {holdMs: 1400, opacity: 0.95, width: 5}); } catch {}
+    } else {
+      try { clearWinLineOverlay(); } catch {}
+    }
+  };
+  wrap.addEventListener('click', (e) => {
+    const card = e.target.closest('.line-card');
+    if (card) select(card);
+  });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.line-card');
+    if (!card) return;
+    e.preventDefault();
+    select(card);
+  });
 }
 function renderGrid(highlights=[], opts={}) {
   reelAnimFrames.forEach(id => cancelAnimationFrame(id));
